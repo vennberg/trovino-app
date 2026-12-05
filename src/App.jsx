@@ -1,0 +1,144 @@
+import { AnimatePresence, motion } from 'motion/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PREVIEW, restore, signOut } from './game/auth.js';
+import { flushRemote, useGame } from './game/store.js';
+import { Defs } from './ui/icons.jsx';
+import { EASE, PourHost, ToastHost, sfx, usePour } from './ui/kit.jsx';
+import Auth from './screens/Auth.jsx';
+import Onboarding from './screens/Onboarding.jsx';
+import Shell from './screens/Shell.jsx';
+import Country from './screens/Country.jsx';
+import Unit from './screens/Unit.jsx';
+import Lesson from './screens/Lesson.jsx';
+import Reward from './screens/Reward.jsx';
+import Reader from './screens/Reader.jsx';
+import Chest from './screens/Chest.jsx';
+import Scan from './screens/Scan.jsx';
+import Splash from './screens/Splash.jsx';
+import HeroPanel from './screens/HeroPanel.jsx';
+
+const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan };
+
+/* Variantes de transição entre telas.
+   push/pop: profundidade (escala + desfoque), como se a câmera entrasse na cena.
+   iris: a tela nova abre em círculo a partir do ponto tocado no mapa. */
+const variants = {
+  enter: ({ kind, origin }) => {
+    if (kind === 'iris') return { clipPath: `circle(0% at ${origin.x}px ${origin.y}px)`, opacity: 1, scale: 1.08, filter: 'blur(0px)' };
+    if (kind === 'pop') return { opacity: 0, scale: 1.05, filter: 'blur(6px)' };
+    if (kind === 'none') return { opacity: 1 };
+    if (kind === 'fade') return { opacity: 0 };
+    return { opacity: 0, scale: 0.94, y: 26, filter: 'blur(8px)' };
+  },
+  center: ({ kind, origin }) => ({
+    opacity: 1, scale: 1, y: 0, filter: 'blur(0px)',
+    ...(kind === 'iris' ? { clipPath: `circle(150% at ${origin.x}px ${origin.y}px)` } : {}),
+    transition: kind === 'iris' ? { duration: 0.75, ease: [0.65, 0, 0.35, 1] } : kind === 'none' ? { duration: 0 } : { duration: 0.42, ease: EASE }
+  }),
+  exit: ({ kind }) => {
+    if (kind === 'iris') return { opacity: 0.99, scale: 1.12, filter: 'blur(4px)', transition: { duration: 0.75, ease: [0.65, 0, 0.35, 1] } };
+    if (kind === 'pop') return { opacity: 0, scale: 0.94, y: 26, filter: 'blur(8px)', transition: { duration: 0.3, ease: EASE } };
+    if (kind === 'none') return { opacity: 1, transition: { duration: 0 } };
+    if (kind === 'fade') return { opacity: 0, transition: { duration: 0.25 } };
+    return { opacity: 0, scale: 1.05, filter: 'blur(6px)', transition: { duration: 0.3, ease: EASE } };
+  }
+};
+
+function Navigator() {
+  const [stack, setStack] = useState([{ name: 'main', params: {}, key: 'main' }]);
+  const [tab, setTab] = useState('jornada');
+  const [trans, setTrans] = useState({ kind: 'push', origin: { x: 200, y: 400 } });
+  const appRef = useRef(null);
+  const pour = usePour();
+  const seq = useRef(0);
+
+  const originOf = e => {
+    const r = appRef.current?.getBoundingClientRect();
+    if (!e || !r) return { x: (r?.width || 400) / 2, y: (r?.height || 800) / 2 };
+    const p = e.touches?.[0] || e.changedTouches?.[0] || e;
+    if (p.clientX == null) return { x: r.width / 2, y: r.height / 2 };
+    return { x: p.clientX - r.left, y: p.clientY - r.top };
+  };
+
+  const nav = useMemo(() => {
+    const entry = (name, params) => ({ name, params: params || {}, key: `${name}-${++seq.current}` });
+    const apply = (fn, opts = {}) => {
+      const kind = opts.kind || 'push';
+      if (kind === 'pour') return pour(() => { setTrans({ kind: 'none', origin: { x: 0, y: 0 } }); setStack(fn); }, opts.tint);
+      if (!opts.silent) sfx(kind === 'iris' ? 'iris' : kind === 'pop' ? 'back' : kind === 'push' ? 'whoosh' : 'swish');
+      setTrans({ kind, origin: originOf(opts.event) });
+      setStack(fn);
+    };
+    return {
+      push: (name, params, opts) => apply(s => [...s, entry(name, params)], opts),
+      replace: (name, params, opts) => apply(s => [...s.slice(0, -1), entry(name, params)], opts),
+      pop: opts => apply(s => (s.length > 1 ? s.slice(0, -1) : s), { kind: 'pop', ...opts }),
+      /** volta até a tela `name` (ou a base) e, se pedido, empilha outra */
+      popTo: (name, opts, then) => apply(s => {
+        const i = s.map(x => x.name).lastIndexOf(name);
+        const base = s.slice(0, i < 0 ? 1 : i + 1);
+        return then ? [...base, entry(then.name, then.params)] : base;
+      }, { kind: 'pop', ...opts }),
+      home: (t, opts) => { if (t) setTab(t); apply(s => s.slice(0, 1), { kind: 'pop', ...opts }); },
+      setTab
+    };
+  }, [pour]);
+
+  useEffect(() => { window.__trovinoNav = nav; }, [nav]);
+  const top = stack[stack.length - 1];
+  const Screen = SCREENS[top.name];
+  return (
+    <div className="screen" ref={appRef}>
+      <AnimatePresence custom={trans} initial={false}>
+        <motion.div key={top.key} className="screen" custom={trans} variants={variants} initial="enter" animate="center" exit="exit" style={{ zIndex: trans.kind === 'iris' ? 2 : 1, willChange: 'transform, opacity, filter' }}>
+          <Screen nav={nav} tab={tab} {...top.params} />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function App() {
+  const game = useGame();
+  const [boot, setBoot] = useState('loading'); // loading | auth | ready
+  const [who, setWho] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    const t0 = Date.now();
+    restore().then(r => {
+      const wait = Math.max(0, 1500 - (Date.now() - t0));
+      setTimeout(() => { if (live) { setWho(r); setBoot(r ? 'ready' : 'auth'); } }, wait);
+    });
+    return () => { live = false; };
+  }, []);
+
+  const onAuthed = useCallback(r => { setWho(r); setBoot('ready'); }, []);
+  useEffect(() => {
+    window.__trovinoLogout = async () => { try { await flushRemote(); } catch {} await signOut(); setWho(PREVIEW ? { user: null, guest: true } : null); setBoot(PREVIEW ? 'ready' : 'auth'); };
+  }, []);
+
+  let view, key;
+  if (boot === 'loading') { view = <Splash />; key = 'splash'; }
+  else if (boot === 'auth') { view = <Auth onDone={onAuthed} />; key = 'auth'; }
+  else if (!game.profile) { view = <Onboarding who={who} />; key = 'onb'; }
+  else { view = <Navigator />; key = 'game'; }
+
+  return (
+   <div className="root">
+    <HeroPanel />
+    <div className="app">
+     <ToastHost>
+      <PourHost>
+        <Defs />
+        <AnimatePresence mode="wait">
+          <motion.div key={key} className="screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, filter: 'blur(8px)', scale: 1.02 }} transition={{ duration: 0.4, ease: EASE }}>
+            {view}
+          </motion.div>
+        </AnimatePresence>
+      </PourHost>
+     </ToastHost>
+    </div>
+   </div>
+  );
+}

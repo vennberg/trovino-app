@@ -1,0 +1,245 @@
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useMemo, useState } from 'react';
+import CountUp from '../bits/CountUp.jsx';
+import WineGlass from '../brim/WineGlass.jsx';
+import { RARITY_PT, game, img, lessonIndex, unitsOf } from '../game/content.js';
+import { PASS, TITLES, levelProgress, nextLesson, titleOf } from '../game/rules.js';
+import { useGame } from '../game/store.js';
+import { I } from '../ui/icons.jsx';
+import { BOUNCE, Confetti, EASE, Img, PopNumber, Tube, buzz, sfx } from '../ui/kit.jsx';
+
+const stepV = {
+  initial: { opacity: 0, x: 8, filter: 'blur(3px)' },
+  animate: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.3, ease: EASE } },
+  exit: { opacity: 0, x: -8, filter: 'blur(3px)', transition: { duration: 0.2, ease: EASE } }
+};
+const Head = ({ chip, title, sub }) => (
+  <div className="t-reveal rw-head">
+    <span className="chip amber">{chip}</span>
+    <h1 className="display">{title}</h1>
+    {sub && <p className="body">{sub}</p>}
+  </div>
+);
+
+function Score({ sum, profile }) {
+  const lv = levelProgress(sum.after.xp), t = titleOf(sum.after.xp), g = profile.g;
+  const leveled = sum.after.level > sum.before.level;
+  const failed = !sum.passed;
+  const info = lessonIndex[sum.lessonId];
+  const stars = failed ? 0 : sum.pct === 100 ? 3 : sum.pct >= 80 ? 2 : 1;
+  useEffect(() => {
+    const ts = [];
+    for (let i = 0; i < 14; i++) ts.push(setTimeout(() => sfx('tick', i), 420 + i * 70));
+    for (let i = 0; i < stars; i++) ts.push(setTimeout(() => { sfx('star', i); buzz(18); }, 1500 + i * 380));
+    if (leveled) ts.push(setTimeout(() => sfx('levelup'), 1500 + stars * 380 + 300));
+    return () => ts.forEach(clearTimeout);
+  }, []);
+  const grade = failed ? 'Quase lá' : sum.perfect ? 'Gravação nobre' : sum.pct >= 80 ? 'Boa safra' : 'Safra jovem';
+  return (
+    <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <Head chip={<><I.compass /> {sum.review ? 'Revisão do caderno' : info ? `Unidade ${unitsOf(info.unit.country).indexOf(info.unit) + 1} · ${info.unit.title}` : 'Lição'}</>}
+        title={failed ? <>Faltou <em>pouco</em></> : sum.review ? 'Revisão concluída!' : 'Lição concluída!'}
+        sub={failed ? `Você precisa de ${PASS}% para carimbar o passaporte.` : 'Notas de campo registradas no seu diário de expedição.'} />
+
+      <motion.div className={'glasscard' + (failed ? ' bad' : '')} initial={{ scale: 0.8, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1, ease: BOUNCE }}>
+        <WineGlass pct={Math.max(0.06, sum.pct / 100)} kind={failed ? 'rose' : sum.perfect ? 'tinto' : sum.pct >= 80 ? 'tinto' : 'rose'} width={220} height={240} bg="#ffffff" delay={450} />
+        <div className="glasscard-txt">
+          <small>{grade}</small>
+          <b className="num"><CountUp to={sum.pct} duration={1.3} delay={0.45} trigger="load" />%</b>
+          <small>Precisão</small>
+          <span className="chip amber"><I.seal /> {t.title[g]}</span>
+        </div>
+      </motion.div>
+
+      <div className="rw-stars" aria-label={`${stars} de 3 estrelas`}>
+        {[0, 1, 2].map(i => (
+          <span key={i} className={'rw-star' + (i === 1 ? ' mid' : '')}>
+            <I.star size={i === 1 ? 58 : 46} />
+            {i < stars && <motion.span className="on" initial={{ scale: 3.2, opacity: 0, rotate: -90 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ delay: 1.5 + i * 0.38, type: 'spring', stiffness: 520, damping: 15 }}><I.star size={i === 1 ? 58 : 46} fill /></motion.span>}
+          </span>
+        ))}
+      </div>
+
+      <div className="rw-stats">
+        <div className="card flat rw-stat"><span className="token"><I.cellar size={22} /></span><b className="num">+<CountUp to={sum.gained} duration={1.2} delay={0.4} trigger="load" /> XP</b><small>Expedição</small></div>
+        <div className="card flat rw-stat"><span className="token"><I.target size={22} /></span><b className="num">{sum.correct} / {sum.total}</b><small>Acertos</small></div>
+        <div className="card flat rw-stat"><span className="token"><I.flame size={22} /></span><b className="num">{sum.bestCombo}</b><small>Em sequência</small></div>
+      </div>
+
+      <div className="card flat rw-lines">
+        {sum.lines.map((l, i) => (
+          <motion.div key={i} className={'rw-line' + (l.kind === 'bonus' ? ' bonus' : '')} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.1, duration: 0.35, ease: EASE }}>
+            <span>{l.label}</span><b className="num">+{l.xp}</b>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="card flat rw-evo">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <div><span className="eyebrow">Evolução do explorador</span><b className="h1" style={{ display: 'block' }}>Nível <PopNumber key={lv.level} value={lv.level} /> · {t.title[g]}</b></div>
+          <span className="avatar" style={{ width: 52, height: 52 }}><Img src={img.face(t.stage === 6 ? profile.gala || g : g, t.stage)} alt="" /></span>
+        </div>
+        <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}><span className="label num" style={{ color: 'var(--ink-2)' }}>{sum.after.xp.toLocaleString('pt-BR')} XP</span>{leveled ? <span className="chip amber t-pop"><I.sparkle /> Subiu de nível</span> : t.next && <span className="label num" style={{ color: 'var(--gold-ink)' }}>Meta: {t.next.xp.toLocaleString('pt-BR')} XP</span>}</div>
+        <Tube pct={t.pct} style={{ marginTop: 8 }} />
+        {t.next && <p className="note" style={{ marginTop: 12 }}><I.styler size={20} /><span>Faltam <b>{(t.next.xp - sum.after.xp).toLocaleString('pt-BR')} XP</b> para o título <b>{t.next[g]}</b> e um figurino novo.</span></p>}
+      </div>
+
+      {sum.streakUp && sum.streak > 0 && (
+        <div className="card wine rw-streak"><span className="token gold"><I.flame size={24} /></span><div className="grow"><span className="row" style={{ gap: 8 }}><b className="label" style={{ color: 'var(--gold-soft)' }}>Chama do Sommelier</b><span className="chip amber">{sum.streak} {sum.streak === 1 ? 'dia' : 'dias'}</span></span><p className="small" style={{ marginTop: 4, opacity: 0.92 }}>{sum.streak === 1 ? 'A chama está acesa. Volte amanhã para mantê-la.' : `${sum.streak} dias seguidos de exploração.`}</p></div></div>
+      )}
+    </motion.div>
+  );
+}
+
+function Mark({ mark }) {
+  const [hit, setHit] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => { setHit(true); sfx('stamp'); buzz([20, 30, 60]); }, 650);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <Head chip={<><I.passport /> Passaporte enológico</>} title={mark.kind === 'stamp' ? <>País <em>carimbado</em></> : <>Novo <em>visto</em></>} sub={`${mark.name} registrado no seu passaporte.`} />
+      <motion.div className={'ppage big' + (hit ? ' thud' : '')} initial={{ rotateX: 50, y: 50, opacity: 0 }} animate={{ rotateX: 0, y: 0, opacity: 1 }} transition={{ duration: 0.7, ease: EASE }}>
+        <div className="ppage-guil" />
+        <span className="ppage-h">{mark.kind === 'stamp' ? 'Entradas' : 'Vistos'}</span>
+        <div className={'slam' + (mark.kind === 'stamp' ? ' round' : '')}>
+          {mark.artInk ? <img src={mark.artInk} alt={mark.name} /> : <FallbackVisa name={mark.name} />}
+        </div>
+        {hit && <span className="ink-ring" />}
+        <span className="hand ppage-note">{mark.name}!</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export const FallbackVisa = ({ name }) => (
+  <svg className="fvisa" viewBox="0 0 300 190" role="img" aria-label={name}>
+    <rect x="6" y="6" width="288" height="178" rx="14" fill="none" stroke="currentColor" strokeWidth="5" />
+    <rect x="16" y="16" width="268" height="158" rx="8" fill="none" stroke="currentColor" strokeWidth="2" />
+    <text x="150" y="52" textAnchor="middle" fontSize="20" fontWeight="800" letterSpacing="5" fill="currentColor">VISTO</text>
+    <path d="M60 120l40-46 26 30 22-20 40 36 30-24 22 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
+    <text x="150" y="158" textAnchor="middle" fontSize="19" fontWeight="800" letterSpacing="3" fill="currentColor">{name.replace(/^Visto\s*(de|da|do)?\s*/i, '').toUpperCase()}</text>
+  </svg>
+);
+
+function Badges({ badges }) {
+  return (
+    <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <Head chip={<><I.medal /> Folha de selos</>} title={badges.length === 1 ? <>Selo <em>novo</em></> : <>{badges.length} selos <em>novos</em></>} />
+      <div className="rw-seals">
+        {badges.slice(0, 6).map((b, i) => (
+          <motion.div key={b.id} className={`card white rw-seal rar-${b.rarity}`} initial={{ opacity: 0, scale: 0.5, rotate: -12 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ delay: 0.25 + i * 0.12, duration: 0.5, ease: BOUNCE }}>
+            <Img src={img.seal(b.cat, b.rarity)} alt="" />
+            <b>{b.name}</b>
+            <span className="chip rarchip">{RARITY_PT[b.rarity]} · +{b.xp} XP</span>
+          </motion.div>
+        ))}
+      </div>
+      {badges.length > 6 && <p className="small muted" style={{ textAlign: 'center' }}>e mais {badges.length - 6} na sua Adega.</p>}
+    </motion.div>
+  );
+}
+
+function TitleUp({ sum, profile }) {
+  const [flip, setFlip] = useState(false);
+  const from = sum.before.title + 1, to = sum.after.title + 1;
+  const g = profile.g, gala = to === 6 ? profile.gala || g : g;
+  useEffect(() => {
+    const t = setTimeout(() => { setFlip(true); sfx('chest'); buzz([20, 40, 80]); }, 1100);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <Head chip={<><I.styler /> Guarda-roupa da expedição</>} title={<>Agora você é <em>{TITLES[to - 1][g]}</em></>} sub={TITLES[to - 1].line} />
+      <div className="card white evo">
+        <span className="evo-rays" />
+        <span className={'evo-flash' + (flip ? ' on' : '')} />
+        <AnimatePresence mode="wait">
+          <motion.img key={flip ? 'b' : 'a'} src={img.char(flip ? gala : g, flip ? to : from)} alt="" className="evo-char"
+            initial={{ opacity: 0, scale: 0.85, filter: 'brightness(2.5) blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'brightness(1) blur(0px)' }} exit={{ opacity: 0, scale: 1.08, filter: 'brightness(3) blur(10px)' }} transition={{ duration: 0.5, ease: EASE }} />
+        </AnimatePresence>
+        <span className="chip line figtag">Figurino {['I', 'II', 'III', 'IV', 'V', 'VI'][(flip ? to : from) - 1]}</span>
+      </div>
+    </motion.div>
+  );
+}
+
+function ChestStep({ count }) {
+  return (
+    <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <Head chip={<><I.premium /> Recompensa de expedição</>} title={count > 1 ? <>{count} baús <em>da adega</em></> : <>Um baú <em>da adega</em></>} sub="Dentro há uma carta de vinho para a sua coleção." />
+      <motion.div className="rw-chest" initial={{ y: -180, opacity: 0, rotate: -10 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 13, delay: 0.2 }}>
+        <span className="chest-rays" />
+        <Img src={img.chest('rare')} alt="Baú de madeira com ferragens" />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default function Reward({ nav, summary: sum }) {
+  const s = useGame();
+  const steps = useMemo(() => {
+    const out = [{ k: 'score' }];
+    for (const m of sum.marks) out.push({ k: 'mark', mark: m });
+    if (sum.badges.length) out.push({ k: 'badges' });
+    if (sum.after.title > sum.before.title) out.push({ k: 'title' });
+    if (sum.chest > 0) out.push({ k: 'chest' });
+    return out;
+  }, [sum]);
+  const [i, setI] = useState(0);
+  const [boom, setBoom] = useState(0);
+  const step = steps[i];
+  const last = i === steps.length - 1;
+
+  useEffect(() => {
+    if (step.k === 'score' && !sum.passed) return;
+    const t = setTimeout(() => setBoom(n => n + 1), step.k === 'score' ? 350 : step.k === 'mark' ? 900 : step.k === 'title' ? 1150 : 500);
+    return () => clearTimeout(t);
+  }, [i]);
+
+  const info = lessonIndex[sum.lessonId];
+  const nx = nextLesson(s);
+  const sameUnitNext = !sum.review && sum.passed && !sum.unitCompleted && info && nx && nx.unit === info.unit;
+  const finish = () => {
+    if (sum.review) return nav.home('caderno');
+    if (!sum.passed) return nav.replace('lesson', { lessonId: sum.lessonId }, { kind: 'pour' });
+    if (sum.unitCompleted) return nav.popTo('main', {}, { name: 'country', params: { slug: sum.unitCompleted.country } });
+    if (sameUnitNext) return nav.replace('lesson', { lessonId: nx.lesson.id }, { kind: 'pour' });
+    nav.pop();
+  };
+  const label = !last ? (i === 0 && steps.length > 1 ? 'Resgatar recompensas' : 'Continuar') : step.k === 'chest' ? 'Abrir o baú' : sum.review ? 'Voltar ao caderno' : !sum.passed ? 'Tentar de novo' : sameUnitNext ? 'Próxima lição' : 'Continuar a jornada';
+
+  return (
+    <div className="screen reward">
+      <div className="paper rose" />
+      <Confetti fire={boom} />
+      <header className="appbar centered">
+        <button className="iconbtn" onClick={() => nav.pop()} aria-label="Fechar"><I.close /></button>
+        <div className="ttl"><small>Jornada Trovino</small><b>Celebração e conclusão</b></div>
+        <span className="avatar"><Img src={img.face(s.profile.g, Math.min(titleOf(s.xp).stage, 6))} alt="" /></span>
+      </header>
+      <div className="scroll gut">
+        <AnimatePresence mode="wait">
+          {step.k === 'score' && <Score key="score" sum={sum} profile={s.profile} />}
+          {step.k === 'mark' && <Mark key={step.mark.id} mark={step.mark} />}
+          {step.k === 'badges' && <Badges key="badges" badges={sum.badges} />}
+          {step.k === 'title' && <TitleUp key="title" sum={sum} profile={s.profile} />}
+          {step.k === 'chest' && <ChestStep key="chest" count={s.chests} />}
+        </AnimatePresence>
+      </div>
+      <div className="footbar gut">
+        {steps.length > 1 && <div className="rw-dots">{steps.map((_, n) => <i key={n} className={n === i ? 'on' : ''} />)}</div>}
+        <button className="btn" onClick={e => {
+          sfx('tap');
+          if (!last) return setI(i + 1);
+          if (step.k === 'chest') return nav.replace('chest', { after: true }, { kind: 'iris', event: e });
+          finish();
+        }}>{label} <I.arrow size={18} /></button>
+        {last && step.k === 'chest' && <button className="btn tonal" style={{ marginTop: 10 }} onClick={finish}>Guardar para depois</button>}
+        {last && sameUnitNext && step.k !== 'chest' && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.map /> Voltar ao mapa</button>}
+        {last && !sum.passed && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.book /> Estudar antes</button>}
+      </div>
+    </div>
+  );
+}

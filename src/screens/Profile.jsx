@@ -1,0 +1,128 @@
+import { motion } from 'motion/react';
+import { useState } from 'react';
+import Counter from '../bits/Counter.jsx';
+import { PREVIEW, currentUser, isGuest } from '../game/auth.js';
+import { game, img } from '../game/content.js';
+import { TITLES, levelProgress, markEarned, titleOf, totals } from '../game/rules.js';
+import { actions, useGame } from '../game/store.js';
+import { I } from '../ui/icons.jsx';
+import { EASE, Img, Sheet, Tube, isMuted, setMuted, sfx } from '../ui/kit.jsx';
+import { TabBar } from './Home.jsx';
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const OUTFIT = ['Mochila, boné e caderno de campo.', 'Camisa de linho e bolsa transversal.', 'Blazer casual e lenço de seda.', 'Colete, gravata e tastevin no peito.', 'Terno escuro e avental de sommelier.', 'Traje de gala com broche dourado.'];
+
+export default function Profile({ nav }) {
+  const s = useGame();
+  const g = s.profile.g, t = titleOf(s.xp), lv = levelProgress(s.xp), tot = totals(s);
+  const [mute, setMute] = useState(isMuted());
+  const [edit, setEdit] = useState(false);
+  const [out, setOut] = useState(false);
+  const gala = s.profile.gala || g;
+  const acc = s.stats.total ? Math.round((100 * s.stats.correct) / s.stats.total) : 0;
+  const user = currentUser();
+  const visas = game.marks.filter(m => markEarned(s, m)).length;
+
+  return (
+    <>
+      <div className="paper" />
+      <TabBar nav={nav} kicker="Expedição Trovino" title="Perfil" />
+      <div className="scroll pad-dock">
+        <section className="gut" style={{ paddingTop: 14 }}>
+          <motion.div className="card flat pf-head" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}>
+            <span className="pf-diamond" />
+            <div className="row" style={{ gap: 14 }}>
+              <span className="pf-avatar"><Img src={img.face(t.stage === 6 ? gala : g, t.stage)} alt="" /><i>Nív. <Counter value={lv.level} fontSize={11} fontWeight={700} /></i></span>
+              <div className="grow">
+                <span className="eyebrow row" style={{ gap: 4 }}><I.seal size={15} /> {t.title[g]} · Grau {ROMAN[t.index]}</span>
+                <b className="h1" style={{ display: 'block' }}>{s.profile.name}</b>
+                <span className="small muted">{t.title.line}</span>
+              </div>
+            </div>
+            <div className="card deboss pf-xp">
+              <div className="row" style={{ justifyContent: 'space-between' }}><span className="label num" style={{ color: 'var(--ink)' }}>{s.xp.toLocaleString('pt-BR')} XP</span>{t.next && <span className="label num" style={{ color: 'var(--gold-ink)' }}>Meta: {t.next.xp.toLocaleString('pt-BR')} XP</span>}</div>
+              <Tube pct={t.pct} style={{ marginTop: 8 }} />
+              <span className="small muted row" style={{ gap: 6, marginTop: 8 }}><I.hourglass size={16} /> {t.next ? <span>Faltam <b>{(t.next.xp - s.xp).toLocaleString('pt-BR')} XP</b> para o grau <i>{t.next[g]}</i></span> : 'Topo da adega: Grand Cru.'}</span>
+            </div>
+          </motion.div>
+        </section>
+
+        <section style={{ marginTop: 24 }}>
+          <div className="gut sechead"><span className="row" style={{ gap: 8 }}><I.styler size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Guarda-roupa da expedição</h2></span><span className="chip gold">{t.stage} / 6 ativos</span></div>
+          <p className="gut small muted" style={{ marginTop: -4, marginBottom: 12 }}>Sua vestimenta evolui conforme você domina novos terroirs pelo mundo.</p>
+          <div className="rail">
+            {TITLES.map((ti, i) => {
+              const got = i <= t.index, here = i === t.index;
+              return (
+                <div key={i} className={'card white outfit' + (got ? ' got' : '') + (here ? ' here' : '')}>
+                  <span className="charframe"><Img src={img.char(i === 5 ? gala : g, i + 1)} alt="" />{here && <span className="chip wine figtag top">Em uso</span>}{!got && <span className="outfit-lock"><I.lock size={22} /><b className="label num">{ti.xp.toLocaleString('pt-BR')} XP</b></span>}</span>
+                  <b className="row" style={{ gap: 4 }}>{got && <I.checkc size={16} fill={false} style={{ color: 'var(--olive)' }} />}{ROMAN[i]}. {ti[g]}</b>
+                  <span className="small muted">{OUTFIT[i]}</span>
+                  <span className="outfit-foot">{here ? `Título ${i + 1} · atual` : got ? 'Conquistado' : `Título ${i + 1}`}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="gut" style={{ marginTop: 12 }}><button className="btn tonal" onClick={() => { setEdit(true); sfx('tap'); }}><I.swap /> Trocar personagem</button></div>
+        </section>
+
+        <section className="gut" style={{ marginTop: 26 }}>
+          <div className="sechead"><span className="row" style={{ gap: 8 }}><I.book size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Diário de campo</h2></span><span className="label" style={{ color: 'var(--outline)' }}>Temporada {new Date().getFullYear()}</span></div>
+          <div className="stats">
+            <div className="card flat stat"><span className="token"><I.flame size={22} /></span><b className="num">{s.streak.best || 0} {s.streak.best === 1 ? 'dia' : 'dias'}</b><span className="label">Melhor chama</span><span className="small muted">Sequência sem pausas</span></div>
+            <div className="card flat stat"><span className="token"><I.target size={22} /></span><b className="num">{acc}%</b><span className="label">Precisão média</span><span className="small muted">Em {s.stats.total} respostas</span></div>
+            <div className="card flat stat"><span className="token"><I.cellar size={22} /></span><b className="num">{tot.lessons}</b><span className="label">Lições concluídas</span><span className="small muted">De {tot.lessonTotal} na expedição</span></div>
+            <div className="card flat stat"><span className="token"><I.globe size={22} /></span><b className="num">{visas} / {game.marks.length}</b><span className="label">Vistos e carimbos</span><span className="small muted">{Object.keys(s.badges).length} selos na adega</span></div>
+          </div>
+        </section>
+
+        <section className="gut" style={{ marginTop: 26 }}>
+          <div className="sechead"><span className="row" style={{ gap: 8 }}><I.tune size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Preferências da expedição</h2></span></div>
+          <div className="card flat prefs">
+            <button className="pref" onClick={() => { const m = !mute; setMuted(m); setMute(m); if (!m) sfx('ok'); }} role="switch" aria-checked={!mute}>
+              <I.sound size={22} /><span className="grow"><b>Efeitos sonoros</b><span className="small muted">Rolha, carimbo e brinde ao acertar</span></span><span className={'switch' + (mute ? '' : ' on')}><i /></span>
+            </button>
+            <div className="pref"><I.shield size={22} /><span className="grow"><b>Verificação etária</b><span className="small muted">Status +18 validado</span></span><span className="chip line"><I.check /> Ativa</span></div>
+            <div className="pref"><I.person size={22} /><span className="grow"><b>Conta</b><span className="small muted">{PREVIEW ? 'Prévia sem login: o progresso fica neste navegador' : isGuest() ? 'Convidado: o progresso fica neste aparelho' : user}</span></span></div>
+          </div>
+          <button className="btn tonal" style={{ marginTop: 14 }} onClick={() => setOut(true)}><I.logout /> {PREVIEW ? 'Recomeçar do zero' : 'Encerrar sessão de expedição'}</button>
+        </section>
+        <p className="moderation"><I.shield size={14} style={{ verticalAlign: -2 }} /> Consumo consciente<br />Aprecie com moderação. Conteúdo educacional exclusivo para maiores de 18 anos.</p>
+      </div>
+
+      <Sheet open={edit} onClose={() => setEdit(false)}>
+        <div className="t-reveal">
+          <h2 className="h1">Seu personagem</h2>
+          <p className="body" style={{ marginTop: 6 }}>O progresso continua o mesmo.</p>
+          <div className="chars" style={{ marginTop: 16 }}>
+            {['m', 'f'].map(k => (
+              <button key={k} className={'charpick card white' + (g === k ? ' on' : '')} onClick={() => { actions.setProfile({ g: k, gala: k }); sfx('ok'); }}>
+                <span className="charframe"><Img src={img.char(k, Math.min(t.stage, 5))} alt="" />{g === k && <span className="pickmark"><I.check size={18} /></span>}</span>
+                <b className="h2">{TITLES[t.index][k]}</b>
+              </button>
+            ))}
+          </div>
+          {t.stage === 6 && (
+            <>
+              <div className="eyebrow" style={{ marginTop: 18 }}>Traje de gala</div>
+              <div className="row" style={{ marginTop: 10 }}>
+                <button className={'btn sm ' + (gala === 'm' ? '' : 'tonal')} style={{ flex: 1 }} onClick={() => actions.setProfile({ gala: 'm' })}>Smoking</button>
+                <button className={'btn sm ' + (gala === 'f' ? '' : 'tonal')} style={{ flex: 1 }} onClick={() => actions.setProfile({ gala: 'f' })}>Vestido</button>
+              </div>
+            </>
+          )}
+          <button className="btn" style={{ marginTop: 20 }} onClick={() => setEdit(false)}>Pronto</button>
+        </div>
+      </Sheet>
+
+      <Sheet open={out} onClose={() => setOut(false)}>
+        <div className="t-reveal">
+          <h2 className="h1">{PREVIEW ? 'Recomeçar?' : 'Encerrar a sessão?'}</h2>
+          <p className="body" style={{ marginTop: 8 }}>{isGuest() ? 'O progresso deste aparelho será apagado.' : 'Seu progresso fica salvo na conta. É só entrar de novo.'}</p>
+          <button className={'btn ' + (isGuest() ? 'coral' : '')} style={{ marginTop: 20 }} onClick={() => window.__trovinoLogout()}>{PREVIEW ? 'Apagar e recomeçar' : isGuest() ? 'Apagar e sair' : 'Sair da conta'}</button>
+          <button className="btn tonal" style={{ marginTop: 12 }} onClick={() => setOut(false)}>Ficar</button>
+        </div>
+      </Sheet>
+    </>
+  );
+}

@@ -1,0 +1,124 @@
+import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
+import { img } from '../game/content.js';
+import { actions } from '../game/store.js';
+import { I } from '../ui/icons.jsx';
+import { EASE, Img, sfx, usePour } from '../ui/kit.jsx';
+
+const step = {
+  initial: d => ({ opacity: 0, x: d * 8, filter: 'blur(3px)' }),
+  animate: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.25, ease: EASE } },
+  exit: d => ({ opacity: 0, x: d * -8, filter: 'blur(3px)', transition: { duration: 0.2, ease: EASE } })
+};
+
+/* cartão do passaporte: usado aqui e na aba Passaporte */
+export function PassportCard({ name, g, stage = 1, title = 'Viajante', children, serial = 'TRV-BR-2026' }) {
+  return (
+    <div className="card wine pcard">
+      <span className="pcard-ring" />
+      <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
+        <span className="token gold"><I.seal size={22} /></span>
+        <div className="grow"><span className="label" style={{ color: 'var(--gold-soft)' }}>República dos Terroirs</span><b className="pcard-title">Passaporte Consular</b></div>
+        <span className="pcard-class">Classe<b>{'I'.repeat(Math.min(stage, 3)) || 'I'}{stage === 4 ? 'V' : ''}</b></span>
+      </div>
+      <div className="row" style={{ marginTop: 18, gap: 14 }}>
+        <span className="pcard-photo"><Img src={img.face(g, stage)} alt="" /></span>
+        <div className="grow">
+          <span className="label" style={{ color: 'var(--gold-soft)' }}>Titular registrado</span>
+          <b className="pcard-name">{name || 'Viajante'}</b>
+          <span className="small row" style={{ gap: 4, opacity: 0.85, marginTop: 2 }}><I.pin size={16} /> {title}</span>
+        </div>
+      </div>
+      {children}
+      <div className="pcard-foot"><span>Série: {serial}</span><span>• • •</span></div>
+    </div>
+  );
+}
+
+export default function Onboarding({ who }) {
+  const [i, setI] = useState(0);
+  const [dir, setDir] = useState(1);
+  const [g, setG] = useState(null);
+  const [name, setName] = useState(who?.user ? who.user.replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 18) : '');
+  const pour = usePour();
+  const go = n => { setDir(n > i ? 1 : -1); setI(n); sfx('tap'); };
+  const finish = () => pour(() => actions.setProfile({ name: name.trim() || 'Viajante', g, gala: g }));
+  const can = i === 0 ? !!g : i === 1 ? !!name.trim() : true;
+
+  return (
+    <div className="screen onb">
+      <div className="paper rose" />
+      <div className="appbar clear">
+        {i > 0 ? <button className="iconbtn" onClick={() => go(i - 1)} aria-label="Voltar"><I.back /></button> : <span style={{ width: 44 }} />}
+        <div className="grow center" style={{ gap: 6 }}>
+          <div className="steps">{[0, 1, 2].map(n => <b key={n} className={n <= i ? 'on' : ''} />)}</div>
+          <span className="eyebrow">Etapa {i + 1} de 3</span>
+        </div>
+        <span className="token wine" style={{ width: 40, height: 40 }}><I.person size={20} /></span>
+      </div>
+
+      <div className="scroll gut">
+        <AnimatePresence mode="wait" custom={dir}>
+          {i === 0 && (
+            <motion.div key="a" className="onb-body" custom={dir} variants={step} initial="initial" animate="animate" exit="exit">
+              <div className="card flat welcome t-reveal">
+                <span className="eyebrow row" style={{ gap: 6 }}><i className="dotmark gold" /> Registro do explorador</span>
+                <h1 className="h1">Bem-vindo à Sociedade Trovino</h1>
+                <p className="body">Toda grande jornada pelo mundo dos vinhos começa com um passaporte e o seu nome nele.</p>
+              </div>
+              <div className="sechead"><span className="label row" style={{ gap: 6 }}><I.compass size={18} style={{ color: 'var(--gold)' }} /> Personagem inicial</span><span className="chip gold">Nível 1: Viajante</span></div>
+              <div className="chars">
+                {['m', 'f'].map((k, n) => (
+                  <motion.button key={k} className={'charpick card white' + (g === k ? ' on' : '') + (g && g !== k ? ' off' : '')} onClick={() => { setG(k); sfx('ok'); }} aria-pressed={g === k}
+                    initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 + n * 0.08, ease: EASE }} whileTap={{ scale: 0.98 }}>
+                    <span className="charframe"><Img src={img.char(k, 1)} alt="" /><span className="chip line figtag">Figurino {n ? 'II' : 'I'}</span>{g === k && <span className="pickmark t-pop"><I.check size={18} /></span>}</span>
+                    <b className="h2">{k === 'm' ? 'O Explorador' : 'A Exploradora'}</b>
+                    <span className="small muted">{k === 'm' ? 'Mochila, boné e caderno de notas' : 'Mochila, boné e mapa de campo'}</span>
+                  </motion.button>
+                ))}
+              </div>
+              <p className="note"><I.medal size={20} /> <span>Seu figurino e suas insígnias evoluem até o status <b>Grand Cru</b> conforme você aprende.</span></p>
+            </motion.div>
+          )}
+
+          {i === 1 && (
+            <motion.div key="b" className="onb-body" custom={dir} variants={step} initial="initial" animate="animate" exit="exit">
+              <div className="t-reveal" style={{ display: 'grid', gap: 8 }}>
+                <span className="eyebrow">Nome do titular</span>
+                <h1 className="h1">Como vai no <em>passaporte</em>?</h1>
+                <p className="body">É o nome que aparece nos seus carimbos e vistos.</p>
+              </div>
+              <label className="field" style={{ marginTop: 22 }}>
+                <span className="row" style={{ gap: 6 }}><I.edit size={16} /> Nome do titular</span>
+                <div className="input big"><input value={name} onChange={e => setName(e.target.value.slice(0, 18))} placeholder="Seu nome" autoFocus enterKeyHint="next" onKeyDown={e => { if (e.key === 'Enter' && name.trim()) go(2); }} /></div>
+              </label>
+            </motion.div>
+          )}
+
+          {i === 2 && (
+            <motion.div key="c" className="onb-body" custom={dir} variants={step} initial="initial" animate="animate" exit="exit">
+              <div className="t-reveal" style={{ display: 'grid', gap: 8 }}>
+                <div className="sechead" style={{ margin: 0 }}><span className="label">Prévia do documento oficial</span><span className="label" style={{ color: 'var(--outline)' }}>Trovino Nº 0001</span></div>
+                <h1 className="h1">Passaporte <em>pronto para emissão</em></h1>
+              </div>
+              <motion.div style={{ marginTop: 18, perspective: 900 }} initial={{ opacity: 0, rotateX: 40, y: 30 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease: EASE }}>
+                <PassportCard name={name.trim()} g={g} title="Rumo a Mendoza">
+                  <span className="pcard-visa"><I.passport size={22} />Visto Nº 01<b>Mendoza</b></span>
+                </PassportCard>
+              </motion.div>
+              <p className="note"><I.school size={20} /> <span>Primeira parada: <b>Argentina</b>, a escola do vinho. Dez unidades, do zero.</span></p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div style={{ height: 20 }} />
+      </div>
+
+      <div className="footbar gut">
+        {i < 2
+          ? <button className="btn" disabled={!can} onClick={() => go(i + 1)}>Continuar <I.arrow /></button>
+          : <button className="btn" onClick={finish}><I.premium /> Emitir meu passaporte <I.arrow /></button>}
+        <p className="moderation" style={{ padding: '10px 0 0' }}>Aprecie com moderação · Conteúdo exclusivo para +18 anos</p>
+      </div>
+    </div>
+  );
+}
