@@ -21,6 +21,7 @@ const fresh = () => ({
   read: {}, // páginas do caderno lidas
   scans: [], // rótulos escaneados: { id, scan, name, producer, type, grapes, country, region, vintage, rating, at }
   stats: { correct: 0, total: 0 },
+  xplog: {}, // 'AAAA-MM-DD' -> XP ganho no dia (gráfico e ranking)
   updated: 0
 });
 
@@ -42,7 +43,17 @@ const persist = () => {
     saveTimer = setTimeout(() => remoteSave(state), 1200);
   }
 };
-const set = next => { state = { ...next }; persist(); emit(); };
+const set = next => {
+  const gained = (next.xp || 0) - (state.xp || 0);
+  if (gained > 0) {
+    const d = today(), log = { ...(next.xplog || {}) };
+    log[d] = (log[d] || 0) + gained;
+    const keys = Object.keys(log).sort();
+    while (keys.length > 70) delete log[keys.shift()];
+    next = { ...next, xplog: log };
+  }
+  state = { ...next }; persist(); emit();
+};
 
 export const getState = () => state;
 export const useGame = () => useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => state);

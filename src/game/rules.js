@@ -174,3 +174,15 @@ export const today = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+
+/* ---------- XP por período (gráfico e ranking) ---------- */
+const iso = d => { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+export const weekStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+export const monthStart = () => { const d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth(), 1)); };
+export const xpSince = (s, from) => Object.entries(s.xplog || {}).reduce((n, [k, v]) => (k >= from ? n + v : n), 0);
+/** últimos 7 dias: [{ day: 'seg', xp, today }] */
+export const lastDays = (s, n = 7) => {
+  const out = [], names = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push({ day: names[d.getDay()], xp: s.xplog?.[iso(d)] || 0, today: i === 0 }); }
+  return out;
+};

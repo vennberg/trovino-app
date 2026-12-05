@@ -16,8 +16,16 @@ import Chest from './screens/Chest.jsx';
 import Scan from './screens/Scan.jsx';
 import Splash from './screens/Splash.jsx';
 import HeroPanel from './screens/HeroPanel.jsx';
+import Notebook from './screens/Notebook.jsx';
+import Passport from './screens/Passport.jsx';
+import Cellar from './screens/Cellar.jsx';
+import Profile from './screens/Profile.jsx';
 
-const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan };
+/* seções que saíram da barra de abas e abrem a partir do Progresso, com botão de voltar */
+const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
+const SUB = { caderno: sub(Notebook), passaporte: sub(Passport), adega: sub(Cellar), perfil: sub(Profile) };
+
+const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan, ...SUB };
 
 /* Variantes de transição entre telas.
    push/pop: profundidade (escala + desfoque), como se a câmera entrasse na cena.
@@ -79,7 +87,11 @@ function Navigator() {
         const base = s.slice(0, i < 0 ? 1 : i + 1);
         return then ? [...base, entry(then.name, then.params)] : base;
       }, { kind: 'pop', ...opts }),
-      home: (t, opts) => { if (t) setTab(t); apply(s => s.slice(0, 1), { kind: 'pop', ...opts }); },
+      home: (t, opts) => {
+        if (t && SUB[t]) return apply(s => [s[0], entry(t)], { kind: 'pop', ...opts });
+        if (t) setTab(t);
+        apply(s => s.slice(0, 1), { kind: 'pop', ...opts });
+      },
       setTab
     };
   }, [pour]);
