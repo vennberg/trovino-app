@@ -1,0 +1,194 @@
+/* Quarto no Trovino — capa de tecido bordô com título em folha dourada, miolo creme. */
+.qt {
+  --pw: 300px;
+  --ph: 400px;
+  --cloth: #5b2e37;
+  --foil-a: #f6dc9a;
+  --foil-b: #b88a3b;
+  position: absolute;
+  inset: 0;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.qt-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.qt-world {
+  position: absolute;
+  top: 50%;
+  height: var(--ph);
+  margin-top: calc(var(--ph) / -2);
+  perspective: calc(var(--pw) * 4.5);
+  perspective-origin: 50% 40%;
+}
+.qt--single .qt-world { left: 4px; width: var(--pw); }
+.qt--spread .qt-world { left: 50%; width: calc(var(--pw) * 2); margin-left: calc(var(--pw) * -1); }
+.qt-book {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.qt--single .qt-book { left: 0; }
+.qt--spread .qt-book { left: 50%; }
+
+/* a board: a box with a front, a back, a fore-edge and a foot */
+.qt-leaf {
+  --t: 3px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--pw);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.qt-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: #fffdf8;
+  box-shadow: 0 10px 30px -18px #5b2e3766;
+}
+.qt-front {
+  transform: translateZ(calc(var(--t) / 2));
+  border-radius: 0 22px 22px 0;
+}
+.qt-back {
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+  border-radius: 22px 0 0 22px;
+}
+.qt-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #1e1a1d;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+/* the spine side of each page gets a soft gutter shadow */
+.qt-front::before,
+.qt-back::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  z-index: 1;
+  pointer-events: none;
+}
+.qt-front::before { left: 0; background: linear-gradient(90deg, #5b2e3722, transparent); }
+.qt-back::before { right: 0; background: linear-gradient(270deg, #5b2e3722, transparent); }
+.qt-edge {
+  position: absolute;
+  background: repeating-linear-gradient(90deg, #f6efe3 0 1px, #e3d6c4 1px 2px);
+}
+.qt-edge--fore {
+  top: 4px;
+  bottom: 4px;
+  left: calc(var(--pw) - var(--t) / 2);
+  width: var(--t);
+  transform: rotateY(90deg);
+  background: repeating-linear-gradient(0deg, #f8f1e6 0 1px, #e0d2bf 1px 2px);
+}
+.qt-edge--foot {
+  left: 0;
+  right: 4px;
+  top: calc(var(--ph) - var(--t) / 2);
+  height: var(--t);
+  transform: rotateX(90deg);
+}
+.qt-leaf--cover .qt-edge { background: #45212a; }
+
+/* faces */
+.qt-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 12%;
+  text-align: center;
+  background-color: var(--cloth);
+  background-image:
+    repeating-linear-gradient(45deg, #ffffff08 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, #00000014 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #00000055 0%, #00000014 6%, transparent 12%),
+    radial-gradient(120% 80% at 40% 30%, #ffffff14, transparent 60%);
+  box-shadow: inset 0 0 0 1px #ffffff12;
+}
+.qt-cover img { width: 76px; height: auto; filter: drop-shadow(0 1px 0 #00000040); opacity: .92; }
+.qt-cover-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e9d29a;
+  opacity: 0.85;
+}
+.qt-cover-title {
+  margin: 0;
+  font-family: var(--display, 'Outfit'), sans-serif;
+  font-weight: 700;
+  font-size: clamp(30px, 9vw, 44px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  background: linear-gradient(170deg, var(--foil-a) 0%, var(--foil-b) 45%, #f9e7b5 62%, var(--foil-b) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 #00000059);
+}
+.qt-cover-sub { margin: 0; font-size: 14px; color: #f3dfe3; opacity: 0.8; }
+.qt-cover-tap {
+  position: absolute;
+  bottom: 9%;
+  font-size: 12.5px;
+  color: #f6dc9acc;
+  animation: qt-breathe 2.2s ease-in-out infinite;
+}
+@keyframes qt-breathe { 50% { opacity: 0.45; } }
+.qt-end {
+  position: absolute;
+  inset: 0;
+  background-color: #f7e3e6;
+  background-image:
+    radial-gradient(circle at 25% 25%, #5b2e3726 2.4px, transparent 2.8px),
+    radial-gradient(circle at 75% 75%, #5b2e371a 2px, transparent 2.4px);
+  background-size: 22px 22px;
+}
+.qt-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 22px 20px 28px 26px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.qt-folio {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b3a7a4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qt-cover-tap { animation: none; }
+}

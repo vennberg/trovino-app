@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import Slide from '../components/Slide';
 import { useState } from 'react';
 import Counter from '../bits/Counter.jsx';
 import { PREVIEW, currentUser, isGuest } from '../game/auth.js';
@@ -119,7 +120,7 @@ export default function Profile({ nav }) {
         <div className="t-reveal">
           <h2 className="h1">{PREVIEW ? 'Recomeçar?' : 'Encerrar a sessão?'}</h2>
           <p className="body" style={{ marginTop: 8 }}>{isGuest() ? 'O progresso deste aparelho será apagado.' : 'Seu progresso fica salvo na conta. É só entrar de novo.'}</p>
-          <button className={'btn ' + (isGuest() ? 'coral' : '')} style={{ marginTop: 20 }} onClick={() => window.__trovinoLogout()}>{PREVIEW ? 'Apagar e recomeçar' : isGuest() ? 'Apagar e sair' : 'Sair da conta'}</button>
+          <Slide exit style={{ marginTop: 20 }} icon={isGuest() || PREVIEW ? 'trash' : 'chevrons'} label={PREVIEW ? 'Deslize para recomeçar' : isGuest() ? 'Deslize para apagar e sair' : 'Deslize para sair'} busy="Saindo" done="Até logo" go={() => window.__trovinoLogout()} />
           <button className="btn tonal" style={{ marginTop: 12 }} onClick={() => setOut(false)}>Ficar</button>
         </div>
       </Sheet>

@@ -5,6 +5,16 @@ import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { EASE } from '../ui/kit.jsx';
 import { Greeting } from './Home.jsx';
+import Volta from '../components/volta/Volta.jsx';
+
+/* O menu em anel (Volta): cada fatia abre uma tela. Ícones 24 px em traço. */
+const MENU = [
+  { name: 'Lições feitas', to: 'caderno', color: '#F7A8B8', n: c => c.lessons, icon: 'M4 5.5A2 2 0 0 1 6 3.5h5v16H6a2 2 0 0 0-2 2zM20 5.5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2z' },
+  { name: 'Vistos no passaporte', to: 'passaporte', color: '#FFD36E', n: c => c.marks, icon: 'M9.5 3.5h5l-1 7h-3zM5 13.5h14v3.5H5zM6.5 20.5h11' },
+  { name: 'Vinhos na adega', to: 'adega', color: '#A9A3F2', n: c => c.cards, icon: 'M7 3.5h10c0 5-2 8-5 8s-5-3-5-8zM12 11.5v8.5M8.5 20.5h7' },
+  { name: 'Selos ganhos', to: 'adega', color: '#F4A340', n: c => c.badges, icon: 'M12 9.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM8.5 3.5l3.5 5.5 3.5-5.5M12 12.3l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z' },
+  { name: 'Países concluídos', to: 'perfil', color: '#8FD3C1', n: c => c.done, icon: 'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM3.5 12h17M12 3.5c2.4 2.4 3.4 5.4 3.4 8.5s-1 6.1-3.4 8.5M12 3.5c-2.4 2.4-3.4 5.4-3.4 8.5s1 6.1 3.4 8.5' },
+];
 
 const fmt = n => n.toLocaleString('pt-BR');
 const rise = i => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: 0.05 + i * 0.06, ease: EASE } });
@@ -18,7 +28,7 @@ export default function Progress({ nav }) {
   const cards = Object.keys(s.cards).length;
   const badges = Object.keys(s.badges).length;
   const done = countries.filter(c => countryProgress(s, c.slug).complete).length;
-  const go = (name, e) => nav.push(name, {}, { kind: 'iris', event: e });
+  const ctx = { lessons: tot.lessons, marks, cards, badges, done };
   return (
     <div className="scroll pad-dock pz-page">
       <Greeting nav={nav} line="Seu progresso" />
@@ -50,21 +60,13 @@ export default function Progress({ nav }) {
         </div>
       </motion.div>
 
-      <motion.div className="pz-tiles" {...rise(3)}>
-        <button className="pz-tile rose" onClick={e => go('caderno', e)}>
-          <span className="pz-ico pink"><I.book size={18} /></span><b>Caderno</b><small>{s.wrong.length ? `${s.wrong.length} para revisar` : 'Conceitos e revisão'}</small>
-          {s.wrong.length > 0 && <i className="pz-dot" />}
-        </button>
-        <button className="pz-tile cream" onClick={e => go('passaporte', e)}>
-          <span className="pz-ico yellow"><I.passport size={18} /></span><b>Passaporte</b><small>{marks} de {game.marks.length} vistos</small>
-        </button>
-        <button className="pz-tile lilac" onClick={e => go('adega', e)}>
-          <span className="pz-ico violet"><I.cellar size={18} /></span><b>Adega</b><small>{cards} vinhos · {badges} selos</small>
-          {s.chests > 0 && <i className="pz-dot" />}
-        </button>
-        <button className="pz-tile teal" onClick={e => go('perfil', e)}>
-          <span className="pz-ico white"><I.user size={18} /></span><b>Perfil</b><small>{done} de 11 países</small>
-        </button>
+      <motion.div className="pz-ring" {...rise(3)}>
+        <Volta
+          title="Seu acervo" kicker="Menu"
+          totalLabel="Conquistas" unit="toque numa fatia" total={tot.lessons + marks + cards + badges + done}
+          slices={MENU.map(m => ({ name: m.name, color: m.color, icon: m.icon, value: m.n(ctx) + 2, shown: m.n(ctx) }))}
+          onOpen={i => nav.push(MENU[i].to, {}, { kind: 'iris' })}
+        />
       </motion.div>
       <p className="moderation">Aprecie com moderação</p>
     </div>

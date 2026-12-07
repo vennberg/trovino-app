@@ -1,0 +1,648 @@
+/* ==========================================================================
+   SlideToConfirm — drag the knob along the track to confirm. No
+   dependencies: the knob is one small spring loop in SlideToConfirm.jsx that
+   writes --p (0–1 along the track) and --sx / --sy (its squash and stretch)
+   on the root; every other layer here reads those. The done morph is a CSS
+   transition on a spring sampled into linear() (springEasing in
+   lib/shape.js), switched on by .is-morph.
+   ========================================================================== */
+
+.sl {
+  --sl-track: rgba(255, 255, 255, 0.055);
+  --sl-line: rgba(255, 255, 255, 0.1);
+  --sl-label: rgba(255, 255, 255, 0.46);
+  --sl-shine: #fff;
+  --sl-fill: linear-gradient(90deg, #4c2bff, #ff4f9a, #ff9d42);
+  --sl-glow: var(--sl-fill);
+  --sl-glow-k: 0.7;
+  --sl-knob: #fff;
+  --sl-knob-ink: #17121f;
+  --sl-on-fill: #fff;
+  --sl-socket: rgba(255, 255, 255, 0.22);
+  --sl-error: #ff6b6b;
+  --sl-h: 16cqw;
+  --sl-pad: 1.2cqw;
+  --sl-done-w: 42cqw;
+  --sl-morph: 0.72s;
+  --sl-spring: ease;
+  --sl-pop: ease;
+  --p: 0;
+  --sx: 1;
+  --sy: 1;
+
+  /* Derived lengths. */
+  --sl-k: calc(var(--sl-h) - 2 * var(--sl-pad));
+  --sl-travel: calc(100cqw - var(--sl-h));
+  --sl-fill-w: calc(var(--sl-h) + var(--p) * var(--sl-travel));
+
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  /* Trovino: a fonte do app (Outfit) no lugar da Inter. */
+  font-family: var(--body, Outfit), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sl-track {
+  position: relative;
+  width: 100cqw;
+  height: var(--sl-h);
+  margin-inline: auto;
+  border-radius: 999px;
+  touch-action: pan-y;
+}
+
+.sl.is-done .sl-track {
+  width: var(--sl-done-w);
+}
+
+/* The dark well the knob runs in. */
+.sl-well {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sl-track);
+  box-shadow:
+    inset 0 0 0 1px var(--sl-line),
+    inset 0 0.5cqw 1.6cqw rgba(0, 0, 0, 0.42);
+}
+
+/* Light the fill throws on the page under the track. */
+.sl-glow {
+  position: absolute;
+  left: calc(var(--sl-h) * 0.2);
+  top: 28%;
+  height: 80%;
+  width: calc(var(--sl-fill-w) - var(--sl-h) * 0.3);
+  border-radius: 999px;
+  background: var(--sl-glow);
+  background-size: 100cqw 100%;
+  filter: blur(calc(var(--sl-h) * 0.32));
+  opacity: calc(var(--sl-glow-k) * (0.18 + var(--p) * 0.62));
+  pointer-events: none;
+}
+
+/* Done: the light shrinks with the track into the pill, centred under it
+   (left at 0.2h, right at 0.2h), showing the middle of the fill's colours. */
+.sl.is-done .sl-glow {
+  width: calc(100% - var(--sl-h) * 0.4);
+  background-position: 50% 0;
+}
+
+/* --- the label ------------------------------------------------------------- */
+
+.sl-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--sl-h) * 0.11);
+  padding: 0 calc(var(--sl-h) * 0.5) 0 calc(var(--sl-h) * 1.02);
+  font-size: calc(var(--sl-h) * 0.27);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--sl-label);
+  opacity: calc(1 - var(--p) * 1.45);
+  transform: translateX(calc(var(--p) * 5cqw));
+  pointer-events: none;
+}
+
+.sl-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sl.has-shimmer .sl-label:not(.sl-label--on) .sl-text {
+  background: linear-gradient(100deg, var(--sl-label) 0 40%, var(--sl-shine) 50%, var(--sl-label) 60% 100%);
+  background-size: 280% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sl-shimmer 2.6s linear infinite;
+}
+
+@keyframes sl-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* The same label in the fill's ink, clipped to where the fill has reached. */
+.sl-label--on {
+  color: var(--sl-on-fill);
+  clip-path: inset(0 calc(100% - var(--sl-fill-w) + var(--p) * 5cqw) 0 0);
+}
+
+.sl-chev {
+  display: inline-flex;
+  margin-left: calc(var(--sl-h) * 0.04);
+}
+
+.sl-chev svg {
+  width: calc(var(--sl-h) * 0.13);
+  height: calc(var(--sl-h) * 0.2);
+  margin-left: calc(var(--sl-h) * -0.035);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.25;
+  animation: sl-chev 1.5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.16s);
+}
+
+@keyframes sl-chev {
+  0%,
+  70%,
+  100% {
+    opacity: 0.22;
+    transform: translateX(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateX(18%);
+  }
+}
+
+/* --- the end socket ---------------------------------------------------------- */
+
+.sl-socket {
+  position: absolute;
+  top: var(--sl-pad);
+  right: var(--sl-pad);
+  width: var(--sl-k);
+  height: var(--sl-k);
+  border-radius: 50%;
+  border: 1px dashed var(--sl-socket);
+  display: grid;
+  place-items: center;
+  opacity: calc(1 - var(--p) * 0.3);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.35s ease,
+    transform 0.45s var(--sl-pop),
+    opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.sl-socket svg {
+  width: 40%;
+  height: 40%;
+  fill: none;
+  stroke: var(--sl-socket);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.25s ease;
+}
+
+.sl[data-armed] .sl-socket {
+  border-style: solid;
+  border-color: var(--sl-on-fill);
+  box-shadow:
+    0 0 calc(var(--sl-h) * 0.35) rgba(255, 255, 255, 0.28),
+    inset 0 0 calc(var(--sl-h) * 0.2) rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+.sl[data-armed] .sl-socket svg {
+  stroke: var(--sl-on-fill);
+}
+
+.sl.is-busy .sl-socket,
+.sl.is-done .sl-socket {
+  opacity: 0;
+}
+
+/* --- the fill ------------------------------------------------------------------ */
+
+.sl-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--sl-fill-w);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--sl-fill);
+  background-size: 100cqw auto;
+  background-position: 0 50%;
+  box-shadow: inset 0 0.25cqw 0.5cqw rgba(255, 255, 255, 0.22), inset 0 -0.4cqw 0.8cqw rgba(0, 0, 0, 0.18);
+}
+
+/* A bright lip where the fill meets the knob. */
+.sl-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: calc(var(--sl-h) * 1.6);
+  background: radial-gradient(closest-side at 72% 50%, rgba(255, 255, 255, 0.5), transparent);
+  opacity: calc(0.35 + var(--p) * 0.65);
+}
+
+.sl.is-done .sl-fill {
+  width: 100%;
+  background-position: 50% 50%;
+}
+
+.sl-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  opacity: 0;
+}
+
+.sl.is-busy .sl-sheen {
+  opacity: 1;
+  animation: sl-shimmer 1.2s linear infinite;
+}
+
+.sl.is-done .sl-sheen {
+  opacity: 1;
+  animation: sl-shimmer 0.9s ease-out 0.15s 1 both;
+}
+
+/* --- status and done labels ------------------------------------------------------ */
+
+.sl-status,
+.sl-done {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--sl-h) * 0.27);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--sl-on-fill);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sl-status {
+  left: 0;
+  right: var(--sl-h);
+  transform: translateY(30%);
+  transition:
+    opacity 0.25s ease,
+    transform 0.5s var(--sl-pop);
+}
+
+.sl.is-busy .sl-status {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.08s;
+}
+
+.sl.is-error .sl-status {
+  left: var(--sl-h);
+  right: 0;
+  color: var(--sl-error);
+  opacity: 1;
+  transform: none;
+}
+
+.sl-dots {
+  display: inline-flex;
+  gap: 0.18em;
+  margin-left: 0.2em;
+  align-self: flex-end;
+  padding-bottom: 0.72em;
+}
+
+.sl-dots i {
+  width: 0.16em;
+  height: 0.16em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: sl-dot 1s ease-in-out infinite;
+}
+
+.sl-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.sl-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes sl-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-40%);
+  }
+}
+
+.sl-done {
+  left: 0;
+  right: calc(var(--sl-h) * 0.86);
+  transform: translateX(-12%);
+  filter: blur(0.6cqw);
+}
+
+.sl.is-done .sl-done {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.3s ease calc(var(--sl-morph) * 0.4),
+    filter 0.4s ease calc(var(--sl-morph) * 0.4),
+    transform 0.7s var(--sl-pop) calc(var(--sl-morph) * 0.35);
+}
+
+.sl.is-round .sl-done {
+  display: none;
+}
+
+/* --- the knob ------------------------------------------------------------------------ */
+
+.sl-knob {
+  position: absolute;
+  top: var(--sl-pad);
+  left: var(--sl-pad);
+  z-index: 2;
+  width: var(--sl-k);
+  height: var(--sl-k);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  color: var(--sl-knob-ink);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  transform: translateX(calc(var(--p) * var(--sl-travel))) scale(var(--sx), var(--sy));
+}
+
+.sl[data-drag] .sl-knob {
+  cursor: grabbing;
+}
+
+.sl.is-done .sl-knob {
+  transform: translateX(calc(var(--sl-done-w) - var(--sl-h)));
+  cursor: default;
+}
+
+.sl.is-busy .sl-knob {
+  cursor: progress;
+}
+
+.sl-knob-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0%, var(--sl-knob) 62%);
+  box-shadow:
+    0 0.5cqw 1.5cqw rgba(0, 0, 0, 0.32),
+    0 0.1cqw 0.25cqw rgba(0, 0, 0, 0.25),
+    inset 0 -0.35cqw 0.7cqw rgba(0, 0, 0, 0.09);
+  transition: transform 0.45s var(--sl-pop), box-shadow 0.3s ease;
+}
+
+.sl-knob:hover .sl-knob-face {
+  transform: scale(1.05);
+}
+
+.sl[data-drag] .sl-knob-face {
+  transform: scale(1.08);
+  box-shadow:
+    0 0.9cqw 2.4cqw rgba(0, 0, 0, 0.38),
+    0 0.1cqw 0.25cqw rgba(0, 0, 0, 0.25),
+    inset 0 -0.35cqw 0.7cqw rgba(0, 0, 0, 0.09);
+}
+
+.sl-knob:focus-visible .sl-knob-face {
+  box-shadow:
+    0 0 0 0.5cqw var(--sl-track),
+    0 0 0 0.9cqw var(--sl-on-fill),
+    0 0.5cqw 1.5cqw rgba(0, 0, 0, 0.32);
+}
+
+.sl-icon,
+.sl-spin,
+.sl-check {
+  position: absolute;
+  width: 44%;
+  height: 44%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sl-icon {
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.45s var(--sl-pop),
+    opacity 0.2s ease;
+}
+
+.sl[data-armed] .sl-icon {
+  transform: translateX(10%);
+}
+
+.sl.is-busy .sl-icon,
+.sl.is-done .sl-icon {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.sl-spin {
+  width: 52%;
+  height: 52%;
+  stroke-width: 2.4;
+  stroke-dasharray: 26 60;
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 0.2s ease,
+    transform 0.4s var(--sl-pop);
+}
+
+.sl.is-busy .sl-spin {
+  opacity: 1;
+  transform: none;
+  animation: sl-spin 0.85s linear infinite;
+}
+
+@keyframes sl-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.sl-check {
+  stroke-width: 2.6;
+}
+
+.sl-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.sl.is-done .sl-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.42s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--sl-morph) * 0.3);
+}
+
+/* One ring of light from the knob when it lands. */
+.sl-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(var(--sl-h) * 0.035) solid var(--sl-on-fill);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sl.is-done .sl-pulse {
+  animation: sl-pulse 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--sl-morph) * 0.25) 1 both;
+}
+
+@keyframes sl-pulse {
+  from {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+
+/* --- states ---------------------------------------------------------------------------- */
+
+.sl.is-busy .sl-label,
+.sl.is-done .sl-label,
+.sl.is-error .sl-label {
+  opacity: 0;
+}
+
+.sl.is-error .sl-track {
+  animation: sl-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes sl-shake {
+  15%,
+  85% {
+    transform: translateX(-0.6cqw);
+  }
+  30%,
+  70% {
+    transform: translateX(1.1cqw);
+  }
+  45%,
+  55% {
+    transform: translateX(-1.4cqw);
+  }
+}
+
+.sl.is-morph .sl-track,
+.sl.is-morph .sl-fill,
+.sl.is-morph .sl-glow {
+  transition:
+    width var(--sl-morph) var(--sl-spring),
+    background-position var(--sl-morph) var(--sl-spring);
+}
+
+.sl.is-morph .sl-knob {
+  transition: transform var(--sl-morph) var(--sl-spring);
+}
+
+.sl.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* First sight: the track draws out from the knob, the knob pops in. */
+.sl:not(.is-in) .sl-well,
+.sl:not(.is-in) .sl-label,
+.sl:not(.is-in) .sl-socket {
+  opacity: 0;
+}
+
+.sl:not(.is-in) .sl-knob-face {
+  transform: scale(0);
+}
+
+.sl.is-in .sl-well {
+  animation: sl-draw 0.8s var(--sl-pop) backwards;
+  transform-origin: calc(var(--sl-h) / 2) 50%;
+}
+
+.sl.is-in .sl-knob-face {
+  animation: sl-pop 0.7s var(--sl-pop) 0.05s backwards;
+}
+
+.sl.is-in .sl-label:not(.sl-label--on) {
+  animation: sl-rise 0.7s ease 0.25s backwards;
+}
+
+@keyframes sl-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0.16);
+  }
+}
+
+@keyframes sl-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes sl-rise {
+  from {
+    opacity: 0;
+    translate: -4cqw 0;
+  }
+}
+
+.sl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-text,
+  .sl-chev svg,
+  .sl-sheen,
+  .sl.is-error .sl-track {
+    animation: none !important;
+  }
+  .sl.is-in .sl-well,
+  .sl.is-in .sl-knob-face,
+  .sl.is-in .sl-label {
+    animation: none;
+  }
+}

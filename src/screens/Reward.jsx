@@ -7,6 +7,9 @@ import { PASS, TITLES, levelProgress, nextLesson, titleOf } from '../game/rules.
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, Img, PopNumber, Tube, buzz, sfx } from '../ui/kit.jsx';
+import Bonbon from '../components/bonbon/Bonbon.jsx';
+import { EDITION, badgeCard, markCard } from '../ui/packs.jsx';
+import { Mark as BrandMark } from '../ui/brand.jsx';
 
 const stepV = {
   initial: { opacity: 0, x: 8, filter: 'blur(3px)' },
@@ -177,12 +180,23 @@ function ChestStep({ count }) {
   );
 }
 
+function Pack({ sum, onDone }) {
+  const items = useMemo(() => [...sum.marks.map(m => markCard(m, FallbackVisa)), ...sum.badges.map(badgeCard)].slice(0, 6), [sum]);
+  const n = sum.marks.length + sum.badges.length;
+  return (
+    <motion.div className="rw-step rw-pack" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <Bonbon items={items} edition={EDITION.reward} kind="Conquistas" count={`${n} ${n === 1 ? 'prêmio' : 'prêmios'}`}
+        logo={<BrandMark size={96} light />} onTear={() => { sfx('chest'); buzz([20, 40, 80]); }} />
+    </motion.div>
+  );
+}
+
 export default function Reward({ nav, summary: sum }) {
   const s = useGame();
   const steps = useMemo(() => {
     const out = [{ k: 'score' }];
-    for (const m of sum.marks) out.push({ k: 'mark', mark: m });
-    if (sum.badges.length) out.push({ k: 'badges' });
+    // selos, carimbos e vistos chegam num pacote para rasgar (Bonbon)
+    if (sum.marks.length || sum.badges.length) out.push({ k: 'pack' });
     if (sum.after.title > sum.before.title) out.push({ k: 'title' });
     if (sum.chest > 0) out.push({ k: 'chest' });
     return out;
@@ -224,6 +238,7 @@ export default function Reward({ nav, summary: sum }) {
           {step.k === 'score' && <Score key="score" sum={sum} profile={s.profile} />}
           {step.k === 'mark' && <Mark key={step.mark.id} mark={step.mark} />}
           {step.k === 'badges' && <Badges key="badges" badges={sum.badges} />}
+          {step.k === 'pack' && <Pack key="pack" sum={sum} onDone={() => setI(i + 1 < steps.length ? i + 1 : i)} />}
           {step.k === 'title' && <TitleUp key="title" sum={sum} profile={s.profile} />}
           {step.k === 'chest' && <ChestStep key="chest" count={s.chests} />}
         </AnimatePresence>

@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import Slide from '../components/Slide';
 import { useState } from 'react';
 import { game, img, unitByCode, unitsOf } from '../game/content.js';
 import { PASS, lessonDone, lessonUnlocked, mastered, unitProgress } from '../game/rules.js';
@@ -86,9 +87,7 @@ export default function Unit({ nav, code }) {
               {rec && <span className="chip line">Melhor: {rec.best}%</span>}
             </div>
             {L.kind === 'checkpoint' && <p className="note" style={{ marginTop: 14 }}><I.shield size={20} /><span>Sem segunda chance por pergunta. Você precisa de <b>{PASS}%</b> para carimbar o passaporte.</span></p>}
-            <button className="btn" style={{ marginTop: 20 }} onClick={() => { setSel(null); nav.push('lesson', { lessonId: L.id }, { kind: 'pour' }); }}>
-              <I.playc /> {rec ? 'Jogar de novo' : 'Começar'} <I.arrow size={18} />
-            </button>
+            <Slide style={{ marginTop: 20 }} label={rec ? 'Deslize para jogar de novo' : L.kind === 'checkpoint' ? 'Deslize para a prova' : 'Deslize para começar'} done="Valendo!" busy="Servindo" go={() => { setSel(null); nav.push('lesson', { lessonId: L.id }, { kind: 'pour' }); }} />
           </div>
         )}
       </Sheet>

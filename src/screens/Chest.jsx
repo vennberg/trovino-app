@@ -4,6 +4,9 @@ import { RARITY_PT, img, nameOf, wineBySlug, wineryBySlug } from '../game/conten
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, Img, buzz, sfx } from '../ui/kit.jsx';
+import Bonbon from '../components/bonbon/Bonbon.jsx';
+import { EDITION, wineCard } from '../ui/packs.jsx';
+import { Mark } from '../ui/brand.jsx';
 
 export const Bottle = ({ className }) => (
   <svg className={className} viewBox="0 0 60 150" aria-hidden="true">
@@ -38,6 +41,17 @@ export default function Chest({ nav }) {
   const [taps, setTaps] = useState(0);
   const [loot, setLoot] = useState(null);
   const [boom, setBoom] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [pack, setPack] = useState(0);
+  // the pack is torn: the chest opens now and its wine goes on the card before the burst
+  const tear = () => {
+    if (loot) return;
+    const l = actions.openChest();
+    if (!l) return nav.pop();
+    sfx('chest');
+    buzz([20, 40, 80]);
+    setLoot(l);
+  };
 
   const tap = () => {
     if (loot) return;
@@ -65,7 +79,12 @@ export default function Chest({ nav }) {
 
       <div className="scroll gut">
         <AnimatePresence mode="wait">
-          {!loot ? (
+          {!seen ? (
+            <motion.div key={'pack' + pack} className="chest-pack" exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.3 }}>
+              <Bonbon items={[wineCard(loot?.wine, Bottle)]} edition={EDITION.chest} kind="Baú da adega" count="1 vinho" logo={<Mark size={96} light />}
+                again="Ver detalhes" onTear={tear} onDone={() => { setSeen(true); setBoom(b => b + 1); }} />
+            </motion.div>
+          ) : !loot ? (
             <motion.div key="closed" className="chest-closed" exit={{ opacity: 0, scale: 1.3, filter: 'blur(10px)' }} transition={{ duration: 0.3 }}>
               <div className="t-reveal" style={{ textAlign: 'center', display: 'grid', gap: 8, justifyItems: 'center' }}>
                 <span className="chip wine"><I.premium /> Recompensa de expedição</span>
@@ -100,10 +119,10 @@ export default function Chest({ nav }) {
         <div style={{ height: 20 }} />
       </div>
 
-      {loot && (
+      {loot && seen && (
         <motion.div className="footbar gut" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
           {s.chests > 0
-            ? <button className="btn" onClick={() => { setLoot(null); setTaps(0); sfx('tap'); }}>Abrir o próximo <I.arrow size={18} /></button>
+            ? <button className="btn" onClick={() => { setLoot(null); setTaps(0); setSeen(false); setPack(p => p + 1); sfx('tap'); }}>Abrir o próximo <I.arrow size={18} /></button>
             : <button className="btn" onClick={() => nav.home()}>Guardar na adega e continuar <I.arrow size={18} /></button>}
           <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.home('adega')}><I.cellar /> Ver minha adega</button>
         </motion.div>

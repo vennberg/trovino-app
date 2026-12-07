@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
+import Slide from '../components/Slide';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ClickSpark from '../bits/ClickSpark.jsx';
 import { TYPE_PT, exerciseIndex, img, lessonIndex } from '../game/content.js';
@@ -207,7 +208,7 @@ export default function Lesson({ nav, lessonId, review }) {
             <h2 className="h1">Sair da lição?</h2>
             <p className="body" style={{ marginTop: 8 }}>O progresso desta lição não é salvo. A taça fica pela metade.</p>
             <button className="btn" style={{ marginTop: 20 }} onClick={() => setQuit(false)}>Continuar jogando</button>
-            <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => { setQuit(false); nav.pop({ kind: 'pour' }); }}>Sair</button>
+            <Slide exit style={{ marginTop: 14 }} label="Deslize para sair" busy="Saindo" done="Até já" go={() => { setQuit(false); nav.pop({ kind: 'pour' }); }} />
           </div>
         </Sheet>
       </div>
