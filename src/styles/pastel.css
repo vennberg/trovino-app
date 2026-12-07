@@ -321,3 +321,21 @@ html.land .hero-stats small { color: var(--ink-2); text-transform: none; letter-
 .scan-idle section, .scan-idle section > div { min-width: 0; }
 .scanrow { min-width: 0; }
 .wl-grape .eyebrow { display: block; }
+
+/* Comentários (Quote Deck) */
+.wcomments { display: grid; gap: 10px; margin-top: 12px; }
+.wcomments .qd { padding: 0; margin: 0 calc(var(--gut, 20px) * -1); width: calc(100% + var(--gut, 20px) * 2); }
+.wcomments .qd__head { padding: 0 var(--gut, 20px); }
+.wcomments .qd__stage { margin: 4px 0 0; }
+.wcomments .qd__card { font-family: var(--body, 'Outfit'), sans-serif; }
+.wcomments .qd__quote { letter-spacing: -0.02em; font-size: calc(var(--qd-card) * 0.058); }
+.wcomments .qd__foot { justify-content: center; padding: 4px 0 2px; }
+.wcomments .qd__arrows { display: none; }
+.wc-del { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; border: 0; display: grid; place-items: center; background: #ffffff99; color: inherit; cursor: pointer; }
+.wc-empty { text-align: center; padding: 18px 12px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; }
+.wc-write { display: grid; gap: 10px; padding: 14px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; }
+.wc-write textarea { width: 100%; resize: none; border: 0; outline: none; background: #FBF7F1; border-radius: 16px; padding: 12px 14px; font: 400 16px/1.4 var(--body, 'Outfit'), sans-serif; color: var(--ink); }
+.wcomments .qd__top { font-size: calc(var(--qd-card) * 0.036); }
+.wcomments .qd__stars { font-size: calc(var(--qd-card) * 0.042); }
+.wcomments .qd__person { font-size: calc(var(--qd-card) * 0.038); }
+.wcomments .qd__avatar { width: calc(var(--qd-card) * 0.12); height: calc(var(--qd-card) * 0.12); }

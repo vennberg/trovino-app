@@ -1,0 +1,229 @@
+/*
+ * Quote Deck.
+ *
+ * Card placement is written inline in % of the card's own box, and every
+ * size inside a card is a fraction of `--qd-card`, so the type in a card
+ * scales with the card. Changes animate with one CSS transition; a drag
+ * turns it off and writes positions live.
+ */
+
+.qd {
+  width: 100%;
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 3cqw, 40px) clamp(20px, 3cqw, 40px) clamp(18px, 2.4cqw, 32px);
+  background: var(--qd-bg);
+  color: var(--qd-text);
+  outline: none;
+}
+
+.qd__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.qd__eyebrow {
+  margin: 0 0 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--qd-muted);
+}
+
+.qd__title {
+  margin: 0;
+  max-width: 12em;
+  font-size: clamp(26px, 3.6cqw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.qd__arrows {
+  display: flex;
+  gap: 10px;
+}
+
+.qd__arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qd-control);
+  color: var(--qd-control-icon);
+  cursor: pointer;
+  transition: scale 0.2s ease;
+}
+
+.qd__arrows button:hover {
+  scale: 1.08;
+}
+
+.qd__arrows svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qd__stage {
+  position: relative;
+  height: calc(var(--qd-card) * var(--qd-ratio) * 1.24);
+  margin: clamp(8px, 1.5cqw, 20px) calc(clamp(20px, 3cqw, 40px) * -1) 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.qd__stage.is-dragging {
+  cursor: grabbing;
+}
+
+.qd__card {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--qd-card) * 0.048);
+  width: var(--qd-card);
+  height: calc(var(--qd-card) * var(--qd-ratio));
+  padding: calc(var(--qd-card) * 0.065);
+  border-radius: calc(var(--qd-card) * 0.048);
+  background: var(--qd-card-bg);
+  color: var(--qd-card-text);
+  box-shadow: 0 16px 30px -20px rgb(30 30 20 / 0.3);
+  will-change: transform, opacity;
+  transition:
+    transform var(--qd-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--qd-duration) ease;
+}
+
+.qd__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: calc(var(--qd-card) * 0.026);
+  font-weight: 600;
+}
+
+.qd__stars {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  font-size: calc(var(--qd-card) * 0.03);
+}
+
+.qd__quote {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(var(--qd-card) * 0.063);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.22;
+}
+
+.qd__quote mark {
+  padding: 0.02em 0.09em;
+  border-radius: 4px;
+  background: var(--qd-mark);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.qd__person {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--qd-card) * 0.026);
+  padding-top: calc(var(--qd-card) * 0.037);
+  border-top: 1px solid currentColor;
+  font-size: calc(var(--qd-card) * 0.028);
+}
+
+.qd__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--qd-card) * 0.09);
+  height: calc(var(--qd-card) * 0.09);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--qd-mark);
+  font-weight: 600;
+}
+
+.qd__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qd__name,
+.qd__role {
+  display: block;
+  line-height: 1.4;
+}
+
+.qd__name {
+  font-weight: 600;
+}
+
+.qd__role {
+  margin-top: 2px;
+  opacity: 0.7;
+}
+
+.qd__foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 11px;
+  color: var(--qd-muted);
+}
+
+.qd__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.qd__dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qd__dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.35;
+  cursor: pointer;
+  transition: width 0.3s ease, opacity 0.3s ease, background 0.3s ease;
+}
+
+.qd__dots button.is-active {
+  width: 18px;
+  background: var(--qd-text);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qd__card {
+    transition: none;
+  }
+}

@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FLAG, aromaBySlug, countryBySlug, game, img, nameOf, regionBySlug } from '../game/content.js';
 import { countryUnlocked } from '../game/rules.js';
 import { PAIR_TINT, pairIcon } from '../game/pairing.js';
+import { addComment, cachedComments, loadComments, removeComment } from '../game/comments.js';
+import QuoteDeck from '../components/QuoteDeck';
 import { learnFor, prepareImage, rateScan, scanAvailable, scanLabel } from '../game/scan.js';
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
@@ -107,9 +109,62 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
         </section>
       )}
 
+      <Comments wine={wine} rating={rating} me={s.profile} />
       <Learn nav={nav} s={s} learn={learn} />
       {wine.status === 'pending' && <p className="small muted" style={{ textAlign: 'center' }}>Ficha gerada pela leitura do rótulo, ainda sem revisão. Pode conter erros.</p>}
     </motion.div>
+  );
+}
+
+/* Comentários de quem provou este vinho, num baralho de citações (Quote Deck, do Scrolltide). */
+const ago = t => {
+  const d = (Date.now() - Date.parse(t)) / 864e5;
+  return d < 1 ? 'hoje' : d < 2 ? 'ontem' : d < 30 ? `há ${Math.floor(d)} dias` : new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '');
+};
+function Comments({ wine, rating, me }) {
+  const toast = useToast();
+  const [st, setSt] = useState(() => cachedComments(wine.id) || { rows: [], live: null });
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const reload = () => loadComments(wine.id).then(setSt);
+  useEffect(() => { reload(); }, [wine.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const send = async () => {
+    const body = text.trim();
+    if (body.length < 2 || busy) return;
+    setBusy(true);
+    try { await addComment(wine.id, body, rating); setText(''); sfx('unlock'); buzz([10, 30]); await reload(); toast({ kicker: 'Comentário', text: 'Publicado. Obrigado por contar!' }); }
+    catch (e) { toast({ kicker: 'Comentário não publicado', text: e.message }); sfx('no'); }
+    setBusy(false);
+  };
+  const del = async id => {
+    try { await removeComment(id); sfx('tap'); await reload(); } catch (e) { toast({ kicker: 'Comentário', text: e.message }); }
+  };
+  const items = st.rows.map(c => ({
+    company: ago(c.created_at),
+    rating: c.rating || 0,
+    name: c.is_me ? `${c.name} (você)` : c.name,
+    role: c.is_me ? null : 'Explorador Trovino',
+    avatar: img.face(c.g === 'f' ? 'f' : 'm', 1),
+    quote: c.body,
+    action: c.is_me ? <button type="button" className="wc-del" onClick={() => del(c.id)} aria-label="Apagar meu comentário"><I.close size={16} /></button> : null
+  }));
+  if (!wine.id) return null;
+  return (
+    <section className="wcomments">
+      <div className="wlearn-head"><I.mood size={20} /><h2 className="h2">O que dizem deste vinho</h2>{st.rows.length > 0 && <span className="chip line num" style={{ marginLeft: 'auto' }}>{st.rows.length}</span>}</div>
+      {items.length > 0
+        ? <QuoteDeck items={items} preset="trovino" cardWidth={0.8} cardRatio={0.78} autoplay={6} wheel={false} label="Comentários sobre o vinho" />
+        : <p className="small muted wc-empty">{st.live === false && st.reason === 'guest' ? 'Entre com uma conta para ler e escrever comentários.' : st.live === false ? 'Os comentários aparecem aqui assim que forem ativados.' : 'Ninguém comentou ainda. Seja o primeiro a contar como foi.'}</p>}
+      {st.reason !== 'guest' && (
+        <div className="wc-write">
+          <textarea value={text} onChange={e => setText(e.target.value.slice(0, 500))} rows={3} placeholder={`Como foi provar este vinho${me?.name ? `, ${me.name}` : ''}? Aromas, ocasião, com o que combinou…`} />
+          <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <small className="muted">{rating ? `Vai junto com a sua nota: ${'★'.repeat(rating)}` : 'Dê uma nota acima para ela aparecer junto.'}</small>
+            <button className="btn sm" style={{ width: 'auto', padding: '0 18px' }} disabled={text.trim().length < 2 || busy} onClick={send}>{busy ? 'Publicando…' : 'Publicar'}</button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
