@@ -171,6 +171,15 @@ export const actions = {
     set(s);
     return { xp, first };
   },
+  /** Favorita (ou desfavorita) um vinho escaneado: guarda quando e a ficha mínima para a lista. */
+  toggleFav(entry) {
+    const s = structuredClone(state);
+    s.favs ||= {};
+    if (s.favs[entry.id]) delete s.favs[entry.id];
+    else s.favs[entry.id] = { ...entry, favAt: Date.now() };
+    set(s);
+    return !!s.favs[entry.id];
+  },
   rateScan(scan, rating) {
     const s = structuredClone(state);
     s.scans = (s.scans || []).map(x => (x.scan === scan ? { ...x, rating } : x));

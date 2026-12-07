@@ -282,3 +282,42 @@ html.land .hero-stats small { color: var(--ink-2); text-transform: none; letter-
 .chest-pack { position: relative; height: calc(100% - 4px); min-height: 520px; margin: 0 calc(var(--gut, 20px) * -1); }
 .chest .scroll:has(.chest-pack) { padding-bottom: 0; }
 .bb-bottle { position: absolute; inset: 10% 30%; width: 40%; height: 80%; }
+
+/* Ficha do vinho: favorito, data, harmonização com ícones e "Aprenda com esta garrafa" */
+.wsheet-top { position: relative; }
+.wfav { position: absolute; top: 12px; right: 12px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: #FBF1F3; color: #C9B6BA; cursor: pointer; box-shadow: 0 4px 12px -6px #5b2e3755; }
+.wfav.on { background: #FDE2E7; color: #E06A85; }
+.wsheet-top .chips { padding-right: 48px; }
+.wdate { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 500; color: #8b807d; }
+.wpair { display: grid; gap: 10px; margin-top: 6px; }
+.wpair-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.wpair-tile { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 8px 12px; border-radius: 22px; background: var(--pt); text-align: center; }
+.wpair-tile b { font: 600 13px/1.25 var(--label, 'Outfit'); color: var(--ink); }
+.wpair-ic { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; line-height: 1; background: #fff; box-shadow: 0 6px 14px -8px #1e1a1d55; }
+.wtabs { grid-template-columns: repeat(2, 1fr); margin: 2px 0 12px; }
+.wtabs .lbl { display: inline-flex; align-items: center; gap: 5px; }
+.wtabs em { font-style: normal; opacity: .6; font-size: 13px; }
+.wlearn { display: grid; gap: 12px; margin-top: 10px; }
+.wlearn-head { display: flex; align-items: center; gap: 8px; color: #6C61DA; }
+.wlearn-head .h2 { color: var(--ink); }
+.wl-region { border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; }
+.wl-map { position: relative; height: 170px; background: linear-gradient(135deg, #E4E1FD, #FDE2E7); }
+.wl-map img { width: 100%; height: 100%; object-fit: cover; }
+.wl-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, #ffffffcc); }
+.wl-flag { position: absolute; left: 14px; top: 14px; z-index: 1; padding: 6px 12px; border-radius: 99px; background: #ffffffe6; font: 600 13px var(--label, 'Outfit'); color: var(--ink); }
+.wl-body { display: grid; gap: 8px; padding: 4px 18px 18px; }
+.wl-body .h1 { font-size: 26px; }
+.wl-body .chips { margin-top: 2px; }
+.wl-grape { display: flex; gap: 14px; padding: 18px; border-radius: 28px; background: #FBF6D9; }
+.wl-grape-dot { flex: none; width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: var(--gt); box-shadow: 0 8px 16px -10px var(--gt); }
+.wl-grape .h1 { font-size: 24px; }
+.wl-aroma { background: #fff; gap: 6px; }
+.wl-aroma i { width: 9px; height: 9px; border-radius: 50%; background: var(--ac); }
+.wl-play { display: flex; align-items: center; gap: 12px; padding: 16px 16px 16px 20px; border-radius: 28px; background: #1E1A1D; color: #fff; }
+.wl-play small { display: block; font-size: 12px; color: #ffffffa6; }
+.wl-play b { display: block; font: 700 17px/1.25 var(--head, 'Outfit'); margin-top: 2px; }
+.wl-play .btn { flex: none; width: auto; padding: 0 18px; }
+.scan-idle { grid-template-columns: minmax(0, 1fr); }
+.scan-idle section, .scan-idle section > div { min-width: 0; }
+.scanrow { min-width: 0; }
+.wl-grape .eyebrow { display: block; }

@@ -10,9 +10,10 @@ export const ICON_NAMES = { camera: 'photo_camera', scan: 'center_focus_strong',
   hourglass: 'hourglass_top', shield: 'shield', tune: 'tune', drop: 'water_drop', spa: 'spa', flower: 'local_florist', styler: 'styler',
   checkc: 'check_circle', target: 'my_location', sound: 'volume_up', up: 'keyboard_arrow_up', down: 'keyboard_arrow_down', stories: 'auto_stories',
   broken: 'heart_broken', school: 'school', sunny: 'wb_sunny', layers: 'layers', inventory: 'inventory_2', add: 'add', drag: 'drag_indicator',
-  verifiedUser: 'verified_user', nav: 'navigation', restaurant: 'restaurant', label: 'sell', swap: 'swap_horiz', mood: 'sentiment_satisfied'
+  verifiedUser: 'verified_user', nav: 'navigation', restaurant: 'restaurant', label: 'sell', swap: 'swap_horiz', mood: 'sentiment_satisfied',
+  heart: 'favorite', calendar: 'calendar_month'
 };
-const FILLED = new Set(['play', 'flame', 'star', 'checkc', 'bolt', 'nav']);
+const FILLED = new Set(['play', 'flame', 'star', 'checkc', 'bolt', 'nav', 'heart']);
 
 const make = key => ({ width, height, size, fill, className = '', style, ...rest }) => (
   <span className={'mi' + (fill ?? FILLED.has(key) ? ' fill' : '') + (className ? ' ' + className : '')} aria-hidden="true" style={{ fontSize: size || width || height ? `${size || width || height}px` : undefined, ...style }} {...rest}>

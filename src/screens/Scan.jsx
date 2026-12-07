@@ -1,13 +1,26 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef, useState } from 'react';
-import { FLAG } from '../game/content.js';
+import { FLAG, aromaBySlug, countryBySlug, game, img, nameOf, regionBySlug } from '../game/content.js';
+import { countryUnlocked } from '../game/rules.js';
+import { PAIR_TINT, pairIcon } from '../game/pairing.js';
 import { learnFor, prepareImage, rateScan, scanAvailable, scanLabel } from '../game/scan.js';
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, buzz, sfx, useToast } from '../ui/kit.jsx';
 
 const TYPE_COLOR = { tinto: '#5b132b', branco: '#c9a23a', 'rosé': '#d8778d', espumante: '#c9a23a', fortificado: '#6f2c1a', sobremesa: '#b7791f' };
-const fmtDate = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
+const fmtDate = t => {
+  const d = new Date(t), y = d.getFullYear() !== new Date().getFullYear();
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', ...(y ? { year: '2-digit' } : {}) }).replace(/\./g, '');
+};
+const fmtLong = t => {
+  const d = new Date(t);
+  return `${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+};
+const fmtAlt = r => (r.altMin && r.altMax ? `${r.altMin.toLocaleString('pt-BR')}–${r.altMax.toLocaleString('pt-BR')} m` : r.altMin ? `${r.altMin.toLocaleString('pt-BR')} m` : null);
+/* sobe na árvore de regiões até achar a que tem mapa e guia */
+const lineage = r => { const out = []; for (let x = r; x; x = x.parent ? regionBySlug[x.parent] : null) out.push(x); return out; };
+const GRAPE_TINT = { red: '#5B2E37', white: '#E9C46A', rose: '#F7A8B8', pink: '#F7A8B8' };
 
 export function Stars({ value = 0, onChange, size = 34 }) {
   return (
@@ -23,12 +36,18 @@ export function Stars({ value = 0, onChange, size = 34 }) {
 }
 
 /* Ficha do vinho: usada no resultado da leitura e ao reabrir um rótulo do histórico. */
-function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo }) {
+function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo, at }) {
   const s = useGame();
   const toast = useToast();
   const [rating, setRating] = useState(initialRating || 0);
   const [saving, setSaving] = useState(false);
   const learn = learnFor(s, wine);
+  const fav = !!s.favs?.[wine.id];
+  const toggleFav = () => {
+    const on = actions.toggleFav({ id: wine.id, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at });
+    sfx(on ? 'unlock' : 'tap'); buzz(on ? [10, 30, 20] : 8);
+    toast({ kicker: on ? 'Favoritos' : 'Favoritos', text: on ? 'Vinho guardado nos seus favoritos.' : 'Removido dos favoritos.' });
+  };
   const color = TYPE_COLOR[wine.wine_type] || '#5b132b';
   const rate = async n => {
     if (saving) return;
@@ -43,6 +62,11 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   return (
     <motion.div className="wsheet" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
       <div className="card white wsheet-top" style={{ '--wc': color }}>
+        {wine.id && (
+          <motion.button className={'wfav' + (fav ? ' on' : '')} onClick={toggleFav} whileTap={{ scale: 0.8 }} animate={fav ? { scale: [1, 1.35, 1] } : { scale: 1 }} transition={{ duration: 0.35 }} aria-pressed={fav} aria-label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}>
+            <I.heart size={24} fill={fav} />
+          </motion.button>
+        )}
         {photo ? <span className="wsheet-photo"><img src={photo} alt="Foto do rótulo" /></span> : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="chips">
@@ -53,6 +77,7 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
           {wine.producer && <small className="eyebrow" style={{ display: 'block', marginTop: 8 }}>{wine.producer}</small>}
           <h1 className="h1">{wine.name}{vintage ? <em> {vintage}</em> : null}</h1>
           <p className="small muted" style={{ marginTop: 4 }}>{[wine.region, wine.country].filter(Boolean).join(' · ') || 'Origem não identificada no rótulo'}</p>
+          {at && <p className="wdate"><I.calendar size={15} /> Escaneado em {fmtLong(at)}</p>}
         </div>
       </div>
 
@@ -68,24 +93,94 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
         {wine.alcohol != null && <div className="card flat"><span className="token"><I.drop size={20} /></span><div><small className="label">Álcool</small><b>{String(wine.alcohol).replace('.', ',')}%</b></div></div>}
       </div>
       {wine.description && <p className="body wsheet-desc">{wine.description}</p>}
-      {wine.pairings?.length > 0 && <div className="chips">{wine.pairings.map(p => <span key={p} className="chip line plain"><I.restaurant /> {p}</span>)}</div>}
+      {wine.pairings?.length > 0 && (
+        <section className="wpair">
+          <span className="eyebrow"><I.restaurant size={16} style={{ verticalAlign: -3 }} /> Harmoniza com</span>
+          <div className="wpair-grid">
+            {wine.pairings.map((p, k) => (
+              <motion.div key={p} className="wpair-tile" style={{ '--pt': PAIR_TINT[k % PAIR_TINT.length] }} initial={{ opacity: 0, y: 12, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15 + k * 0.06, duration: 0.4, ease: BOUNCE }}>
+                <span className="wpair-ic" aria-hidden="true">{pairIcon(p)}</span>
+                <b>{p}</b>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
 
-      {/* a ponte com o jogo */}
-      <div className="card wine wsheet-learn">
-        <span className="eyebrow" style={{ color: 'var(--gold-soft)' }}><I.school size={16} style={{ verticalAlign: -3 }} /> Aprenda com esta garrafa</span>
-        {learn.grape && <><b className="h2" style={{ color: '#fdf9f0' }}>{learn.grape.name}</b>{learn.grape.summary && <p className="small" style={{ opacity: 0.92 }}>{learn.grape.summary}</p>}</>}
-        {!learn.grape && learn.region && <><b className="h2" style={{ color: '#fdf9f0' }}>{learn.region.name}</b>{learn.region.summary && <p className="small" style={{ opacity: 0.92 }}>{learn.region.summary}</p>}</>}
-        {!learn.inGame && <p className="small" style={{ opacity: 0.92 }}>Este vinho vem de uma uva ou região que a jornada ainda não cobre. Ele já está no catálogo e entra na fila de novos conteúdos.</p>}
-        {learn.lesson && (
-          <button className="btn white" onClick={() => nav.push('lesson', { lessonId: learn.lesson.lesson.id }, { kind: 'pour' })}>
-            <I.playc /> {learn.lesson.done ? 'Rever' : 'Jogar'}: {learn.lesson.lesson.title}
-          </button>
-        )}
-        {!learn.lesson && learn.locked && <p className="note" style={{ color: 'rgba(253,249,240,.85)', marginTop: 4 }}><I.lock size={18} /><span>A lição "{learn.locked.lesson.title}" trata disso e abre mais adiante na jornada{learn.country ? ` ${FLAG[learn.country] || ''}` : ''}.</span></p>}
-        {!learn.lesson && !learn.locked && learn.inGame && <button className="btn white" onClick={() => nav.home('jornada')}><I.compass /> Continuar a jornada</button>}
-      </div>
+      <Learn nav={nav} s={s} learn={learn} />
       {wine.status === 'pending' && <p className="small muted" style={{ textAlign: 'center' }}>Ficha gerada pela leitura do rótulo, ainda sem revisão. Pode conter erros.</p>}
     </motion.div>
+  );
+}
+
+/* "Aprenda com esta garrafa": a região (com mapa e guia), a uva e a lição do jogo. */
+function Learn({ nav, s, learn }) {
+  const chain = learn.region ? lineage(learn.region) : [];
+  const top = chain.find(r => r.map) || null;
+  const country = countryBySlug[learn.country || learn.region?.country];
+  const mapName = top?.map || country?.map;
+  const guide = top && game.pages.some(p => p.region === top.slug) ? top : null;
+  const guideOpen = guide && countryUnlocked(s, guide.country);
+  const alt = learn.region && fmtAlt(learn.region);
+  const g = learn.grape;
+  const rise = k => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.2 + k * 0.08, duration: 0.45, ease: EASE } });
+  return (
+    <section className="wlearn">
+      <div className="wlearn-head"><I.school size={20} /><h2 className="h2">Aprenda com esta garrafa</h2></div>
+
+      {(learn.region || country) && (
+        <motion.div className="wl-region" {...rise(0)}>
+          <div className="wl-map">
+            {mapName && <img src={img.map(mapName, true)} alt="" />}
+            <span className="wl-flag">{FLAG[country?.slug] || '🌍'} {country?.name || ''}</span>
+          </div>
+          <div className="wl-body">
+            <small className="eyebrow">A região</small>
+            <b className="h1">{learn.region?.name || country.name}</b>
+            {learn.region && chain.length > 1 && <span className="small muted">{chain.slice(1).map(r => r.name).join(' · ')}</span>}
+            <div className="chips">
+              {alt && <span className="chip line"><I.terrain size={16} /> {alt}</span>}
+              {learn.region?.grapes?.slice(0, 3).map(x => <span key={x} className="chip line"><I.grape size={16} /> {nameOf(x)}</span>)}
+            </div>
+            <p className="body">{learn.region?.summary || country?.summary}</p>
+            {guide && (guideOpen
+              ? <button className="btn tonal" onClick={e => nav.push('reader', { title: guide.name, ids: game.pages.filter(p => p.region === guide.slug).map(p => p.id) }, { kind: 'iris', event: e })}><I.stories /> Ler o guia de {guide.name}</button>
+              : <p className="note"><I.lock size={18} /><span>O guia de {guide.name} abre quando você chegar a {country?.name} na jornada.</span></p>)}
+          </div>
+        </motion.div>
+      )}
+
+      {g && (
+        <motion.div className="wl-grape" style={{ '--gt': GRAPE_TINT[g.color] || '#5B2E37' }} {...rise(1)}>
+          <span className="wl-grape-dot"><I.grape size={26} /></span>
+          <div className="grow" style={{ minWidth: 0 }}>
+            <small className="eyebrow">A uva</small>
+            <b className="h1">{g.name}</b>
+            {g.origin && <p className="small muted">{g.origin}</p>}
+            {g.summary && <p className="body" style={{ marginTop: 8 }}>{g.summary}</p>}
+            {g.aromas?.length > 0 && <div className="chips" style={{ marginTop: 10 }}>{g.aromas.slice(0, 5).map(a => <span key={a} className="chip wl-aroma" style={{ '--ac': aromaBySlug[a]?.color || '#A9A3F2' }}><i />{aromaBySlug[a]?.name || nameOf(a)}</span>)}</div>}
+          </div>
+        </motion.div>
+      )}
+
+      {!learn.inGame && <motion.p className="note" {...rise(1)}><I.sparkle size={18} /><span>Este vinho vem de uma uva ou região que a jornada ainda não cobre. Ele já está no catálogo e entra na fila de novos conteúdos.</span></motion.p>}
+
+      <motion.div className="wl-play" {...rise(2)}>
+        {learn.lesson ? (
+          <>
+            <div className="grow"><small>Lição no jogo</small><b>{learn.lesson.lesson.title}</b></div>
+            <button className="btn white sm" onClick={() => nav.push('lesson', { lessonId: learn.lesson.lesson.id }, { kind: 'pour' })}><I.playc /> {learn.lesson.done ? 'Rever' : 'Jogar'}</button>
+          </>
+        ) : learn.locked ? (
+          <div className="grow"><small><I.lock size={14} /> Mais adiante na jornada {learn.country ? FLAG[learn.country] || '' : ''}</small><b>{learn.locked.lesson.title}</b></div>
+        ) : (
+          <>
+            <div className="grow"><small>Continue aprendendo</small><b>Sua jornada</b></div>
+            <button className="btn white sm" onClick={() => nav.home('jornada')}><I.compass /> Abrir</button>
+          </>
+        )}
+      </motion.div>
+    </section>
   );
 }
 
@@ -95,10 +190,13 @@ export default function Scan({ nav, open }) {
   const gallery = useRef(null);
   const [phase, setPhase] = useState(open ? 'result' : 'idle'); // idle | reading | result | miss | error
   const [photo, setPhoto] = useState(null);
-  const [res, setRes] = useState(open ? { wine: open, vintage: open.vintage, scan_id: open.scan, rating: open.rating } : null);
+  const [res, setRes] = useState(open ? { wine: open, vintage: open.vintage, scan_id: open.scan, rating: open.rating, at: open.at } : null);
+  const [tab, setTab] = useState('all');
   const [msg, setMsg] = useState('');
   const [boom, setBoom] = useState(0);
   const scans = s.scans || [];
+  // favoritos na ordem em que foram guardados, com a nota e a data mais recentes do histórico
+  const favList = Object.values(s.favs || {}).sort((a, b) => b.favAt - a.favAt).map(f => ({ ...f, ...(scans.find(x => x.id === f.id) || {}) }));
 
   const onFile = async e => {
     const file = e.target.files?.[0];
@@ -112,7 +210,7 @@ export default function Scan({ nav, open }) {
       if (!r?.found) { setMsg(r?.reason || 'Não achei um rótulo de vinho nessa foto.'); setPhase('miss'); sfx('no'); return; }
       const w = r.wine;
       const got = actions.addScan({ id: w.id, scan: r.scan_id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status, vintage: r.vintage, rating: null });
-      setRes({ ...r, xp: got.xp });
+      setRes({ ...r, xp: got.xp, at: Date.now() });
       setPhase('result'); sfx('unlock'); buzz([15, 30, 40]);
       if (r.is_new || got.xp) setTimeout(() => { setBoom(b => b + 1); sfx('win'); }, 350);
     } catch (err) { setMsg(err.message || 'Algo deu errado.'); setPhase('error'); sfx('no'); }
@@ -152,12 +250,21 @@ export default function Scan({ nav, open }) {
               {scans.length > 0 && (
                 <section style={{ marginTop: 10 }}>
                   <div className="sechead"><span className="row" style={{ gap: 8 }}><I.history size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Seus rótulos</h2></span><span className="label" style={{ color: 'var(--outline)' }}>{scans.length}</span></div>
+                  <div className="pz-seg wtabs" role="tablist">
+                    {[['all', 'Todos', scans.length], ['fav', 'Favoritos', favList.length]].map(([k, l, n]) => (
+                      <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); sfx('tap'); }}>
+                        {tab === k && <motion.i layoutId="wtab" className="pz-seg-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                        <span className="lbl">{k === 'fav' && <I.heart size={15} fill />} {l} <em className="num">{n}</em></span>
+                      </button>
+                    ))}
+                  </div>
+                  {tab === 'fav' && favList.length === 0 && <p className="small muted" style={{ textAlign: 'center', padding: '14px 0' }}>Toque no coração da ficha de um vinho para guardá-lo aqui.</p>}
                   <div style={{ display: 'grid', gap: 8 }}>
-                    {scans.slice(0, 30).map(w => (
+                    {(tab === 'fav' ? favList : scans).slice(0, 60).map(w => (
                       <button key={w.scan || w.id} className="card white scanrow" onClick={() => { sfx('tap'); nav.push('scan', { open: w }, { kind: 'push' }); }}>
                         <span className="scanrow-dot" style={{ background: TYPE_COLOR[w.wine_type] || '#5b132b' }}><I.wine size={18} /></span>
                         <span className="grow" style={{ minWidth: 0 }}><b className="ell" style={{ display: 'block' }}>{w.name}{w.vintage ? ` ${w.vintage}` : ''}</b><span className="small muted ell" style={{ display: 'block' }}>{[w.producer, w.country].filter(Boolean).join(' · ')}</span></span>
-                        <span className="scanrow-meta">{w.rating ? <b className="num"><I.star size={14} fill /> {w.rating}</b> : <small>sem nota</small>}<small>{fmtDate(w.at)}</small></span>
+                        <span className="scanrow-meta">{w.rating ? <b className="num"><I.star size={14} fill /> {w.rating}</b> : <small>sem nota</small>}<small>{s.favs?.[w.id] && <I.heart size={12} fill style={{ color: '#E06A85', verticalAlign: -1 }} />} {fmtDate(w.at)}</small></span>
                       </button>
                     ))}
                   </div>
@@ -187,7 +294,7 @@ export default function Scan({ nav, open }) {
 
           {phase === 'result' && res && (
             <div key="result">
-              <WineSheet nav={nav} wine={res.wine} vintage={res.vintage} scanId={res.scan_id} isNew={res.is_new} xp={res.xp} initialRating={res.rating} photo={photo} />
+              <WineSheet nav={nav} wine={res.wine} vintage={res.vintage} scanId={res.scan_id} isNew={res.is_new} xp={res.xp} initialRating={res.rating} photo={photo} at={res.at} />
               {!open && <button className="btn tonal" style={{ marginTop: 14 }} onClick={() => pick(true)}><I.camera /> Ler outro rótulo</button>}
             </div>
           )}
