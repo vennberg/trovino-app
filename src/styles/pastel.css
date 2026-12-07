@@ -234,3 +234,36 @@ body { background: #EFE7DE; }
 @media (min-width: 520px) and (hover: hover) and (pointer: fine) {
   body { background: #EFE7DE; }
 }
+
+/* ===== telas grandes de toque (iPhone Duo aberto, iPad) ===== */
+/* As regras antigas por media query são substituídas por classes calculadas em main.jsx (--z, .wide, .land). */
+@media (min-width: 520px) and (pointer: coarse) {
+  body { background: var(--surface); }
+  .app { zoom: 1; height: 100dvh; max-width: 480px; }
+  .root { display: block; }
+  .hero-panel { display: none !important; }
+}
+html.wide body { background: var(--surface); }
+html.wide .app { max-width: none !important; width: 100%; margin: 0; zoom: var(--fz); height: calc(100dvh / var(--fz)); box-shadow: none; border-radius: 0; transform: none; top: auto; }
+html.wide .pz-page { width: 100%; max-width: 760px; margin: 0 auto; }
+html.wide .pz-dock { left: 0; right: 0; margin: 0 auto; width: min(520px, calc(100% - 32px)); }
+
+/* deitado: explorador à esquerda (pastel), jogo à direita */
+html.land .root { display: grid !important; grid-template-columns: 38% 62%; height: 100dvh; }
+html.land .app { width: auto; justify-self: stretch; height: calc(100dvh / var(--fz)); }
+html.land .hero-panel { position: relative; display: flex !important; flex-direction: column; justify-content: space-between; gap: 12px; overflow: hidden;
+  padding: calc(var(--safe-t) + 22px) 22px calc(var(--safe-b) + 22px) max(22px, env(safe-area-inset-left, 0px)); color: var(--ink); background: var(--pz-violet); }
+html.land .hero-panel.hero-empty { justify-content: center; align-items: center; }
+html.land .hero-rays { background: radial-gradient(circle, #8E85EC 0 30%, #7E74E6 30% 46%, transparent 46%); -webkit-mask: none; mask: none; width: 120%; }
+html.land .hero-char { filter: drop-shadow(0 14px 18px rgba(30, 26, 29, 0.3)); }
+html.land .hero-word { color: #fff; }
+html.land .hero-card { background: #fff; border-radius: 28px; box-shadow: none; padding: 18px; }
+html.land .hero-card > small { color: var(--ink-2); letter-spacing: 0.02em; text-transform: none; font: 600 13px var(--label); }
+html.land .hero-card > b { font: 800 28px/1.15 var(--head); letter-spacing: -0.02em; }
+html.land .hero-xp { color: var(--ink-2); }
+html.land .hero-stats span { background: var(--pz-cream); color: var(--pz-orange); border-radius: 16px; }
+html.land .hero-stats span:nth-child(2) { background: var(--pz-lilac-pale); color: var(--pz-violet); }
+html.land .hero-stats span:nth-child(3) { background: #FBD3DB; color: #E06A85; }
+html.land .hero-stats span:nth-child(4) { background: var(--pz-mint); color: var(--pz-teal); }
+html.land .hero-stats b { color: var(--ink); font: 800 20px var(--head); }
+html.land .hero-stats small { color: var(--ink-2); text-transform: none; letter-spacing: 0; font: 600 11px var(--label); }
