@@ -11,6 +11,7 @@ import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, buzz, sfx, useToast } from '../ui/kit.jsx';
 
 const TYPE_COLOR = { tinto: '#5b132b', branco: '#c9a23a', 'rosé': '#d8778d', espumante: '#c9a23a', fortificado: '#6f2c1a', sobremesa: '#b7791f' };
+const TYPE_PASTEL = { tinto: '#F9D9E0', branco: '#FBF3D0', 'rosé': '#FDE2E7', espumante: '#FBF3D0', fortificado: '#FDE7CF', sobremesa: '#FDE7CF' };
 const fmtDate = t => {
   const d = new Date(t), y = d.getFullYear() !== new Date().getFullYear();
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', ...(y ? { year: '2-digit' } : {}) }).replace(/\./g, '');
@@ -22,6 +23,8 @@ const fmtLong = t => {
 const fmtAlt = r => (r.altMin && r.altMax ? `${r.altMin.toLocaleString('pt-BR')}–${r.altMax.toLocaleString('pt-BR')} m` : r.altMin ? `${r.altMin.toLocaleString('pt-BR')} m` : null);
 /* sobe na árvore de regiões até achar a que tem mapa e guia */
 const lineage = r => { const out = []; for (let x = r; x; x = x.parent ? regionBySlug[x.parent] : null) out.push(x); return out; };
+/* chave estável do vinho: o id do catálogo; se a ficha vier sem id (rótulos antigos), produtor + nome */
+const wineKey = w => w?.id || w?.wine_id || (w?.name ? 'n:' + `${w.producer || ''} ${w.name}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : null);
 const GRAPE_TINT = { red: '#5B2E37', white: '#E9C46A', rose: '#F7A8B8', pink: '#F7A8B8' };
 
 export function Stars({ value = 0, onChange, size = 34 }) {
@@ -44,9 +47,10 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   const [rating, setRating] = useState(initialRating || 0);
   const [saving, setSaving] = useState(false);
   const learn = learnFor(s, wine);
-  const fav = !!s.favs?.[wine.id];
+  const key = wineKey(wine);
+  const fav = !!s.favs?.[key];
   const toggleFav = () => {
-    const on = actions.toggleFav({ id: wine.id, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at });
+    const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at });
     sfx(on ? 'unlock' : 'tap'); buzz(on ? [10, 30, 20] : 8);
     toast({ kicker: on ? 'Favoritos' : 'Favoritos', text: on ? 'Vinho guardado nos seus favoritos.' : 'Removido dos favoritos.' });
   };
@@ -63,8 +67,8 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   };
   return (
     <motion.div className="wsheet" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
-      <div className="card white wsheet-top" style={{ '--wc': color }}>
-        {wine.id && (
+      <div className="card white wsheet-top" style={{ '--wc': color, '--wbg': TYPE_PASTEL[wine.wine_type] || '#F9D9E0' }}>
+        {key && (
           <motion.button className={'wfav' + (fav ? ' on' : '')} onClick={toggleFav} whileTap={{ scale: 0.8 }} animate={fav ? { scale: [1, 1.35, 1] } : { scale: 1 }} transition={{ duration: 0.35 }} aria-pressed={fav} aria-label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}>
             <I.heart size={24} fill={fav} />
           </motion.button>
@@ -123,16 +127,17 @@ const ago = t => {
 };
 function Comments({ wine, rating, me }) {
   const toast = useToast();
-  const [st, setSt] = useState(() => cachedComments(wine.id) || { rows: [], live: null });
+  const key = wineKey(wine);
+  const [st, setSt] = useState(() => cachedComments(key) || { rows: [], live: null });
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const reload = () => loadComments(wine.id).then(setSt);
-  useEffect(() => { reload(); }, [wine.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reload = () => loadComments(key).then(setSt);
+  useEffect(() => { reload(); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = async () => {
     const body = text.trim();
     if (body.length < 2 || busy) return;
     setBusy(true);
-    try { await addComment(wine.id, body, rating); setText(''); sfx('unlock'); buzz([10, 30]); await reload(); toast({ kicker: 'Comentário', text: 'Publicado. Obrigado por contar!' }); }
+    try { await addComment(key, body, rating); setText(''); sfx('unlock'); buzz([10, 30]); await reload(); toast({ kicker: 'Comentário', text: 'Publicado. Obrigado por contar!' }); }
     catch (e) { toast({ kicker: 'Comentário não publicado', text: e.message }); sfx('no'); }
     setBusy(false);
   };
@@ -148,7 +153,7 @@ function Comments({ wine, rating, me }) {
     quote: c.body,
     action: c.is_me ? <button type="button" className="wc-del" onClick={() => del(c.id)} aria-label="Apagar meu comentário"><I.close size={16} /></button> : null
   }));
-  if (!wine.id) return null;
+  if (!key) return null;
   return (
     <section className="wcomments">
       <div className="wlearn-head"><I.mood size={20} /><h2 className="h2">O que dizem deste vinho</h2>{st.rows.length > 0 && <span className="chip line num" style={{ marginLeft: 'auto' }}>{st.rows.length}</span>}</div>
@@ -251,7 +256,7 @@ export default function Scan({ nav, open }) {
   const [boom, setBoom] = useState(0);
   const scans = s.scans || [];
   // favoritos na ordem em que foram guardados, com a nota e a data mais recentes do histórico
-  const favList = Object.values(s.favs || {}).sort((a, b) => b.favAt - a.favAt).map(f => ({ ...f, ...(scans.find(x => x.id === f.id) || {}) }));
+  const favList = Object.values(s.favs || {}).sort((a, b) => b.favAt - a.favAt).map(f => ({ ...f, ...(scans.find(x => wineKey(x) === f.id) || {}) }));
 
   const onFile = async e => {
     const file = e.target.files?.[0];
@@ -319,7 +324,7 @@ export default function Scan({ nav, open }) {
                       <button key={w.scan || w.id} className="card white scanrow" onClick={() => { sfx('tap'); nav.push('scan', { open: w }, { kind: 'push' }); }}>
                         <span className="scanrow-dot" style={{ background: TYPE_COLOR[w.wine_type] || '#5b132b' }}><I.wine size={18} /></span>
                         <span className="grow" style={{ minWidth: 0 }}><b className="ell" style={{ display: 'block' }}>{w.name}{w.vintage ? ` ${w.vintage}` : ''}</b><span className="small muted ell" style={{ display: 'block' }}>{[w.producer, w.country].filter(Boolean).join(' · ')}</span></span>
-                        <span className="scanrow-meta">{w.rating ? <b className="num"><I.star size={14} fill /> {w.rating}</b> : <small>sem nota</small>}<small>{s.favs?.[w.id] && <I.heart size={12} fill style={{ color: '#E06A85', verticalAlign: -1 }} />} {fmtDate(w.at)}</small></span>
+                        <span className="scanrow-meta">{w.rating ? <b className="num"><I.star size={14} fill /> {w.rating}</b> : <small>sem nota</small>}<small>{s.favs?.[wineKey(w)] && <I.heart size={12} fill style={{ color: '#E06A85', verticalAlign: -1 }} />} {fmtDate(w.at)}</small></span>
                       </button>
                     ))}
                   </div>
