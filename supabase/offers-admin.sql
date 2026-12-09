@@ -1,6 +1,9 @@
 -- Trovino · área de administrador para cadastrar os links de compra (afiliados) pelo próprio app.
 -- Aditivo. Rode DEPOIS de wine-photos-offers.sql. Antes de clicar em Run, troque SEU_USUARIO
--- (última linha) pelo seu nome de usuário do Trovino, o mesmo que você usa para entrar.
+-- (perto do fim) pelo seu nome de usuário do Trovino, o mesmo que você digita para entrar no app.
+-- Onde ver: no app, Perfil > Preferências da expedição > Conta (aparece o usuário logado).
+-- Ou no Supabase: Authentication > Users. O e-mail aparece como usuario@usuarios.trovino.app;
+-- o usuário é a parte antes do @.
 
 create table if not exists public.app_admins (
   user_id uuid primary key references auth.users (id) on delete cascade,
