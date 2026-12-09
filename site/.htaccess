@@ -1,0 +1,6 @@
+# trovino.io: apresentação na raiz, jogo em /jogar/
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^jogar$ /jogar/ [R=301,L]
+</IfModule>
