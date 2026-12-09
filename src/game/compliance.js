@@ -5,7 +5,7 @@ import { notifyCancel, notifySchedule } from './native.js';
 import { today } from './rules.js';
 
 /* ---- dados públicos do responsável (aparecem na política, nos termos e no perfil) ---- */
-export const CONTACT_EMAIL = 'contato@trovino.app'; // TROCAR: e-mail que você lê (obrigatório para a Apple e a LGPD)
+export const CONTACT_EMAIL = 'vennberg+trovino@gmail.com';
 export const PUBLIC_SITE = 'https://vk.ia.br/trovino/';
 export const DOCS = {
   privacidade: { title: 'Política de privacidade', file: 'privacidade.html' },
