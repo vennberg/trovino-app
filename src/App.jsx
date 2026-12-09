@@ -20,6 +20,7 @@ import Notebook from './screens/Notebook.jsx';
 import Passport from './screens/Passport.jsx';
 import Cellar from './screens/Cellar.jsx';
 import Profile from './screens/Profile.jsx';
+import Buddy from './mascots/Buddy.jsx';
 
 /* seções que saíram da barra de abas e abrem a partir do Progresso, com botão de voltar */
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
@@ -106,6 +107,7 @@ function Navigator() {
           <Screen nav={nav} tab={tab} {...top.params} />
         </motion.div>
       </AnimatePresence>
+      <Buddy screen={top.name} tab={tab} params={top.params} />
     </div>
   );
 }
