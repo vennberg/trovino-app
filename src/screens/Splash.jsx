@@ -1,4 +1,5 @@
 import { LogoV, Mark } from '../ui/brand.jsx';
+import Mascot from '../mascots/Mascot.jsx';
 
 /* Marca: medalhão de cera bordô com bússola de latão */
 export const Crest = ({ size = 92, badge = true }) => (
@@ -21,6 +22,9 @@ export default function Splash() {
       <div className="splash-in">
         <LogoV width={210} animate />
         <p className="splash-tag">Abrindo a adega…</p>
+      </div>
+      <div className="splash-gang" aria-hidden="true">
+        {['uva', 'barril', 'taca', 'rolha', 'garrafa'].map(id => <Mascot key={id} id={id} mood="happy" size={64} />)}
       </div>
     </div>
   );
