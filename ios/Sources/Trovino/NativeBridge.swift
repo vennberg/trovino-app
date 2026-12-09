@@ -1,6 +1,8 @@
 import SwiftUI
 import WebKit
 import UserNotifications
+import AuthenticationServices
+import CryptoKit
 #if canImport(DeclaredAgeRange)
 import DeclaredAgeRange
 #endif
@@ -46,20 +48,30 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
             Reminders.cancel()
         case "age-range":
             Task { reply(id, await ageRange()) }
+        case "apple-signin":
+            // nonce cru vindo do JS; a Apple recebe o SHA-256 e o Supabase confere com o cru
+            let raw = body["nonce"] as? String ?? ""
+            Task { reply(id, await AppleSignIn.run(nonce: raw)) }
+        case "web-auth":
+            // login do Google (e vínculo de conta) numa sessão segura do sistema, fora do WebView
+            guard let s = body["url"] as? String, let url = URL(string: s) else { reply(id, NSNull()); break }
+            let scheme = body["scheme"] as? String ?? appScheme
+            Task {
+                if let back = await WebAuth.run(url: url, scheme: scheme) { reply(id, back) } else { reply(id, NSNull()) }
+            }
         default:
             reply(id, NSNull())
         }
     }
 
-    /// Devolve um valor ao JavaScript (String, Bool, Int ou nulo).
+    /// Devolve um valor ao JavaScript (String, Bool, Int, dicionário ou nulo), sempre como JSON válido.
     private func reply(_ id: Int?, _ value: Any) {
         guard let id, let webView else { return }
-        let json: String
-        switch value {
-        case let s as String: json = "\"\(s)\""
-        case let b as Bool: json = b ? "true" : "false"
-        case let n as Int: json = String(n)
-        default: json = "null"
+        var json = "null"
+        if !(value is NSNull), JSONSerialization.isValidJSONObject([value]),
+           let data = try? JSONSerialization.data(withJSONObject: [value]),
+           let arr = String(data: data, encoding: .utf8) {
+            json = String(arr.dropFirst().dropLast()) // tira os colchetes: [valor] -> valor
         }
         webView.evaluateJavaScript("window.__trovinoNativeReply && window.__trovinoNativeReply(\(id), \(json))")
     }
@@ -89,6 +101,14 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
         sheet.popoverPresentationController?.sourceView = top.view // iPad
         sheet.popoverPresentationController?.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.maxY - 80, width: 1, height: 1)
         top.present(sheet, animated: true)
+    }
+
+    /// Janela principal, para apresentar as folhas da Apple e do login web.
+    static func keyWindow() -> UIWindow {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        if let w = scenes.flatMap(\.windows).first(where: \.isKeyWindow) { return w }
+        if let scene = scenes.first { return scene.windows.first ?? UIWindow(windowScene: scene) }
+        return ASPresentationAnchor()
     }
 
     static func topController() -> UIViewController? {
@@ -198,5 +218,114 @@ enum Reminders {
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: "\(prefix)\(day)", content: content, trigger: trigger))
         }
+    }
+}
+
+
+// MARK: - Entrar com a Apple (nativo)
+
+/// Mostra a folha "Entrar com a Apple" e devolve ao JS:
+/// { idToken, code, givenName?, familyName?, email? } ou { error: "canceled" | "failed" }.
+/// O idToken vai para o Supabase (signInWithIdToken); o code vai para a função apple-token,
+/// que guarda o token de atualização para revogar quando a pessoa apagar a conta.
+@MainActor
+final class AppleSignIn: NSObject {
+    private static var current: AppleSignIn?
+    private var done: (([String: String]) -> Void)?
+    private var controller: ASAuthorizationController?
+
+    static func run(nonce raw: String) async -> [String: String] {
+        await withCheckedContinuation { (c: CheckedContinuation<[String: String], Never>) in
+            let me = AppleSignIn()
+            current = me
+            me.done = { value in c.resume(returning: value) }
+            let request = ASAuthorizationAppleIDProvider().createRequest()
+            request.requestedScopes = [.fullName, .email]
+            if !raw.isEmpty {
+                request.nonce = SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+            }
+            let controller = ASAuthorizationController(authorizationRequests: [request])
+            controller.delegate = me
+            controller.presentationContextProvider = me
+            me.controller = controller
+            controller.performRequests()
+        }
+    }
+
+    fileprivate func finish(_ value: [String: String]) {
+        let d = done
+        done = nil
+        controller = nil
+        AppleSignIn.current = nil
+        d?(value)
+    }
+}
+
+extension AppleSignIn: @preconcurrency ASAuthorizationControllerDelegate, @preconcurrency ASAuthorizationControllerPresentationContextProviding {
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        NativeBridge.keyWindow()
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        guard let cred = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let tokenData = cred.identityToken, let token = String(data: tokenData, encoding: .utf8) else {
+            finish(["error": "failed"])
+            return
+        }
+        var out: [String: String] = ["idToken": token]
+        if let c = cred.authorizationCode, let code = String(data: c, encoding: .utf8) { out["code"] = code }
+        if let g = cred.fullName?.givenName { out["givenName"] = g }
+        if let f = cred.fullName?.familyName { out["familyName"] = f }
+        if let e = cred.email { out["email"] = e }
+        finish(out)
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        let canceled = (error as? ASAuthorizationError)?.code == .canceled
+        finish(["error": canceled ? "canceled" : "failed"])
+    }
+}
+
+// MARK: - Login web do Google (ASWebAuthenticationSession)
+
+/// O Google bloqueia login dentro de WebView embutido. Esta sessão do sistema abre a página do
+/// Supabase/Google e volta para trovino://auth-callback?code=... Devolve a URL de retorno,
+/// "canceled" ou nil.
+@MainActor
+final class WebAuth: NSObject {
+    private static var current: WebAuth?
+    private var session: ASWebAuthenticationSession?
+
+    static func run(url: URL, scheme: String) async -> String? {
+        await withCheckedContinuation { (c: CheckedContinuation<String?, Never>) in
+            let me = WebAuth()
+            current = me
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { @Sendable callback, error in
+                let result: String?
+                if let callback {
+                    result = callback.absoluteString
+                } else if let e = error as? ASWebAuthenticationSessionError, e.code == .canceledLogin {
+                    result = "canceled"
+                } else {
+                    result = nil
+                }
+                Task { @MainActor in WebAuth.current = nil }
+                c.resume(returning: result)
+            }
+            session.presentationContextProvider = me
+            session.prefersEphemeralWebBrowserSession = false
+            me.session = session
+            if !session.start() {
+                current = nil
+                c.resume(returning: nil)
+            }
+        }
+    }
+
+}
+
+extension WebAuth: @preconcurrency ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        NativeBridge.keyWindow()
     }
 }

@@ -7,6 +7,10 @@ não vem para cá: ela é gerada com `npm run build` e copiada para `Sources/Tro
 - `Sources/Trovino/ContentView.swift`: WebView que serve o jogo embutido pelo esquema `trovino://`.
 - `Sources/Trovino/NativeBridge.swift`: ponte com o JavaScript (`src/game/native.js`): vibração, lembrete
   diário (notificação local), compartilhar, faixa etária da Apple (Declared Age Range), alert/confirm.
+- `NativeBridge.swift` também faz o login: "Entrar com a Apple" nativo (`apple-signin`, folha da Apple) e o
+  login do Google fora do WebView (`web-auth`, ASWebAuthenticationSession que volta em `trovino://auth-callback`).
+- `Resources/Trovino.entitlements`: recurso Sign in with Apple (`com.apple.developer.applesignin`). O App ID
+  `com.vennberg.trovino` precisa do recurso "Sign in with Apple" ligado no Apple Developer.
 - `Sources/Trovino/PrivacyInfo.xcprivacy`: manifesto de privacidade (bate com o App Store Connect).
 - `Resources/Info.plist`: textos de permissão de câmera e fotos, `ITSAppUsesNonExemptEncryption = false`.
 
