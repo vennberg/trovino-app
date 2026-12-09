@@ -76,7 +76,7 @@ export async function offersFor(wine) {
   const id = wine.id || wine.wine_id;
   const full = `${wine.producer || ''} ${wine.name}`;
   const hits = list.filter(o => {
-    if (o.wine_id && id) return String(o.wine_id) === String(id);
+    if (o.wine_id && id && String(o.wine_id) === String(id)) return true;
     if (o.producer && wine.producer) return sim(o.producer, wine.producer) >= 0.6 && sim(o.name, wine.name) >= 0.75;
     return sim(`${o.producer || ''} ${o.name}`, full) >= 0.8;
   });
@@ -90,3 +90,41 @@ const TAG = import.meta.env.VITE_AMAZON_TAG;
 export const amazonSearch = wine => (TAG && wine?.name
   ? `https://www.amazon.com.br/s?k=${encodeURIComponent(`vinho ${wine.producer || ''} ${wine.name}`.replace(/\s+/g, ' ').trim())}&i=grocery&tag=${encodeURIComponent(TAG)}`
   : null);
+
+/* ---------- administração das ofertas (só para quem está em app_admins) ---------- */
+export const resetOffers = () => { offersP = null; };
+export async function isAdmin() {
+  if (PREVIEW) return !!window.__trovinoAdmin;
+  if (!currentUser()) return false;
+  const { data, error } = await sb.rpc('trovino_is_admin');
+  return !error && !!data;
+}
+export async function listOffers() {
+  if (PREVIEW) return window.__trovinoOffers || [];
+  const { data, error } = await sb.from('wine_offers').select('*').order('created_at', { ascending: false }).limit(2000);
+  if (error) throw new Error('Não consegui carregar os links.');
+  return data || [];
+}
+export async function saveOffer(o) {
+  const row = { producer: o.producer?.trim() || null, name: o.name.trim(), store: o.store, url: o.url.trim(), price: o.price ?? null, wine_id: o.wine_id || null, active: o.active ?? true };
+  if (PREVIEW) { const l = window.__trovinoOffers ||= []; if (o.id) Object.assign(l.find(x => x.id === o.id), row); else l.unshift({ ...row, id: Date.now() }); resetOffers(); return; }
+  const q = o.id ? sb.from('wine_offers').update(row).eq('id', o.id) : sb.from('wine_offers').insert(row);
+  const { error } = await q;
+  resetOffers();
+  if (error) throw new Error(/row-level|permission/i.test(error.message) ? 'Sua conta não tem permissão de administrador.' : 'Não consegui salvar o link. Confira se ele começa com https://');
+}
+export async function deleteOffer(id) {
+  if (PREVIEW) { window.__trovinoOffers = (window.__trovinoOffers || []).filter(x => x.id !== id); resetOffers(); return; }
+  const { error } = await sb.from('wine_offers').delete().eq('id', id);
+  resetOffers();
+  if (error) throw new Error('Não consegui apagar.');
+}
+/** Busca vinhos do catálogo (os que já foram escaneados) por nome ou produtor. */
+export async function searchCatalog(q) {
+  const t = q.trim().replace(/[%,()]/g, ' ');
+  if (t.length < 2) return [];
+  if (PREVIEW) return (window.__trovinoCatalog || []).filter(w => norm(`${w.producer} ${w.name}`).includes(norm(t)));
+  const { data } = await sb.from('label_wines').select('id, producer, name, wine_type, country, photo_path, scans_count')
+    .or(`name.ilike.%${t}%,producer.ilike.%${t}%`).order('scans_count', { ascending: false }).limit(8);
+  return (data || []).map(w => ({ ...w, photo: photoUrl(w.photo_path) }));
+}
