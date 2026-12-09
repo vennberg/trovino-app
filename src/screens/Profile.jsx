@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import Slide from '../components/Slide';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { isAdmin } from '../game/wine.js';
 import Counter from '../bits/Counter.jsx';
 import { PREVIEW, currentUser, isGuest } from '../game/auth.js';
 import { game, img } from '../game/content.js';
@@ -19,6 +20,8 @@ export default function Profile({ nav }) {
   const [mute, setMute] = useState(isMuted());
   const [edit, setEdit] = useState(false);
   const [out, setOut] = useState(false);
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => { isAdmin().then(setAdmin); }, []);
   const gala = s.profile.gala || g;
   const acc = s.stats.total ? Math.round((100 * s.stats.correct) / s.stats.total) : 0;
   const user = currentUser();
@@ -86,6 +89,7 @@ export default function Profile({ nav }) {
             <div className="pref"><I.shield size={22} /><span className="grow"><b>Verificação etária</b><span className="small muted">Status +18 validado</span></span><span className="chip line"><I.check /> Ativa</span></div>
             <div className="pref"><I.person size={22} /><span className="grow"><b>Conta</b><span className="small muted">{PREVIEW ? 'Prévia sem login: o progresso fica neste navegador' : isGuest() ? 'Convidado: o progresso fica neste aparelho' : user}</span></span></div>
           </div>
+          {admin && <button className="btn tonal" style={{ marginTop: 14 }} onClick={e => { sfx('tap'); nav.push('offers', {}, { kind: 'iris', event: e }); }}><I.cart /> Links de compra (administração)</button>}
           <button className="btn tonal" style={{ marginTop: 14 }} onClick={() => setOut(true)}><I.logout /> {PREVIEW ? 'Recomeçar do zero' : 'Encerrar sessão de expedição'}</button>
         </section>
         <p className="moderation"><I.shield size={14} style={{ verticalAlign: -2 }} /> Consumo consciente<br />Aprecie com moderação. Conteúdo educacional exclusivo para maiores de 18 anos.</p>
