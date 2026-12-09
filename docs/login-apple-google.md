@@ -47,7 +47,7 @@ Em https://developer.apple.com/account/resources:
    ```
    node scripts/apple-secret.mjs ~/Downloads/AuthKey_XXXXXXXXXX.p8 XXXXXXXXXX 2486JN33XM io.trovino.web
    ```
-   Ele imprime um texto longo (o segredo) e a data em que vence. **Vence em 6 meses**: ponha um lembrete para rodar de novo e colar no Supabase (só o login da Apple no site para se esquecer; o do iPhone não usa este segredo).
+   Ele imprime um texto longo (o segredo) e a data em que vence. **Vence em 6 meses**: ponha um lembrete para rodar de novo e colar no Supabase (se vencer, só o login da Apple no site para; o do iPhone não usa este segredo).
 
 ## 3. Supabase (painel do projeto `yhdrhezjhuvpgdxettyv`)
 
