@@ -52,6 +52,23 @@ export async function winePhoto(wineId) {
   } catch { return null; }
 }
 
+/* ---------- foto de produto buscada na internet (função wine-image) ---------- */
+const prodCache = {};
+const prodPath = wineId => (prodCache['p:' + wineId] ||= sb.from('label_wines').select('product_photo_path').eq('id', wineId).maybeSingle()
+  .then(({ data, error }) => (error ? null : photoUrl(data?.product_photo_path))).catch(() => null));
+/** Só lê a foto de produto já guardada (não dispara busca). Para listas. */
+export const knownProductPhoto = wineId => (PREVIEW || !wineId || /^n:/.test(wineId) ? Promise.resolve(null) : prodPath(wineId));
+/** Foto de produto do vinho; se ainda não tem, pede à função buscar na internet (uma vez por vinho). */
+export async function webProductPhoto(wineId) {
+  if (PREVIEW) return window.__trovinoProduct?.[wineId] || null;
+  if (!wineId || /^n:/.test(wineId)) return null;
+  const known = await prodPath(wineId);
+  if (known) return known;
+  return (prodCache['f:' + wineId] ||= sb.functions.invoke('wine-image', { body: { wine_id: wineId } })
+    .then(({ data, error }) => { if (error) throw error; if (data?.url) prodCache['p:' + wineId] = Promise.resolve(data.url); return data?.url || null; })
+    .catch(e => { console.warn('Trovino: foto de produto indisponível', e.message); return null; }));
+}
+
 /* ---------- ofertas (links de afiliado) ---------- */
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const words = s => new Set(norm(s).split(' ').filter(w => w.length > 1));
@@ -64,9 +81,11 @@ const sim = (a, b) => {
 let offersP = null;
 const allOffers = () => (offersP ||= (async () => {
   if (PREVIEW) return window.__trovinoOffers || [];
-  const { data, error } = await sb.from('wine_offers').select('id, producer, name, store, url, price, wine_id').eq('active', true).limit(2000);
-  if (error) { console.warn('Trovino: ofertas indisponíveis', error.message); offersP = null; return []; }
-  return data || [];
+  // com foto de produto (offers-image.sql); se a coluna ainda não existe, sem ela
+  let r = await sb.from('wine_offers').select('id, producer, name, store, url, price, wine_id, image_url').eq('active', true).limit(2000);
+  if (r.error) r = await sb.from('wine_offers').select('id, producer, name, store, url, price, wine_id').eq('active', true).limit(2000);
+  if (r.error) { console.warn('Trovino: ofertas indisponíveis', r.error.message); offersP = null; return []; }
+  return r.data || [];
 })());
 
 /** Ofertas para um vinho: pelo id do catálogo ou por produtor + nome parecidos. Uma por loja, a mais barata. */
@@ -82,8 +101,12 @@ export async function offersFor(wine) {
   });
   const best = {};
   for (const o of hits) if (!best[o.store] || (o.price ?? 1e9) < (best[o.store].price ?? 1e9)) best[o.store] = o;
-  return ['amazon', 'mercadolivre'].map(k => best[k]).filter(Boolean);
+  const out = ['amazon', 'mercadolivre'].map(k => best[k]).filter(Boolean);
+  out.image = hits.find(o => o.image_url)?.image_url || null; // foto de produto, se alguma oferta tiver
+  return out;
 }
+/** Foto de produto cadastrada para o vinho (fundo branco/transparente), ou null. */
+export const productPhoto = async wine => (await offersFor(wine)).image || null;
 
 /** Busca com a tag de afiliado da Amazon, quando o vinho não tem oferta cadastrada (só se VITE_AMAZON_TAG estiver definida). */
 const TAG = import.meta.env.VITE_AMAZON_TAG;
@@ -107,11 +130,12 @@ export async function listOffers() {
 }
 export async function saveOffer(o) {
   const row = { producer: o.producer?.trim() || null, name: o.name.trim(), store: o.store, url: o.url.trim(), price: o.price ?? null, wine_id: o.wine_id || null, active: o.active ?? true };
+  if (o.image_url !== undefined) row.image_url = o.image_url?.trim() || null;
   if (PREVIEW) { const l = window.__trovinoOffers ||= []; if (o.id) Object.assign(l.find(x => x.id === o.id), row); else l.unshift({ ...row, id: Date.now() }); resetOffers(); return; }
   const q = o.id ? sb.from('wine_offers').update(row).eq('id', o.id) : sb.from('wine_offers').insert(row);
   const { error } = await q;
   resetOffers();
-  if (error) throw new Error(/row-level|permission/i.test(error.message) ? 'Sua conta não tem permissão de administrador.' : 'Não consegui salvar o link. Confira se ele começa com https://');
+  if (error) throw new Error(/row-level|permission/i.test(error.message) ? 'Sua conta não tem permissão de administrador.' : /image_url/.test(error.message) ? 'Falta rodar o product-photos.sql para salvar a foto de produto.' : 'Não consegui salvar o link. Confira se ele começa com https://');
 }
 export async function deleteOffer(id) {
   if (PREVIEW) { window.__trovinoOffers = (window.__trovinoOffers || []).filter(x => x.id !== id); resetOffers(); return; }
@@ -127,4 +151,17 @@ export async function searchCatalog(q) {
   const { data } = await sb.from('label_wines').select('id, producer, name, wine_type, country, photo_path, scans_count')
     .or(`name.ilike.%${t}%,producer.ilike.%${t}%`).order('scans_count', { ascending: false }).limit(8);
   return (data || []).map(w => ({ ...w, photo: photoUrl(w.photo_path) }));
+}
+
+/** Envia uma foto de produto (PNG com transparência ou JPEG/WebP) e devolve o link público. */
+export async function uploadProductPhoto(file) {
+  if (PREVIEW) return URL.createObjectURL(file);
+  const { data: u } = await sb.auth.getUser();
+  const uid = u?.user?.id;
+  if (!uid) throw new Error('Entre com a sua conta para enviar fotos.');
+  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${uid}/products/${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'image/jpeg', upsert: false });
+  if (error) throw new Error(/mime|type|size|large/i.test(error.message) ? 'Use PNG, JPEG ou WebP de até 2 MB (e rode o offers-image.sql).' : 'Não consegui enviar a foto.');
+  return photoUrl(path);
 }

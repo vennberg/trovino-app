@@ -390,3 +390,11 @@ html.land .hero-stats small { color: var(--ink-2); text-transform: none; letter-
 .of-store { flex: none; font: 700 11px var(--label, inherit); padding: 6px 9px; border-radius: 999px; }
 .of-store.amazon { background: #FFE6B8; color: #7a4a00; }
 .of-store.mercadolivre { background: #FFF5A8; color: #2D3277; }
+
+/* foto de produto (fundo branco/transparente): mostra a garrafa inteira, sem cortar */
+.wsheet-photo.product { background: #fff; rotate: 0deg; }
+.wsheet-photo.product img { object-fit: contain; padding: 6px; }
+.scanrow-dot.product img { object-fit: contain; padding: 2px; }
+.of-img { display: flex; align-items: center; gap: 12px; }
+.of-img-prev { width: 64px; height: 84px; flex: none; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; display: grid; place-items: center; overflow: hidden; color: #b3a5a0; }
+.of-img-prev img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }

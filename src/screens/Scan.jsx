@@ -7,7 +7,7 @@ import { addComment, cachedComments, loadComments, removeComment } from '../game
 import QuoteDeck from '../components/QuoteDeck';
 import { learnFor, prepareImage, rateScan, scanAvailable, scanLabel } from '../game/scan.js';
 import { actions, useGame } from '../game/store.js';
-import { amazonSearch, offersFor, thumbOf, uploadScanPhoto, winePhoto } from '../game/wine.js';
+import { amazonSearch, knownProductPhoto, offersFor, productPhoto, thumbOf, uploadScanPhoto, webProductPhoto, winePhoto } from '../game/wine.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, buzz, sfx, useToast } from '../ui/kit.jsx';
 
@@ -50,8 +50,14 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   const learn = learnFor(s, wine);
   const key = wineKey(wine);
   const [catalogPhoto, setCatalogPhoto] = useState(null);
+  const [offers, setOffers] = useState([]);
   useEffect(() => { let on = true; if (!photo) winePhoto(wine.id).then(u => on && setCatalogPhoto(u)); return () => { on = false; }; }, [wine.id, photo]);
-  const shown = photo || catalogPhoto;
+  useEffect(() => { let on = true; offersFor(wine).then(o => on && setOffers(o)); return () => { on = false; }; }, [wine.id, wine.name, wine.producer]); // eslint-disable-line react-hooks/exhaustive-deps
+  // foto de produto (cadastrada com o link de compra) tem prioridade; senão a foto do scan
+  const [webPhoto, setWebPhoto] = useState(null);
+  useEffect(() => { let on = true; setWebPhoto(null); webProductPhoto(wine.id).then(u => on && setWebPhoto(u)); return () => { on = false; }; }, [wine.id]);
+  const product = offers.image || webPhoto;
+  const shown = product || photo || catalogPhoto;
   const fav = !!s.favs?.[key];
   const toggleFav = () => {
     const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at, photo: s.scans?.find(x => x.scan === scanId)?.photo || null });
@@ -77,7 +83,7 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
             <I.heart size={24} fill={fav} />
           </motion.button>
         )}
-        {shown ? <span className="wsheet-photo"><img src={shown} alt={`Garrafa de ${wine.name}`} /></span> : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
+        {shown ? <span className={'wsheet-photo' + (product ? ' product' : '')}><img src={shown} alt={`Garrafa de ${wine.name}`} /></span> : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="chips">
             {wine.wine_type && <span className="chip wsheet-type">{wine.wine_type}</span>}
@@ -117,7 +123,7 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
         </section>
       )}
 
-      <Buy wine={wine} />
+      <Buy wine={wine} offers={offers} />
       <Comments wine={wine} rating={rating} me={s.profile} />
       <Learn nav={nav} s={s} learn={learn} />
       {wine.status === 'pending' && <p className="small muted" style={{ textAlign: 'center' }}>Ficha gerada pela leitura do rótulo, ainda sem revisão. Pode conter erros.</p>}
@@ -125,12 +131,20 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   );
 }
 
+/* Miniatura da lista: foto de produto, se cadastrada; senão a do scan; senão a bolinha da cor do vinho. */
+function RowPhoto({ w }) {
+  const [prod, setProd] = useState(null);
+  useEffect(() => { let on = true; productPhoto(w).then(u => u || knownProductPhoto(w.id)).then(u => on && setProd(u)); return () => { on = false; }; }, [w.id, w.name, w.producer]); // eslint-disable-line react-hooks/exhaustive-deps
+  const src = prod || w.photo;
+  return src
+    ? <span className={'scanrow-dot photo' + (prod ? ' product' : '')}><img src={src} alt="" loading="lazy" /></span>
+    : <span className="scanrow-dot" style={{ background: TYPE_COLOR[w.wine_type] || '#5b132b' }}><I.wine size={18} /></span>;
+}
+
 /* Onde comprar: links de afiliado cadastrados em wine_offers (Amazon e Mercado Livre). */
 const STORES = { amazon: { name: 'Amazon', bg: '#FFE6B8', ink: '#7a4a00' }, mercadolivre: { name: 'Mercado Livre', bg: '#FFF5A8', ink: '#2D3277' } };
 const brl = v => (v != null ? Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : null);
-function Buy({ wine }) {
-  const [offers, setOffers] = useState([]);
-  useEffect(() => { let on = true; offersFor(wine).then(o => on && setOffers(o)); return () => { on = false; }; }, [wine.id, wine.name, wine.producer]); // eslint-disable-line react-hooks/exhaustive-deps
+function Buy({ wine, offers }) {
   const search = !offers.length ? amazonSearch(wine) : null;
   if (!offers.length && !search) return null;
   return (
@@ -364,7 +378,7 @@ export default function Scan({ nav, open }) {
                   <div style={{ display: 'grid', gap: 8 }}>
                     {(tab === 'fav' ? favList : scans).slice(0, 60).map(w => (
                       <button key={w.scan || w.id} className="card white scanrow" onClick={() => { sfx('tap'); nav.push('scan', { open: w }, { kind: 'push' }); }}>
-                        {w.photo ? <span className="scanrow-dot photo"><img src={w.photo} alt="" loading="lazy" /></span> : <span className="scanrow-dot" style={{ background: TYPE_COLOR[w.wine_type] || '#5b132b' }}><I.wine size={18} /></span>}
+                        <RowPhoto w={w} />
                         <span className="grow" style={{ minWidth: 0 }}><b className="ell" style={{ display: 'block' }}>{w.name}{w.vintage ? ` ${w.vintage}` : ''}</b><span className="small muted ell" style={{ display: 'block' }}>{[w.producer, w.country].filter(Boolean).join(' · ')}</span></span>
                         <span className="scanrow-meta">{w.rating ? <b className="num"><I.star size={14} fill /> {w.rating}</b> : <small>sem nota</small>}<small>{s.favs?.[wineKey(w)] && <I.heart size={12} fill style={{ color: '#E06A85', verticalAlign: -1 }} />} {fmtDate(w.at)}</small></span>
                       </button>
