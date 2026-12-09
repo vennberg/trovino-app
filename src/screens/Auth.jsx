@@ -6,6 +6,7 @@ import { img } from '../game/content.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, sfx } from '../ui/kit.jsx';
 import { LogoV, Mark } from '../ui/brand.jsx';
+import { LegalLinks } from './Legal.jsx';
 
 export default function Auth({ onDone }) {
   const [mode, setMode] = useState('in');
@@ -24,7 +25,7 @@ export default function Auth({ onDone }) {
     if (!validUser(user)) return fail('Usuário: de 3 a 20 letras minúsculas, números, ponto ou _.');
     if (mode === 'up' && pass.length < 8) return fail('A senha precisa de pelo menos 8 caracteres.');
     if (!pass) return fail('Digite a senha.');
-    if (mode === 'up' && !adult) return fail('O Trovino é para maiores de 18 anos. Confirme para continuar.');
+    if (mode === 'up' && !adult) return fail('Confirme que tem 18 anos ou mais e que aceita os termos.');
     setBusy(true);
     setErr('');
     try {
@@ -76,7 +77,7 @@ export default function Auth({ onDone }) {
             <div style={{ overflow: 'hidden' }}>
               <button type="button" className={'agecheck' + (adult ? ' on' : '')} onClick={() => { setAdult(a => !a); sfx('tap'); }} aria-pressed={adult}>
                 <i>{adult && <I.check size={18} />}</i>
-                <span>Declaro ter <b>18 anos de idade ou mais</b> e aceito as regras da expedição.</span>
+                <span>Declaro ter <b>18 anos de idade ou mais</b> e aceito os <b>Termos de uso</b> e a <b>Política de privacidade</b> (links abaixo).</span>
               </button>
             </div>
           </div>
@@ -95,6 +96,7 @@ export default function Auth({ onDone }) {
           </div>
         </div>
         <p className="moderation">Aprecie com moderação. Conteúdo educacional destinado a maiores de 18 anos.</p>
+        <LegalLinks style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }} />
       </div>
     </div>
   );

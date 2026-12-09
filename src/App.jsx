@@ -22,6 +22,10 @@ import Cellar from './screens/Cellar.jsx';
 import Profile from './screens/Profile.jsx';
 import Offers from './screens/Offers.jsx';
 import Buddy from './mascots/Buddy.jsx';
+import AgeGate from './screens/AgeGate.jsx';
+import { LegalHost } from './screens/Legal.jsx';
+import { ageStatus, syncReminder } from './game/compliance.js';
+import './styles/compliance.css';
 
 /* seções que saíram da barra de abas e abrem a partir do Progresso, com botão de voltar */
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
@@ -117,6 +121,10 @@ export default function App() {
   const game = useGame();
   const [boot, setBoot] = useState('loading'); // loading | auth | ready
   const [who, setWho] = useState(null);
+  const [age, setAgeOk] = useState(ageStatus); // 'ok' | 'minor' | null
+
+  // lembrete diário da sequência: reagenda a cada mudança da chama
+  useEffect(() => { if (game.profile) syncReminder(game.streak); }, [game.profile, game.streak?.count, game.streak?.last]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let live = true;
@@ -135,6 +143,7 @@ export default function App() {
 
   let view, key;
   if (boot === 'loading') { view = <Splash />; key = 'splash'; }
+  else if (age !== 'ok') { view = <AgeGate blocked={age === 'minor'} onDone={() => setAgeOk('ok')} />; key = 'age'; }
   else if (boot === 'auth') { view = <Auth onDone={onAuthed} />; key = 'auth'; }
   else if (!game.profile) { view = <Onboarding who={who} />; key = 'onb'; }
   else { view = <Navigator />; key = 'game'; }
@@ -144,6 +153,7 @@ export default function App() {
     <HeroPanel />
     <div className="app">
      <ToastHost>
+      <LegalHost>
       <PourHost>
         <Defs />
         <AnimatePresence mode="wait">
@@ -152,6 +162,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </PourHost>
+      </LegalHost>
      </ToastHost>
     </div>
    </div>

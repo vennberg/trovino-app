@@ -8,8 +8,13 @@ import { game, img } from '../game/content.js';
 import { TITLES, levelProgress, markEarned, titleOf, totals } from '../game/rules.js';
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
-import { EASE, Img, Sheet, Tube, isMuted, setMuted, sfx } from '../ui/kit.jsx';
+import { EASE, Img, Sheet, Tube, isMuted, setMuted, sfx, useToast } from '../ui/kit.jsx';
 import { TabBar } from './Home.jsx';
+import { useLegal } from './Legal.jsx';
+import { CONTACT_EMAIL, aiConsent, deleteAccount, forgetLocal, mailto, reminder, setAiConsent, setReminder, syncReminder } from '../game/compliance.js';
+import { isNative, notifyRequest, openExternal } from '../game/native.js';
+
+const HOURS = [[9, 'Manhã · 9h'], [12, 'Almoço · 12h'], [19, 'Noite · 19h'], [21, 'Antes de dormir · 21h']];
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const OUTFIT = ['Mochila, boné e caderno de campo.', 'Camisa de linho e bolsa transversal.', 'Blazer casual e lenço de seda.', 'Colete, gravata e tastevin no peito.', 'Terno escuro e avental de sommelier.', 'Traje de gala com broche dourado.'];
@@ -21,6 +26,23 @@ export default function Profile({ nav }) {
   const [edit, setEdit] = useState(false);
   const [out, setOut] = useState(false);
   const [admin, setAdmin] = useState(false);
+  const [ai, setAi] = useState(aiConsent());
+  const [rem, setRem] = useState(reminder());
+  const [del, setDel] = useState(false);
+  const legal = useLegal();
+  const toast = useToast();
+  const native = isNative();
+  const toggleReminder = async () => {
+    if (rem?.on) { const r = { ...rem, on: false }; setReminder(r); setRem(r); syncReminder(s.streak); sfx('tap'); return; }
+    const ok = await notifyRequest();
+    if (!ok) { toast({ kicker: 'Lembrete diário', text: 'As notificações estão desligadas para o Trovino. Ative em Ajustes > Notificações > Trovino.' }); return; }
+    const r = { on: true, hour: rem?.hour ?? 19, minute: 0 }; setReminder(r); setRem(r); syncReminder(s.streak); sfx('ok');
+  };
+  const pickHour = h => { const r = { on: true, hour: h, minute: 0 }; setReminder(r); setRem(r); syncReminder(s.streak); sfx('tap'); };
+  const eraseAccount = async () => {
+    try { await deleteAccount(); forgetLocal(); await window.__trovinoLogout(); }
+    catch (e) { setDel(false); toast({ kicker: 'Apagar conta', text: e.message }); sfx('no'); }
+  };
   useEffect(() => { isAdmin().then(setAdmin); }, []);
   const gala = s.profile.gala || g;
   const acc = s.stats.total ? Math.round((100 * s.stats.correct) / s.stats.total) : 0;
@@ -86,11 +108,32 @@ export default function Profile({ nav }) {
             <button className="pref" onClick={() => { const m = !mute; setMuted(m); setMute(m); if (!m) sfx('ok'); }} role="switch" aria-checked={!mute}>
               <I.sound size={22} /><span className="grow"><b>Efeitos sonoros</b><span className="small muted">Rolha, carimbo e brinde ao acertar</span></span><span className={'switch' + (mute ? '' : ' on')}><i /></span>
             </button>
-            <div className="pref"><I.shield size={22} /><span className="grow"><b>Verificação etária</b><span className="small muted">Status +18 validado</span></span><span className="chip line"><I.check /> Ativa</span></div>
+            {native && (
+              <>
+                <button className="pref" onClick={toggleReminder} role="switch" aria-checked={!!rem?.on}>
+                  <I.clock size={22} /><span className="grow"><b>Lembrete diário</b><span className="small muted">Um aviso para não perder a sua chama</span></span><span className={'switch' + (rem?.on ? ' on' : '')}><i /></span>
+                </button>
+                {rem?.on && <div className="timechips" style={{ padding: '0 4px 8px' }}>{HOURS.map(([h, l]) => <button key={h} className={'chip ' + (rem.hour === h ? 'wine' : 'line')} onClick={() => pickHour(h)}>{l}</button>)}</div>}
+              </>
+            )}
+            <button className="pref" onClick={() => { const v = !ai; setAiConsent(v); setAi(v); sfx('tap'); }} role="switch" aria-checked={ai}>
+              <I.scan size={22} /><span className="grow"><b>Leitura de rótulos por IA</b><span className="small muted">{ai ? 'Autorizada: a foto do rótulo vai para a Anthropic ler o texto' : 'Desligada: o app pede autorização antes de ler um rótulo'}</span></span><span className={'switch' + (ai ? ' on' : '')}><i /></span>
+            </button>
+            <div className="pref"><I.shield size={22} /><span className="grow"><b>Maior de 18 anos</b><span className="small muted">Declarado ao abrir o app</span></span><span className="chip line"><I.check /> Sim</span></div>
             <div className="pref"><I.person size={22} /><span className="grow"><b>Conta</b><span className="small muted">{PREVIEW ? 'Prévia sem login: o progresso fica neste navegador' : isGuest() ? 'Convidado: o progresso fica neste aparelho' : user}</span></span></div>
+          </div>
+        </section>
+
+        <section className="gut" style={{ marginTop: 26 }}>
+          <div className="sechead"><span className="row" style={{ gap: 8 }}><I.verifiedUser size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Privacidade e ajuda</h2></span></div>
+          <div className="card flat prefs">
+            <button className="pref linkish" onClick={() => legal('privacidade')}><I.shield size={22} /><span className="grow"><b>Política de privacidade</b><span className="small muted">O que coletamos e por quê</span></span><I.chevron size={20} /></button>
+            <button className="pref linkish" onClick={() => legal('termos')}><I.scroll size={22} /><span className="grow"><b>Termos de uso</b><span className="small muted">Regras da expedição</span></span><I.chevron size={20} /></button>
+            <button className="pref linkish" onClick={() => openExternal(mailto('Ajuda com o Trovino'))}><I.mood size={22} /><span className="grow"><b>Fale com a gente</b><span className="small muted">{CONTACT_EMAIL}</span></span><I.open size={20} /></button>
           </div>
           {admin && <button className="btn tonal" style={{ marginTop: 14 }} onClick={e => { sfx('tap'); nav.push('offers', {}, { kind: 'iris', event: e }); }}><I.cart /> Links de compra (administração)</button>}
           <button className="btn tonal" style={{ marginTop: 14 }} onClick={() => setOut(true)}><I.logout /> {PREVIEW ? 'Recomeçar do zero' : 'Encerrar sessão de expedição'}</button>
+          {user && !PREVIEW && <button className="btn tonal danger" style={{ marginTop: 10 }} onClick={() => { setDel(true); sfx('tap'); }}><I.close /> Apagar minha conta</button>}
         </section>
         <p className="moderation"><I.shield size={14} style={{ verticalAlign: -2 }} /> Consumo consciente<br />Aprecie com moderação. Conteúdo educacional exclusivo para maiores de 18 anos.</p>
       </div>
@@ -117,6 +160,16 @@ export default function Profile({ nav }) {
             </>
           )}
           <button className="btn" style={{ marginTop: 20 }} onClick={() => setEdit(false)}>Pronto</button>
+        </div>
+      </Sheet>
+
+      <Sheet open={del} onClose={() => setDel(false)}>
+        <div className="t-reveal">
+          <h2 className="h1">Apagar a conta?</h2>
+          <p className="body" style={{ marginTop: 8 }}>Isto apaga de vez a conta <b>{user}</b> e tudo ligado a ela: progresso, XP, selos, rótulos lidos, notas, fotos enviadas e comentários. Não dá para desfazer.</p>
+          <p className="small muted" style={{ marginTop: 8 }}>Os vinhos que você ajudou a cadastrar continuam no catálogo, sem nenhum vínculo com você.</p>
+          <Slide exit style={{ marginTop: 20 }} icon="trash" label="Deslize para apagar tudo" busy="Apagando" done="Conta apagada" go={eraseAccount} />
+          <button className="btn tonal" style={{ marginTop: 12 }} onClick={() => setDel(false)}>Manter minha conta</button>
         </div>
       </Sheet>
 

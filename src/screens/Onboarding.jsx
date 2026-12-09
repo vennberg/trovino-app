@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { img } from '../game/content.js';
 import { actions } from '../game/store.js';
+import { isOffensive } from '../game/comments.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, sfx, usePour } from '../ui/kit.jsx';
 
@@ -43,7 +44,8 @@ export default function Onboarding({ who }) {
   const pour = usePour();
   const go = n => { setDir(n > i ? 1 : -1); setI(n); sfx('tap'); };
   const finish = () => pour(() => actions.setProfile({ name: name.trim() || 'Viajante', g, gala: g }));
-  const can = i === 0 ? !!g : i === 1 ? !!name.trim() : true;
+  const bad = isOffensive(name);
+  const can = i === 0 ? !!g : i === 1 ? !!name.trim() && !bad : true;
 
   return (
     <div className="screen onb">
@@ -90,7 +92,8 @@ export default function Onboarding({ who }) {
               </div>
               <label className="field" style={{ marginTop: 22 }}>
                 <span className="row" style={{ gap: 6 }}><I.edit size={16} /> Nome do titular</span>
-                <div className="input big"><input value={name} onChange={e => setName(e.target.value.slice(0, 18))} placeholder="Seu nome" autoFocus enterKeyHint="next" onKeyDown={e => { if (e.key === 'Enter' && name.trim()) go(2); }} /></div>
+                <div className="input big"><input value={name} onChange={e => setName(e.target.value.slice(0, 18))} placeholder="Seu nome" autoFocus enterKeyHint="next" onKeyDown={e => { if (e.key === 'Enter' && name.trim() && !bad) go(2); }} /></div>
+                {bad && <p className="auth-err show" role="alert" style={{ marginTop: 8 }}>Esse nome aparece para outras pessoas no ranking. Escolha outro, sem palavrões.</p>}
               </label>
             </motion.div>
           )}

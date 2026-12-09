@@ -1,0 +1,25 @@
+/* Portão de idade, leitor de documentos legais, consentimento da IA e denúncias. */
+.agegate-in { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-top: max(40px, env(safe-area-inset-top)); padding-bottom: max(24px, env(safe-area-inset-bottom)); text-align: center; }
+.agegate-card { display: grid; gap: 14px; justify-items: center; width: 100%; max-width: 420px; padding: 26px 20px; }
+.agegate-card .btn { width: 100%; }
+.agegate .age18 { font-size: 12px; }
+
+.legal { position: absolute; inset: 0; z-index: 80; background: var(--bg, #FBF7F1); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+.legal iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+
+.legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font: 500 13px/1.4 var(--body); color: var(--outline); margin: 6px 0 4px; }
+.legal-links button { appearance: none; background: none; border: 0; padding: 4px 2px; font: inherit; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.consent-list { display: grid; gap: 10px; margin: 14px 0 4px; padding: 0; list-style: none; }
+.consent-list li { display: flex; gap: 10px; align-items: flex-start; font: 400 15px/1.4 var(--body); color: var(--ink-2); }
+.consent-list li .mi { flex: none; color: var(--wine); margin-top: 1px; }
+
+.wc-actions { display: flex; gap: 4px; }
+.wc-flag { appearance: none; border: 0; background: rgba(0,0,0,.05); width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; color: var(--ink-2); cursor: pointer; }
+.report-reasons { display: grid; gap: 8px; margin-top: 14px; }
+.report-reasons button { text-align: left; }
+
+.danger { color: var(--err, #B3261E) !important; }
+.btn.danger-fill { background: var(--err, #B3261E); color: #fff; }
+.pref.linkish { appearance: none; border: 0; background: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.timechips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
