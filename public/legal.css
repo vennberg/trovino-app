@@ -1,0 +1,15 @@
+@import url("./fonts/fonts.css");
+:root { --ink: #1E1A1D; --muted: #6b6168; --wine: #5B2E37; --bg: #FBF7F1; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 Outfit, -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { font-size: 28px; line-height: 1.2; color: var(--wine); margin: 8px 0 4px; }
+h2 { font-size: 19px; margin: 28px 0 6px; color: var(--wine); }
+p, li { color: var(--ink); } ul { padding-left: 20px; }
+small, .muted { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid #e7dfd6; }
+th { color: var(--wine); }
+a { color: var(--wine); }
+.box { background: #fff; border-radius: 16px; padding: 14px 16px; margin: 14px 0; box-shadow: 0 1px 0 #e7dfd6; }
+.todo { background: #FFF3C4; border-radius: 6px; padding: 0 4px; }

@@ -3,13 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import { FLAG, aromaBySlug, countryBySlug, game, img, nameOf, regionBySlug } from '../game/content.js';
 import { countryUnlocked } from '../game/rules.js';
 import { PAIR_TINT, pairIcon } from '../game/pairing.js';
-import { addComment, cachedComments, loadComments, removeComment } from '../game/comments.js';
+import { addComment, blockAuthor, cachedComments, loadComments, removeComment, reportComment } from '../game/comments.js';
+import { aiConsent, setAiConsent } from '../game/compliance.js';
+import { useLegal } from './Legal.jsx';
 import QuoteDeck from '../components/QuoteDeck';
 import { learnFor, prepareImage, rateScan, scanAvailable, scanLabel } from '../game/scan.js';
 import { actions, useGame } from '../game/store.js';
 import { amazonSearch, knownProductPhoto, offersFor, productPhoto, thumbOf, uploadScanPhoto, webProductPhoto, winePhoto } from '../game/wine.js';
 import { I } from '../ui/icons.jsx';
-import { BOUNCE, Confetti, EASE, buzz, sfx, useToast } from '../ui/kit.jsx';
+import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx, useToast } from '../ui/kit.jsx';
 
 const TYPE_COLOR = { tinto: '#5b132b', branco: '#c9a23a', 'rosé': '#d8778d', espumante: '#c9a23a', fortificado: '#6f2c1a', sobremesa: '#b7791f' };
 const TYPE_PASTEL = { tinto: '#F9D9E0', branco: '#FBF3D0', 'rosé': '#FDE2E7', espumante: '#FBF3D0', fortificado: '#FDE7CF', sobremesa: '#FDE7CF' };
@@ -195,6 +197,7 @@ function Comments({ wine, rating, me }) {
   const [st, setSt] = useState(() => cachedComments(key) || { rows: [], live: null });
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [flag, setFlag] = useState(null);
   const reload = () => loadComments(key).then(setSt);
   useEffect(() => { reload(); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = async () => {
@@ -215,8 +218,20 @@ function Comments({ wine, rating, me }) {
     role: c.is_me ? null : 'Explorador Trovino',
     avatar: img.face(c.g === 'f' ? 'f' : 'm', 1),
     quote: c.body,
-    action: c.is_me ? <button type="button" className="wc-del" onClick={() => del(c.id)} aria-label="Apagar meu comentário"><I.close size={16} /></button> : null
+    action: c.is_me
+      ? <button type="button" className="wc-del" onClick={() => del(c.id)} aria-label="Apagar meu comentário"><I.close size={16} /></button>
+      : <button type="button" className="wc-flag" onClick={() => { sfx('tap'); setFlag(c); }} aria-label="Denunciar ou bloquear"><I.flag size={16} /></button>
   }));
+  const report = async reason => {
+    const c = flag; setFlag(null);
+    try { await reportComment(c.id, reason); toast({ kicker: 'Denúncia enviada', text: 'Obrigado. O comentário saiu da sua tela e vamos analisar em até 24 horas.' }); await reload(); }
+    catch (e) { toast({ kicker: 'Denúncia', text: e.message }); }
+  };
+  const block = async () => {
+    const c = flag; setFlag(null);
+    try { await blockAuthor(c.id); toast({ kicker: 'Bloqueado', text: `Você não verá mais comentários de ${c.name}.` }); await reload(); }
+    catch (e) { toast({ kicker: 'Bloquear', text: e.message }); }
+  };
   if (!key) return null;
   return (
     <section className="wcomments">
@@ -233,6 +248,20 @@ function Comments({ wine, rating, me }) {
           </div>
         </div>
       )}
+      <p className="small muted" style={{ marginTop: 8 }}>Comentários de outras pessoas. Toque na bandeira para denunciar ou bloquear quem escreveu.</p>
+      <Sheet open={!!flag} onClose={() => setFlag(null)}>
+        <div className="t-reveal">
+          <h2 className="h1">Comentário de {flag?.name}</h2>
+          <p className="body" style={{ marginTop: 6 }}>Por que você quer denunciar?</p>
+          <div className="report-reasons">
+            {[['ofensivo', 'Ofensivo, ódio ou assédio'], ['sexual', 'Conteúdo sexual ou impróprio'], ['spam', 'Spam ou propaganda'], ['menor', 'Incentiva menores a beber ou o consumo excessivo'], ['outro', 'Outro motivo']].map(([k, l]) => (
+              <button key={k} className="btn tonal" onClick={() => report(k)}><I.flag size={18} /> {l}</button>
+            ))}
+          </div>
+          <button className="btn tonal danger" style={{ marginTop: 16 }} onClick={block}><I.close /> Bloquear {flag?.name}</button>
+          <button className="btn" style={{ marginTop: 10 }} onClick={() => setFlag(null)}>Cancelar</button>
+        </div>
+      </Sheet>
     </section>
   );
 }
@@ -342,7 +371,10 @@ export default function Scan({ nav, open }) {
       if (r.is_new || got.xp) setTimeout(() => { setBoom(b => b + 1); sfx('win'); }, 350);
     } catch (err) { setMsg(err.message || 'Algo deu errado.'); setPhase('error'); sfx('no'); }
   };
-  const pick = cam => { sfx('tap'); (cam ? input : gallery).current?.click(); };
+  const [ask, setAsk] = useState(null); // pedido de consentimento: null | { cam }
+  const legal = useLegal();
+  const pick = cam => { sfx('tap'); if (!aiConsent()) { setAsk({ cam }); return; } (cam ? input : gallery).current?.click(); };
+  const agree = () => { setAiConsent(true); const cam = ask?.cam; setAsk(null); sfx('ok'); (cam ? input : gallery).current?.click(); };
   const reset = () => { setPhase('idle'); setRes(null); setPhoto(null); setMsg(''); };
 
   return (
@@ -427,6 +459,22 @@ export default function Scan({ nav, open }) {
           )}
         </AnimatePresence>
       </div>
+
+      <Sheet open={!!ask} onClose={() => setAsk(null)}>
+        <div className="t-reveal">
+          <span className="chip amber"><I.sparkle /> Leitura por inteligência artificial</span>
+          <h2 className="h1" style={{ marginTop: 10 }}>Antes de ler o rótulo</h2>
+          <ul className="consent-list">
+            <li><I.camera size={20} /><span>A foto do rótulo vai para o servidor do Trovino e é enviada à <b>Anthropic</b> (modelo Claude), que lê o texto e devolve produtor, uva, região e safra.</span></li>
+            <li><I.shield size={20} /><span>Só a foto é enviada: sem nome, senha ou localização. A Anthropic não usa o conteúdo para treinar modelos.</span></li>
+            <li><I.image size={20} /><span>A foto fica guardada no seu histórico e pode virar a foto do vinho no catálogo do Trovino, visível para outras pessoas.</span></li>
+            <li><I.tune size={20} /><span>Você pode desligar isto quando quiser em Perfil &gt; Preferências.</span></li>
+          </ul>
+          <button className="btn" style={{ marginTop: 16 }} onClick={agree}><I.check /> Concordo, ler o rótulo</button>
+          <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => setAsk(null)}>Agora não</button>
+          <p className="legal-links" style={{ marginTop: 10 }}><button type="button" onClick={() => legal('privacidade')}>Ler a política de privacidade</button></p>
+        </div>
+      </Sheet>
     </div>
   );
 }

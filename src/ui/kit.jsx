@@ -1,3 +1,4 @@
+import { haptic } from '../game/native.js';
 import { AnimatePresence, motion } from 'motion/react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { I } from './icons.jsx';
@@ -119,7 +120,10 @@ if (typeof window !== 'undefined') {
   ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach(e => window.addEventListener(e, unlock, { capture: true, passive: true }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') { unlocked = false; ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach(e => window.addEventListener(e, unlock, { capture: true, passive: true })); try { ctx.resume(); } catch {} } });
 }
+/* no app do iPhone, os momentos-chave também vibram (acerto, erro, conquista) */
+const HAPTIC = { ok: 'success', no: 'error', win: 'success', levelup: 'success', combo: 'heavy', fail: 'warning', unlock: 'medium', tap: 'select', stamp: 'heavy' };
 export const sfx = (name, n) => {
+  if (window.__trovinoNative && HAPTIC[name]) haptic(HAPTIC[name]);
   if (muted) return;
   try {
     const c = getCtx();
@@ -129,7 +133,14 @@ export const sfx = (name, n) => {
     else c.resume().then(() => { if (c.state === 'running') play(); }).catch(() => {});
   } catch {}
 };
-export const buzz = ms => { try { navigator.vibrate?.(ms); } catch {} };
+/* vibração: no app do iPhone usa o Taptic Engine (navigator.vibrate não existe no iOS) */
+export const buzz = ms => {
+  if (window.__trovinoNative) {
+    const total = Array.isArray(ms) ? ms.reduce((a, b) => a + b, 0) : ms || 0;
+    return haptic(Array.isArray(ms) && ms.length > 2 ? 'success' : total >= 40 ? 'heavy' : total >= 15 ? 'medium' : 'light');
+  }
+  try { navigator.vibrate?.(ms); } catch {}
+};
 
 /* ---------- anel de progresso ---------- */
 export function Ring({ pct = 0, size = 64, stroke = 6, children, color }) {
