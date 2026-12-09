@@ -19,9 +19,16 @@ const MODEL = Deno.env.get("IMAGE_MODEL") ?? Deno.env.get("SCAN_MODEL") ?? "clau
 const RETRY_DAYS = 30; // não achou? só tenta de novo depois disso (cada busca custa)
 const BUCKET = "wine-photos";
 
-type Cand = { url: string; bytes: Uint8Array; mime: string };
+type Cand = { url: string; bytes: Uint8Array; mime: string; title: string };
+type Hit = { imageUrl: string; imageWidth?: number; imageHeight?: number; title?: string; link?: string; source?: string };
 
-async function fetchImage(url: string): Promise<Cand | null> {
+const norm = (s: string | null | undefined) =>
+  (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// palavras que não distinguem um vinho de outro do mesmo produtor
+const GENERIC = new Set(("vinho vino wine tinto branco rose rosado espumante brut nature extra seco suave reserva gran grande " +
+  "red white blend de do da del la le el the and e y safra garrafa ml 750 doc docg igp aoc").split(" "));
+
+async function fetchImage(url: string, title = ""): Promise<Cand | null> {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 6000);
@@ -32,7 +39,7 @@ async function fetchImage(url: string): Promise<Cand | null> {
     if (!/^image\/(jpeg|png|webp)$/.test(mime)) return null;
     const bytes = new Uint8Array(await r.arrayBuffer());
     if (bytes.length < 8_000 || bytes.length > 2_000_000) return null;
-    return { url, bytes, mime };
+    return { url, bytes, mime, title };
   } catch { return null; }
 }
 const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -64,18 +71,26 @@ Deno.serve(async (req: Request) => {
     body: JSON.stringify({ q: `${label} vinho garrafa`, gl: "br", hl: "pt-br", num: 20 }),
   }).catch(() => null);
   if (!sr?.ok) return json({ url: null, reason: "Busca indisponível." });
-  const found = ((await sr.json())?.images ?? []) as { imageUrl: string; imageWidth?: number; imageHeight?: number }[];
-  // garrafa em pé: imagem mais alta que larga e grande o bastante
-  const urls = found
-    .filter((i) => /^https:\/\//.test(i.imageUrl) && (!i.imageWidth || !i.imageHeight || (i.imageHeight >= 1.2 * i.imageWidth && i.imageHeight >= 400)))
-    .map((i) => i.imageUrl).slice(0, 10);
-  const cands = (await Promise.all(urls.map(fetchImage))).filter((c): c is Cand => !!c).slice(0, 6);
+  const found = ((await sr.json())?.images ?? []) as Hit[];
+  // palavras que distinguem ESTE vinho (ex.: "anchova" em Bico d'Ânchova); título, link ou arquivo precisam ter todas
+  const prodWords = new Set(norm(w.producer).split(" "));
+  const key = norm(w.name).split(" ").filter((t) => t.length > 2 && !GENERIC.has(t) && !prodWords.has(t));
+  const dec = (u: string) => { try { return decodeURIComponent(u); } catch { return u; } };
+  const hay = (i: Hit) => norm(`${i.title ?? ""} ${i.link ?? ""} ${dec(i.imageUrl).replace(/[_\-/.]/g, " ")}`);
+  const matches = (i: Hit) => key.every((t) => hay(i).includes(t));
+  // garrafa em pé, alta o bastante (≥ 500 px), com o nome do vinho; as maiores primeiro
+  const ok = found
+    .filter((i) => /^https:\/\//.test(i.imageUrl) && matches(i) && (!i.imageWidth || !i.imageHeight || (i.imageHeight >= 1.2 * i.imageWidth && i.imageHeight >= 500)))
+    .sort((a, b) => (b.imageHeight ?? 0) - (a.imageHeight ?? 0))
+    .slice(0, 10);
+  const cands = (await Promise.all(ok.map((i) => fetchImage(i.imageUrl, i.title ?? "")))).filter((c): c is Cand => !!c).slice(0, 6);
   if (!cands.length) return json({ url: null });
 
   const content: unknown[] = [];
-  cands.forEach((c, i) => { content.push({ type: "text", text: `Imagem ${i + 1}:` }, { type: "image", source: { type: "base64", media_type: c.mime, data: b64(c.bytes) } }); });
+  cands.forEach((c, i) => { content.push({ type: "text", text: `Imagem ${i + 1} (página: "${c.title.slice(0, 120)}"; arquivo: ${c.url.split("?")[0].split("/").pop()?.slice(0, 80)}):` }, { type: "image", source: { type: "base64", media_type: c.mime, data: b64(c.bytes) } }); });
   content.push({ type: "text", text: `Vinho procurado: "${label}"${w.wine_type ? ` (${w.wine_type})` : ""}.
-Escolha a imagem que é uma FOTO DE PRODUTO desta garrafa: a garrafa inteira, em pé, sozinha, sobre fundo branco liso ou transparente, sem pessoas, mãos, taças, caixas ou outras garrafas, e com o rótulo compatível com este produtor e este vinho (a safra pode ser diferente).
+Escolha a imagem que é uma FOTO DE PRODUTO desta garrafa: a garrafa inteira, em pé, sozinha, sobre fundo branco liso ou transparente, sem pessoas, mãos, taças, caixas ou outras garrafas, e com o rótulo deste produtor E deste vinho exato (a safra pode ser diferente).
+Atenção: outro vinho do mesmo produtor (outra linha, outra cor, outro nome) NÃO serve. Na dúvida, responda null.
 Responda APENAS com JSON: {"pick": <número da imagem> ou null se nenhuma servir}.` });
   const ai = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
