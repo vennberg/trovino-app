@@ -362,3 +362,31 @@ html.land .hero-stats small { color: var(--ink-2); text-transform: none; letter-
 .wsheet-facts small { color: #6b605d; font-size: 11px; font-weight: 600; }
 .wsheet-facts b { font: 700 16px/1.25 var(--head, 'Outfit'); overflow-wrap: anywhere; }
 .wsheet-desc { padding: 16px 18px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; font-size: 16.5px; }
+
+/* foto real na lista de rótulos + onde comprar */
+.scanrow-dot.photo { overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; }
+.scanrow-dot.photo img { width: 100%; height: 100%; object-fit: cover; }
+.wsheet-photo { overflow: hidden; }
+.wsheet-photo img { width: 100%; height: 100%; object-fit: cover; }
+.wbuy { display: grid; gap: 10px; }
+.wbuy-list { display: grid; gap: 8px; }
+.wbuy-btn { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 22px; background: var(--sb); color: var(--si); text-decoration: none; }
+.wbuy-btn small { display: block; font: 600 11px var(--label, inherit); opacity: .75; }
+.wbuy-btn b { font: 700 18px/1.2 var(--head, 'Outfit'); }
+.wbuy-price { font: 700 16px var(--head, 'Outfit'); }
+.wbuy-note { font-size: 12px; }
+
+/* administração dos links de compra */
+.of-form { display: grid; gap: 14px; padding: 18px 16px; border-radius: 28px; }
+.of-2 { display: grid; gap: 12px; }
+.of-picked, .of-hit { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: #F5EFE8; text-align: left; color: inherit; width: 100%; }
+.of-picked img, .of-hit img, .of-ph { width: 42px; height: 52px; flex: none; border-radius: 10px; object-fit: cover; background: #fff; display: grid; place-items: center; color: #5b132b; }
+.of-ok { color: #2f7a5b; font-weight: 600; display: inline-flex; gap: 3px; align-items: center; }
+.of-hits { display: grid; gap: 6px; margin-top: -6px; }
+.of-hit { appearance: none; border: 0; cursor: pointer; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; }
+.of-row { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 20px; }
+.of-row.off { opacity: .55; }
+.of-main { appearance: none; border: 0; background: none; text-align: left; color: inherit; cursor: pointer; min-width: 0; padding: 0; }
+.of-store { flex: none; font: 700 11px var(--label, inherit); padding: 6px 9px; border-radius: 999px; }
+.of-store.amazon { background: #FFE6B8; color: #7a4a00; }
+.of-store.mercadolivre { background: #FFF5A8; color: #2D3277; }
