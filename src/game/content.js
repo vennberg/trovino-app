@@ -4,7 +4,10 @@ export const game = G;
 export const countries = G.countries;
 export const units = G.units;
 export const unitByCode = Object.fromEntries(units.map(u => [u.code, u]));
-export const countryBySlug = Object.fromEntries(countries.map(c => [c.slug, c]));
+export const school = G.school;
+export const SCHOOL = school.slug; // 'escola': trilha básica, sem país, que vem antes dos países
+/** países + a Escola do Vinho (a escola não entra em `countries`, que lista só países reais) */
+export const countryBySlug = Object.fromEntries([...countries, school].map(c => [c.slug, c]));
 export const unitsOf = country => units.filter(u => u.country === country);
 export const regionBySlug = Object.fromEntries(G.regions.map(r => [r.slug, r]));
 export const conceptBySlug = Object.fromEntries(G.concepts.map(c => [c.slug, c]));
@@ -31,7 +34,9 @@ export const img = {
 };
 const SEAL_ROW = { country: 1, region: 2, designation: 2, winery: 3, grape: 4, style: 5, tasting: 5, terroir: 6, concept: 6, pairing: 7, skill: 1 };
 
-export const FLAG = { ar: '🇦🇷', br: '🇧🇷', cl: '🇨🇱' };
+export const FLAG = { escola: '🍇', ar: '🇦🇷', br: '🇧🇷', cl: '🇨🇱' };
+/** nome curto da trilha com o artigo certo: "da Escola do Vinho", "do Brasil", "da Argentina" */
+export const trackOf = slug => { const c = countryBySlug[slug]; return { name: c?.name || '', de: (slug === 'br' ? 'do ' : 'da ') + (c?.name || '') }; };
 export const SOON_NAMES = { uy: 'Uruguai', us: 'Estados Unidos', fr: 'França', es: 'Espanha', pt: 'Portugal', it: 'Itália', za: 'África do Sul', au: 'Austrália' };
 export const RARITY_PT = { common: 'Comum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário' };
 export const CAT_PT = { country: 'Países', region: 'Regiões', designation: 'Denominações', winery: 'Vinícolas', grape: 'Uvas', style: 'Estilos', terroir: 'Terroir', pairing: 'Harmonização', skill: 'Habilidade', concept: 'Fundamentos', tasting: 'Degustação' };

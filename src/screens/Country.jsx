@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { FLAG, countryBySlug, game, img, unitsOf } from '../game/content.js';
+import { FLAG, SCHOOL, countryBySlug, game, img, unitsOf } from '../game/content.js';
 import { PASS, countryProgress, markEarned, unitProgress, unitUnlocked } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
@@ -16,15 +16,16 @@ export default function Country({ nav, slug }) {
   const challenge = c.challenge?.lesson;
   const best = challenge ? s.lessons[challenge]?.best : null;
   const current = us.find(u => unitUnlocked(s, u) && !unitProgress(s, u).complete);
-  const got = markEarned(s, stamp);
+  const got = !!stamp && markEarned(s, stamp);
+  const isSchool = slug === SCHOOL;
 
   return (
     <>
       <div className="paper" />
       <header className="appbar">
         <button className="iconbtn" onClick={() => nav.pop()} aria-label="Voltar"><I.back /></button>
-        <div className="ttl"><small>Expedição</small><b>{c.name}</b></div>
-        <span className="chip">{FLAG[slug]} {p.units} / {p.unitTotal} unidades · {visas} {visas === 1 ? 'visto' : 'vistos'}</span>
+        <div className="ttl"><small>{isSchool ? 'Trilha básica' : 'Expedição'}</small><b>{c.name}</b></div>
+        <span className="chip">{FLAG[slug]} {p.units} / {p.unitTotal}{isSchool ? '' : ` unidades · ${visas} ${visas === 1 ? 'visto' : 'vistos'}`}</span>
       </header>
 
       <div className="scroll">
@@ -32,9 +33,9 @@ export default function Country({ nav, slug }) {
           <motion.div className="card maphead" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE }}>
             <Img src={img.map(c.map)} alt={`Mapa ilustrado: ${c.name}`} />
             <span className="maphead-shade" />
-            <span className="chip line maphead-tag"><I.school /> {slug === 'ar' ? 'Escola de enologia · nível inicial' : 'Expedição regional'}</span>
+            <span className="chip line maphead-tag"><I.school /> {isSchool ? 'Do zero ao básico · comece aqui' : 'Expedição pelo país'}</span>
             <div className="maphead-foot">
-              <div className="grow"><h1 className="display">{c.name}</h1><span className="small muted">{c.spots.map(r => r.name).join(' · ')}</span></div>
+              <div className="grow"><h1 className="display">{c.name}</h1><span className="small muted">{isSchool ? `${us.length} unidades · uva, vinhedo, adega e mesa` : c.spots.map(r => r.name).join(' · ')}</span></div>
               <span className="maphead-prog"><small>Progresso</small><b className="num">{Math.round(p.pct * 100)}%</b></span>
             </div>
           </motion.div>
@@ -71,9 +72,9 @@ export default function Country({ nav, slug }) {
           <div className={'card finale' + (got ? ' earned' : '')}>
             <span className="token" style={{ width: 52, height: 52, borderRadius: 14 }}>{got && stamp?.artInk ? <img src={stamp.artInk} alt="" /> : <I.seal size={26} />}</span>
             <div className="grow">
-              <span className="eyebrow">{challenge ? 'Desafio do Passaporte' : 'Carimbo do país'}</span>
+              <span className="eyebrow">{isSchool ? 'Prova final' : challenge ? 'Desafio do Passaporte' : 'Carimbo do país'}</span>
               <b className="h2" style={{ display: 'block' }}>{stamp?.name || `Carimbo: ${c.name}`}</b>
-              <p className="small muted" style={{ marginTop: 4 }}>{got ? 'Carimbo conquistado. Está no seu passaporte.' : challenge ? `Prova final de 20 perguntas (exige ${PASS}% de acerto) para conquistar o carimbo${slug === 'ar' ? ' e desbloquear o Brasil' : ''}.` : `Conclua as ${p.unitTotal} unidades para carimbar o passaporte.`}{best != null && !got ? ` Sua melhor nota: ${best}%.` : ''}</p>
+              <p className="small muted" style={{ marginTop: 4 }}>{isSchool ? (got ? 'Diploma conquistado. Parabéns, você sabe o básico do vinho!' : `Prova de ${game.units.flatMap(u => u.lessons).find(l => l.id === challenge)?.exercises.length || 15} perguntas (exige ${PASS}% de acerto) para ganhar o diploma.`) : got ? 'Carimbo conquistado. Está no seu passaporte.' : challenge ? `Prova final de 20 perguntas (exige ${PASS}% de acerto) para conquistar o carimbo.` : `Conclua as ${p.unitTotal} unidades para carimbar o passaporte.`}{best != null && !got ? ` Sua melhor nota: ${best}%.` : ''}</p>
               {!got && <span className="chip line" style={{ marginTop: 10 }}><I.lock /> {p.units < p.unitTotal ? `Complete as ${p.unitTotal} unidades` : 'Faça a prova final'}</span>}
             </div>
           </div>

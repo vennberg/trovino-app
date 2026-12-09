@@ -1,5 +1,5 @@
 // Regras do jogo: XP, níveis, títulos, desbloqueios, vistos, carimbos e selos.
-import { game, units, unitsOf, unitByCode, lessonIndex, regionBySlug } from './content.js';
+import { SCHOOL, game, units, unitsOf, unitByCode, lessonIndex, regionBySlug } from './content.js';
 
 export const PASS = 80;
 export const XP = { correct: 10, combo: 2, perfect: 20, unit: 50, firstUnitFloor: 300 };
@@ -48,12 +48,11 @@ export const countryProgress = (s, c) => {
   const done = ls.filter(l => lessonDone(s, l.id)).length;
   return { done, total: ls.length, pct: ls.length ? done / ls.length : 0, complete: ls.length > 0 && done === ls.length, units: us.filter(u => unitProgress(s, u).complete).length, unitTotal: us.length };
 };
-const CHAIN = ['ar', 'br', 'cl'];
-export const countryUnlocked = (s, c) => {
-  const i = CHAIN.indexOf(c);
-  if (i <= 0) return i === 0;
-  return countryProgress(s, CHAIN[i - 1]).complete;
-};
+// Trilhas: a Escola do Vinho vem primeiro; os países abrem todos juntos quando a unidade 1 da escola termina.
+export const CHAIN = ['ar', 'br', 'cl'];
+export const TRACKS = [SCHOOL, ...CHAIN];
+export const atlasOpen = s => { const u = unitsOf(SCHOOL)[0]; return !u || unitProgress(s, u).complete; };
+export const countryUnlocked = (s, c) => (c === SCHOOL ? true : CHAIN.includes(c) && atlasOpen(s));
 export const unitUnlocked = (s, u) => {
   if (!countryUnlocked(s, u.country)) return false;
   const us = unitsOf(u.country);
@@ -61,11 +60,14 @@ export const unitUnlocked = (s, u) => {
   return i === 0 || unitProgress(s, us[i - 1]).complete;
 };
 export const lessonUnlocked = (s, u, i) => unitUnlocked(s, u) && (i === 0 || lessonDone(s, u.lessons[i - 1].id));
-export const nextLesson = s => {
-  for (const c of CHAIN) {
-    if (!countryUnlocked(s, c)) break;
-    for (const u of unitsOf(c)) for (let i = 0; i < u.lessons.length; i++) if (!lessonDone(s, u.lessons[i].id)) return { unit: u, lesson: u.lessons[i], index: i };
-  }
+const firstOpenIn = (s, c) => {
+  for (const u of unitsOf(c)) for (let i = 0; i < u.lessons.length; i++) if (!lessonDone(s, u.lessons[i].id)) return unitUnlocked(s, u) ? { unit: u, lesson: u.lessons[i], index: i } : null;
+  return null;
+};
+/** próxima lição: na trilha ativa (s.track, a última jogada), senão na escola, senão no primeiro país em aberto */
+export const nextLesson = (s, track) => {
+  const order = [...new Set([track || s.track, SCHOOL, ...CHAIN].filter(Boolean))];
+  for (const c of order) if (countryUnlocked(s, c)) { const n = firstOpenIn(s, c); if (n) return n; }
   return null;
 };
 export const totals = s => {
