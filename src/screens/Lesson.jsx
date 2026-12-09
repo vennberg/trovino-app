@@ -65,6 +65,7 @@ export default function Lesson({ nav, lessonId, review }) {
     setPhase('checked');
     setCombo(nextCombo);
     setFlash({ k: ++seq.current, ok: r.ok });
+    window.dispatchEvent(new CustomEvent('trovino:mascot', { detail: { moment: r.ok ? (COMBO_WORD[nextCombo] ? 'combo' : 'ok') : 'miss', combo: nextCombo } })); // mascotes reagem
     if (r.ok) {
       sfx('ok', nextCombo - 1);
       buzz(nextCombo >= 3 ? [10, 30, 20] : 12);

@@ -1,0 +1,85 @@
+/* ===== Mascotes do Trovino ===== */
+.msc { position: relative; display: inline-block; width: var(--msz); height: var(--msz); flex: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+.msc[role='button'] { cursor: pointer; }
+.msc-body { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 100%; will-change: transform; }
+.msc-body img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(30, 26, 29, 0.16)); }
+.msc-shadow { position: absolute; left: 22%; right: 22%; bottom: -3px; height: 9%; border-radius: 50%; background: rgba(30, 26, 29, 0.14); filter: blur(2px); }
+
+/* humores */
+.msc-idle .msc-body, .msc-peek .msc-body { animation: msc-breathe 2.8s ease-in-out infinite; }
+.msc-walk .msc-body { animation: msc-waddle 0.95s ease-in-out infinite; }
+.msc-happy .msc-body { animation: msc-hop 0.72s cubic-bezier(.3, .7, .4, 1) infinite; }
+.msc-happy .msc-shadow { animation: msc-shadow 0.72s cubic-bezier(.3, .7, .4, 1) infinite; }
+.msc-cheer .msc-body { animation: msc-cheer 0.9s cubic-bezier(.3, .7, .4, 1) 0s 2, msc-hop 0.72s cubic-bezier(.3, .7, .4, 1) 1.8s infinite; }
+.msc-cheer .msc-shadow { animation: msc-shadow 0.9s cubic-bezier(.3, .7, .4, 1) 0s 2, msc-shadow 0.72s cubic-bezier(.3, .7, .4, 1) 1.8s infinite; }
+.msc-sad .msc-body { animation: msc-sad-in 0.7s ease both, msc-sob 1.5s ease-in-out 0.7s infinite; }
+.msc-sad .msc-body img { filter: saturate(0.55) brightness(0.96) drop-shadow(0 4px 6px rgba(30, 26, 29, 0.16)); transition: filter 400ms; }
+.msc-think .msc-body { animation: msc-sway 2.2s ease-in-out infinite; }
+.msc-sleep .msc-body { animation: msc-snore 3.2s ease-in-out infinite; }
+
+@keyframes msc-breathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(0.985, 1.025); } }
+@keyframes msc-waddle { 0%, 100% { transform: rotate(-5deg) translateY(0); } 25% { transform: rotate(0) translateY(-6px); } 50% { transform: rotate(5deg) translateY(0); } 75% { transform: rotate(0) translateY(-6px); } }
+@keyframes msc-hop {
+  0% { transform: translateY(0) scale(1.08, 0.9); }
+  30% { transform: translateY(-22%) scale(0.95, 1.06) rotate(-4deg); }
+  55% { transform: translateY(-26%) scale(1, 1) rotate(4deg); }
+  85% { transform: translateY(0) scale(1.1, 0.88); }
+  100% { transform: translateY(0) scale(1.08, 0.9); }
+}
+@keyframes msc-cheer {
+  0% { transform: translateY(0) scale(1.15, 0.82); }
+  25% { transform: translateY(-46%) scale(0.9, 1.12) rotate(-12deg); }
+  50% { transform: translateY(-52%) scale(1.04, 1) rotate(12deg); }
+  80% { transform: translateY(0) scale(1.14, 0.84) rotate(0); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes msc-shadow { 0%, 85%, 100% { transform: scale(1); opacity: 1; } 40%, 55% { transform: scale(0.55); opacity: 0.45; } }
+@keyframes msc-sad-in { 0% { transform: translateY(0) rotate(0); } 20% { transform: translateX(-4px) rotate(-4deg); } 40% { transform: translateX(4px) rotate(4deg); } 60% { transform: translateX(-3px); } 100% { transform: translateY(5%) scale(1.02, 0.92) rotate(-7deg); } }
+@keyframes msc-sob { 0%, 100% { transform: translateY(5%) scale(1.02, 0.92) rotate(-7deg); } 50% { transform: translateY(7%) scale(1.04, 0.89) rotate(-5deg); } }
+@keyframes msc-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-2px); } }
+@keyframes msc-snore { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.06); } }
+
+/* efeitos */
+.msc-cloud { position: absolute; left: 50%; top: -18%; font-size: calc(var(--msz) * 0.34); transform: translateX(-50%); animation: msc-cloud 2s ease-in-out infinite; filter: grayscale(0.2); }
+@keyframes msc-cloud { 0% { opacity: 0; transform: translate(-50%, -8px) scale(0.6); } 15%, 100% { opacity: 1; } 50% { transform: translate(-42%, 0) scale(1); } 100% { transform: translate(-58%, 0) scale(1); } }
+.msc-tear { position: absolute; left: 36%; top: 42%; width: calc(var(--msz) * 0.07); height: calc(var(--msz) * 0.1); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #7CC3F2; box-shadow: inset -1px -2px 0 rgba(0, 0, 0, 0.08); animation: msc-tear 1.3s ease-in 0.5s infinite; opacity: 0; }
+@keyframes msc-tear { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 20% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(calc(var(--msz) * 0.35)); } }
+.msc-z { position: absolute; right: 4%; top: 0; font: 800 calc(var(--msz) * 0.16) / 1 var(--head, system-ui); color: #6C61DA; }
+.msc-z b { position: absolute; opacity: 0; animation: msc-z 2.4s ease-out infinite; }
+.msc-z b:nth-child(2) { animation-delay: 0.8s; font-size: 1.25em; }
+.msc-z b:nth-child(3) { animation-delay: 1.6s; font-size: 1.5em; }
+@keyframes msc-z { 0% { opacity: 0; transform: translate(0, 0) rotate(-10deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -26px) rotate(12deg); } }
+.msc-q { position: absolute; right: 6%; top: -6%; font: 800 calc(var(--msz) * 0.26) / 1 var(--head, system-ui); color: var(--mtint); animation: msc-q 1.6s ease-in-out infinite; }
+@keyframes msc-q { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-5px) rotate(8deg); } }
+.msc-stars b { position: absolute; left: 50%; top: 40%; color: #FFC53D; font-size: calc(var(--msz) * 0.2); opacity: 0; animation: msc-star 1s ease-out forwards; }
+.msc-stars b:nth-child(1) { --dx: -70%; --dy: -60%; }
+.msc-stars b:nth-child(2) { --dx: 60%; --dy: -70%; animation-delay: 0.08s; }
+.msc-stars b:nth-child(3) { --dx: -80%; --dy: 0%; animation-delay: 0.16s; color: #F7A8B8; }
+.msc-stars b:nth-child(4) { --dx: 75%; --dy: -10%; animation-delay: 0.24s; }
+.msc-stars b:nth-child(5) { --dx: 0%; --dy: -90%; animation-delay: 0.12s; color: #A9A3F2; }
+@keyframes msc-star { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.6), calc(var(--dy) * 1.6)) scale(1.2) rotate(90deg); } }
+
+/* ===== companheiro flutuante ===== */
+.buddy { position: absolute; z-index: 45; right: 8px; bottom: calc(var(--safe-b, 0px) + 92px); pointer-events: none; display: flex; align-items: flex-end; gap: 4px; transition: bottom 320ms cubic-bezier(.2, .8, .2, 1), right 320ms cubic-bezier(.2, .8, .2, 1); }
+.buddy > * { pointer-events: auto; }
+.buddy.corner { bottom: calc(var(--safe-b, 0px) + 18px); }
+.buddy.top { bottom: auto; top: calc(var(--safe-t, 0px) + 76px); align-items: flex-start; }
+.buddy.top .buddy-say { margin-top: 18px; }
+.buddy.peek { right: -16px; }
+.buddy.peek .msc { transform: rotate(-10deg); }
+.buddy-say { position: relative; max-width: min(230px, 62vw); margin-bottom: calc(var(--bsz, 80px) * 0.45); padding: 10px 13px; border-radius: 18px 18px 6px 18px; background: #fff; color: var(--ink, #1E1A1D); font: 600 13.5px/1.32 var(--body, system-ui); box-shadow: 0 10px 26px -10px rgba(30, 26, 29, 0.35), 0 0 0 2px var(--mtint, #A9A3F2); cursor: pointer; }
+.buddy-say small { display: block; margin-bottom: 2px; font: 800 10.5px/1 var(--head, system-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mtint, #6C61DA); }
+.buddy-say::after { content: ''; position: absolute; right: -7px; bottom: 9px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); box-shadow: 2px -2px 0 0 var(--mtint, #A9A3F2); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.buddy.ok .buddy-say { box-shadow: 0 10px 26px -10px rgba(30, 26, 29, 0.35), 0 0 0 2px var(--pz-teal, #2F7A72); }
+.buddy.no .buddy-say { box-shadow: 0 10px 26px -10px rgba(30, 26, 29, 0.35), 0 0 0 2px #E07A5F; }
+
+/* turma na abertura */
+.splash-gang { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b, 0px) + 28px); display: flex; justify-content: center; align-items: flex-end; gap: 2px; }
+.splash-gang .msc:nth-child(2) .msc-body { animation-delay: 0.12s; }
+.splash-gang .msc:nth-child(3) .msc-body { animation-delay: 0.24s; }
+.splash-gang .msc:nth-child(4) .msc-body { animation-delay: 0.36s; }
+.splash-gang .msc:nth-child(5) .msc-body { animation-delay: 0.48s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .msc-body, .msc-shadow, .msc-cloud, .msc-tear, .msc-z b, .msc-q, .msc-stars b { animation: none !important; }
+}
