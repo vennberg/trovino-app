@@ -362,3 +362,16 @@ html.land .hero-stats small { color: var(--ink-2); text-transform: none; letter-
 .wsheet-facts small { color: #6b605d; font-size: 11px; font-weight: 600; }
 .wsheet-facts b { font: 700 16px/1.25 var(--head, 'Outfit'); overflow-wrap: anywhere; }
 .wsheet-desc { padding: 16px 18px; border-radius: 24px; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; font-size: 16.5px; }
+
+/* foto real na lista de rótulos + onde comprar */
+.scanrow-dot.photo { overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1.5px #EFE7DE; }
+.scanrow-dot.photo img { width: 100%; height: 100%; object-fit: cover; }
+.wsheet-photo { overflow: hidden; }
+.wsheet-photo img { width: 100%; height: 100%; object-fit: cover; }
+.wbuy { display: grid; gap: 10px; }
+.wbuy-list { display: grid; gap: 8px; }
+.wbuy-btn { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 22px; background: var(--sb); color: var(--si); text-decoration: none; }
+.wbuy-btn small { display: block; font: 600 11px var(--label, inherit); opacity: .75; }
+.wbuy-btn b { font: 700 18px/1.2 var(--head, 'Outfit'); }
+.wbuy-price { font: 700 16px var(--head, 'Outfit'); }
+.wbuy-note { font-size: 12px; }

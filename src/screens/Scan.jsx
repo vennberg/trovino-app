@@ -7,6 +7,7 @@ import { addComment, cachedComments, loadComments, removeComment } from '../game
 import QuoteDeck from '../components/QuoteDeck';
 import { learnFor, prepareImage, rateScan, scanAvailable, scanLabel } from '../game/scan.js';
 import { actions, useGame } from '../game/store.js';
+import { amazonSearch, offersFor, thumbOf, uploadScanPhoto, winePhoto } from '../game/wine.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, buzz, sfx, useToast } from '../ui/kit.jsx';
 
@@ -48,9 +49,12 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   const [saving, setSaving] = useState(false);
   const learn = learnFor(s, wine);
   const key = wineKey(wine);
+  const [catalogPhoto, setCatalogPhoto] = useState(null);
+  useEffect(() => { let on = true; if (!photo) winePhoto(wine.id).then(u => on && setCatalogPhoto(u)); return () => { on = false; }; }, [wine.id, photo]);
+  const shown = photo || catalogPhoto;
   const fav = !!s.favs?.[key];
   const toggleFav = () => {
-    const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at });
+    const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at, photo: s.scans?.find(x => x.scan === scanId)?.photo || null });
     sfx(on ? 'unlock' : 'tap'); buzz(on ? [10, 30, 20] : 8);
     toast({ kicker: on ? 'Favoritos' : 'Favoritos', text: on ? 'Vinho guardado nos seus favoritos.' : 'Removido dos favoritos.' });
   };
@@ -73,7 +77,7 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
             <I.heart size={24} fill={fav} />
           </motion.button>
         )}
-        {photo ? <span className="wsheet-photo"><img src={photo} alt="Foto do rótulo" /></span> : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
+        {shown ? <span className="wsheet-photo"><img src={shown} alt={`Garrafa de ${wine.name}`} /></span> : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="chips">
             {wine.wine_type && <span className="chip wsheet-type">{wine.wine_type}</span>}
@@ -113,10 +117,45 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
         </section>
       )}
 
+      <Buy wine={wine} />
       <Comments wine={wine} rating={rating} me={s.profile} />
       <Learn nav={nav} s={s} learn={learn} />
       {wine.status === 'pending' && <p className="small muted" style={{ textAlign: 'center' }}>Ficha gerada pela leitura do rótulo, ainda sem revisão. Pode conter erros.</p>}
     </motion.div>
+  );
+}
+
+/* Onde comprar: links de afiliado cadastrados em wine_offers (Amazon e Mercado Livre). */
+const STORES = { amazon: { name: 'Amazon', bg: '#FFE6B8', ink: '#7a4a00' }, mercadolivre: { name: 'Mercado Livre', bg: '#FFF5A8', ink: '#2D3277' } };
+const brl = v => (v != null ? Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : null);
+function Buy({ wine }) {
+  const [offers, setOffers] = useState([]);
+  useEffect(() => { let on = true; offersFor(wine).then(o => on && setOffers(o)); return () => { on = false; }; }, [wine.id, wine.name, wine.producer]); // eslint-disable-line react-hooks/exhaustive-deps
+  const search = !offers.length ? amazonSearch(wine) : null;
+  if (!offers.length && !search) return null;
+  return (
+    <section className="wbuy">
+      <div className="wlearn-head"><I.cart size={20} /><h2 className="h2">Onde comprar</h2></div>
+      <div className="wbuy-list">
+        {offers.map((o, k) => {
+          const st = STORES[o.store];
+          return (
+            <motion.a key={o.id} className="wbuy-btn" href={o.url} target="_blank" rel="noopener noreferrer sponsored" style={{ '--sb': st.bg, '--si': st.ink }}
+              onClick={() => { sfx('tap'); buzz(8); }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + k * 0.06, duration: 0.35, ease: EASE }} whileTap={{ scale: 0.97 }}>
+              <span className="grow"><small>Comprar na</small><b>{st.name}</b></span>
+              {o.price != null && <span className="wbuy-price num">{brl(o.price)}</span>}
+              <I.open size={20} />
+            </motion.a>
+          );
+        })}
+        {search && (
+          <a className="wbuy-btn" href={search} target="_blank" rel="noopener noreferrer sponsored" style={{ '--sb': STORES.amazon.bg, '--si': STORES.amazon.ink }} onClick={() => sfx('tap')}>
+            <span className="grow"><small>Procurar na</small><b>Amazon</b></span><I.search size={20} />
+          </a>
+        )}
+      </div>
+      <p className="small muted wbuy-note">Links de parceiros: o Trovino pode receber uma comissão pelas compras, sem custo extra para você. Preços podem mudar na loja.</p>
+    </section>
   );
 }
 
@@ -249,7 +288,7 @@ export default function Scan({ nav, open }) {
   const input = useRef(null);
   const gallery = useRef(null);
   const [phase, setPhase] = useState(open ? 'result' : 'idle'); // idle | reading | result | miss | error
-  const [photo, setPhoto] = useState(null);
+  const [photo, setPhoto] = useState(open?.photo || null);
   const [res, setRes] = useState(open ? { wine: open, vintage: open.vintage, scan_id: open.scan, rating: open.rating, at: open.at } : null);
   const [tab, setTab] = useState('all');
   const [msg, setMsg] = useState('');
@@ -269,7 +308,10 @@ export default function Scan({ nav, open }) {
       const r = await scanLabel(im.base64);
       if (!r?.found) { setMsg(r?.reason || 'Não achei um rótulo de vinho nessa foto.'); setPhase('miss'); sfx('no'); return; }
       const w = r.wine;
-      const got = actions.addScan({ id: w.id, scan: r.scan_id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status, vintage: r.vintage, rating: null });
+      const thumb = await thumbOf(im.preview).catch(() => null);
+      const got = actions.addScan({ id: w.id, scan: r.scan_id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status, vintage: r.vintage, rating: null, photo: thumb });
+      // foto real: vai para o Storage em segundo plano; a lista passa a usar o link do servidor
+      uploadScanPhoto(r.scan_id, im.base64).then(p => { if (p?.url) actions.setScanPhoto(r.scan_id, p.url); });
       setRes({ ...r, xp: got.xp, at: Date.now() });
       setPhase('result'); sfx('unlock'); buzz([15, 30, 40]);
       if (r.is_new || got.xp) setTimeout(() => { setBoom(b => b + 1); sfx('win'); }, 350);
@@ -322,7 +364,7 @@ export default function Scan({ nav, open }) {
                   <div style={{ display: 'grid', gap: 8 }}>
                     {(tab === 'fav' ? favList : scans).slice(0, 60).map(w => (
                       <button key={w.scan || w.id} className="card white scanrow" onClick={() => { sfx('tap'); nav.push('scan', { open: w }, { kind: 'push' }); }}>
-                        <span className="scanrow-dot" style={{ background: TYPE_COLOR[w.wine_type] || '#5b132b' }}><I.wine size={18} /></span>
+                        {w.photo ? <span className="scanrow-dot photo"><img src={w.photo} alt="" loading="lazy" /></span> : <span className="scanrow-dot" style={{ background: TYPE_COLOR[w.wine_type] || '#5b132b' }}><I.wine size={18} /></span>}
                         <span className="grow" style={{ minWidth: 0 }}><b className="ell" style={{ display: 'block' }}>{w.name}{w.vintage ? ` ${w.vintage}` : ''}</b><span className="small muted ell" style={{ display: 'block' }}>{[w.producer, w.country].filter(Boolean).join(' · ')}</span></span>
                         <span className="scanrow-meta">{w.rating ? <b className="num"><I.star size={14} fill /> {w.rating}</b> : <small>sem nota</small>}<small>{s.favs?.[wineKey(w)] && <I.heart size={12} fill style={{ color: '#E06A85', verticalAlign: -1 }} />} {fmtDate(w.at)}</small></span>
                       </button>

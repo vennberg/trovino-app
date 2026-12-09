@@ -180,6 +180,12 @@ export const actions = {
     set(s);
     return !!s.favs[entry.id];
   },
+  /** Guarda a foto da leitura (link do servidor ou miniatura local). */
+  setScanPhoto(scan, photo) {
+    const s = structuredClone(state);
+    s.scans = (s.scans || []).map(x => (x.scan === scan ? { ...x, photo } : x));
+    set(s);
+  },
   rateScan(scan, rating) {
     const s = structuredClone(state);
     s.scans = (s.scans || []).map(x => (x.scan === scan ? { ...x, rating } : x));
