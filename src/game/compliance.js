@@ -6,7 +6,7 @@ import { today } from './rules.js';
 
 /* ---- dados públicos do responsável (aparecem na política, nos termos e no perfil) ---- */
 export const CONTACT_EMAIL = 'vennberg+trovino@gmail.com';
-export const PUBLIC_SITE = 'https://vk.ia.br/trovino/';
+export const PUBLIC_SITE = 'https://trovino.io/';
 export const DOCS = {
   privacidade: { title: 'Política de privacidade', file: 'privacidade.html' },
   termos: { title: 'Termos de uso', file: 'termos.html' }
