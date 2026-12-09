@@ -157,3 +157,5 @@
 .lintro small { font: 700 11px var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-soft); }
 .lintro b { font: 600 34px/1.1 var(--head); text-wrap: balance; }
 .lintro em { margin-top: 10px; padding: 7px 14px; border-radius: 99px; font: 700 12px var(--label); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wine-deep); background: var(--gold-soft); }
+.lintro-say { max-width: 300px; margin-top: 6px; font: 500 16px/1.35 var(--body, inherit); color: #fdf9f0; opacity: 0.92; text-wrap: balance; }
+.fb-host { display: block; color: var(--outline); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
