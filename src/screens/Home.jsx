@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { FLAG, countryBySlug, game, img, unitsOf } from '../game/content.js';
+import { FLAG, countryBySlug, game, img, trackOf, unitsOf } from '../game/content.js';
 import { levelProgress, nextLesson, titleName, titleOf, today, totals, unitProgress, xpSince, weekStart } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
@@ -70,7 +70,7 @@ export default function Home({ nav }) {
           <span className="pz-hero-art" aria-hidden="true"><i /><i /></span>
           <Img className="pz-hero-char" src={img.char(titleOf(s.xp).stage === 6 ? s.profile.gala || s.profile.g : s.profile.g, titleOf(s.xp).stage)} alt="" />
           <span className="pz-hero-txt">
-            <small>{FLAG[unit.country]} Escola {co.name}</small>
+            <small>{FLAG[unit.country]} {co.name}</small>
             <b>{next ? next.lesson.title : 'Tudo concluído!'}</b>
             <span>Unidade {ui + 1} · {unit.title}</span>
           </span>
@@ -83,7 +83,7 @@ export default function Home({ nav }) {
         </motion.div>
 
         <motion.div className="pz-card line" {...rise(2)}>
-          <div className="pz-row"><b>Unidades {co.name === 'Brasil' ? 'do' : 'da'} {co.name}</b><span className="muted small">{doneUnits} de {us.length}</span></div>
+          <div className="pz-row"><b>Unidades {trackOf(unit.country).de}</b><span className="muted small">{doneUnits} de {us.length}</span></div>
           <div className="pz-units">
             {win.map((u, k) => {
               const p = unitProgress(s, u);

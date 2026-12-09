@@ -1,6 +1,6 @@
 // Estado do jogador: memória + localStorage + sincronização opcional com o Supabase.
 import { useSyncExternalStore } from 'react';
-import { exerciseIndex, lessonIndex, unitsOf } from './content.js';
+import { SCHOOL, exerciseIndex, lessonIndex, unitsOf } from './content.js';
 import { XP, PASS, levelOf, titleOf, unitProgress, lessonDone, newlyEarnedBadges, newlyEarnedMarks, rollChest, today, daysBetween } from './rules.js';
 
 const KEY = 'trovino3';
@@ -22,6 +22,7 @@ const fresh = () => ({
   scans: [], // rótulos escaneados: { id, scan, name, producer, type, grapes, country, region, vintage, rating, at }
   stats: { correct: 0, total: 0 },
   xplog: {}, // 'AAAA-MM-DD' -> XP ganho no dia (gráfico e ranking)
+  track: null, // trilha ativa: 'escola' ou o país da última lição jogada
   updated: 0
 });
 
@@ -116,16 +117,17 @@ export const actions = {
       passed = isCheckpoint ? pct >= PASS : true;
       const wasDone = lessonDone(state, lessonId);
       const unitWasDone = unitProgress(state, unit).complete;
+      s.track = unit.country;
       const rec = (s.lessons[lessonId] ||= { best: 0, perfect: false, times: 0 });
       rec.times++;
       rec.best = Math.max(rec.best, pct);
       rec.perfect ||= perfect;
       firstTime = !wasDone && passed;
-      if (passed) add(isCheckpoint ? 'Desafio do Passaporte' : 'Lição concluída', wasDone ? Math.round(lesson.xp / 2) : lesson.xp);
+      if (passed) add(isCheckpoint ? (unit.country === SCHOOL ? 'Prova final da Escola' : 'Desafio do Passaporte') : 'Lição concluída', wasDone ? Math.round(lesson.xp / 2) : lesson.xp);
       if (perfect) add('Sem nenhum erro', XP.perfect, 'bonus');
       if (!unitWasDone && unitProgress(s, unit).complete) {
         unitCompleted = unit;
-        const isFirstUnit = !unitsOf(unit.country).concat().some(u => u !== unit && unitProgress(state, u).complete) && unit.country === 'ar';
+        const isFirstUnit = !unitsOf(unit.country).concat().some(u => u !== unit && unitProgress(state, u).complete) && unit.country === SCHOOL;
         if (isFirstUnit && s.xp < XP.firstUnitFloor) add('Primeira unidade: bem-vindo ao clube', XP.firstUnitFloor - s.xp, 'bonus');
         else add('Unidade completa', XP.unit, 'bonus');
         s.chests++;
@@ -179,6 +181,11 @@ export const actions = {
     else s.favs[entry.id] = { ...entry, favAt: Date.now() };
     set(s);
     return !!s.favs[entry.id];
+  },
+  /** escolhe a trilha ativa (escola ou um país) para a Trilha e o Início */
+  setTrack(track) {
+    if (state.track === track) return;
+    set({ ...structuredClone(state), track });
   },
   /** Guarda a foto da leitura (link do servidor ou miniatura local). */
   setScanPhoto(scan, photo) {

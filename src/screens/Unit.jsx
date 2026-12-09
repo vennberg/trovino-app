@@ -77,7 +77,7 @@ export default function Unit({ nav, code }) {
       <Sheet open={!!L} onClose={() => setSel(null)}>
         {L && (
           <div className="t-reveal" style={{ paddingBottom: 4 }}>
-            <span className="eyebrow">{L.kind === 'checkpoint' ? 'Desafio do Passaporte' : `Lição ${sel + 1} de ${u.lessons.length}`}</span>
+            <span className="eyebrow">{L.kind === 'checkpoint' ? (u.country === 'escola' ? 'Diploma da Escola' : 'Desafio do Passaporte') : `Lição ${sel + 1} de ${u.lessons.length}`}</span>
             <h2 className="h1" style={{ marginTop: 6 }}>{L.title}</h2>
             {L.objective && <p className="body" style={{ marginTop: 8 }}>{L.objective}</p>}
             <div className="chips" style={{ marginTop: 14 }}>
@@ -86,7 +86,7 @@ export default function Unit({ nav, code }) {
               <span className="chip gold"><I.cellar /> até {L.exercises.length * 10 + L.xp + 20} XP</span>
               {rec && <span className="chip line">Melhor: {rec.best}%</span>}
             </div>
-            {L.kind === 'checkpoint' && <p className="note" style={{ marginTop: 14 }}><I.shield size={20} /><span>Sem segunda chance por pergunta. Você precisa de <b>{PASS}%</b> para carimbar o passaporte.</span></p>}
+            {L.kind === 'checkpoint' && <p className="note" style={{ marginTop: 14 }}><I.shield size={20} /><span>Sem segunda chance por pergunta. Você precisa de <b>{PASS}%</b> para {u.country === 'escola' ? 'ganhar o diploma' : 'carimbar o passaporte'}.</span></p>}
             <Slide style={{ marginTop: 20 }} label={rec ? 'Deslize para jogar de novo' : L.kind === 'checkpoint' ? 'Deslize para a prova' : 'Deslize para começar'} done="Valendo!" busy="Servindo" go={() => { setSel(null); nav.push('lesson', { lessonId: L.id }, { kind: 'pour' }); }} />
           </div>
         )}

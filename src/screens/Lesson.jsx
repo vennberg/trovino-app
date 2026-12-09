@@ -8,11 +8,12 @@ import { actions, getState } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx } from '../ui/kit.jsx';
 import Exercise from './exercises.jsx';
+import { MASCOTS, hostOf, lineOf } from '../game/mascots.js';
 
-const PRAISE = ['Excelente, viajante!', 'Na mosca!', 'Isso mesmo!', 'Exato!', 'Mandou bem!', 'Saúde!', 'Que nariz!', 'Safra boa!'];
-const MISS = ['Quase.', 'Ainda não.', 'Por pouco.', 'Não foi dessa vez.'];
 const COMBO_WORD = { 3: 'Em chamas!', 5: 'Imparável!', 7: 'Grand Cru!', 10: 'Lendário!' };
 const XP_EACH = 10;
+/** gancho dos personagens: o overlay animado ouve 'trovino:mascot' (ver src/game/mascots.js) */
+const say = (moment, host, line, extra) => window.dispatchEvent(new CustomEvent('trovino:mascot', { detail: { moment, host, line, ...extra } }));
 
 export default function Lesson({ nav, lessonId, review }) {
   const info = lessonIndex[lessonId];
@@ -21,6 +22,8 @@ export default function Lesson({ nav, lessonId, review }) {
     if (review) return getState().wrong.slice(0, 10).map(id => exerciseIndex[id]?.ex).filter(Boolean);
     return info.lesson.exercises;
   }, [lessonId, review]);
+  const host = useMemo(() => hostOf(review ? null : info?.lesson, review ? { code: 'review' } : info?.unit), [lessonId, review]);
+  const introLine = useMemo(() => lineOf(host, 'intro', review ? null : info?.lesson), [host]);
   const face = useMemo(() => {
     const s = getState(), t = titleOf(s.xp), g = s.profile?.g || 'm';
     return img.face(t.stage === 6 ? s.profile?.gala || g : g, t.stage);
@@ -50,8 +53,9 @@ export default function Lesson({ nav, lessonId, review }) {
 
   useEffect(() => {
     if (!item) return;
+    say('intro', host, introLine, { lessonId });
     const a = setTimeout(() => sfx('clink'), 350);
-    const b = setTimeout(() => setIntro(false), 1500);
+    const b = setTimeout(() => setIntro(false), 2600);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
 
@@ -61,11 +65,12 @@ export default function Lesson({ nav, lessonId, review }) {
     if (phase !== 'answering') return;
     results.current.push({ id: item.ex.id, ok: r.ok });
     const nextCombo = r.ok ? combo + 1 : 0;
-    setResult({ ...r, word: (r.ok ? PRAISE : MISS)[Math.floor(Math.random() * (r.ok ? PRAISE.length : MISS.length))] });
+    const word = lineOf(host, r.ok ? 'ok' : 'miss', info?.lesson);
+    say(r.ok ? 'ok' : 'miss', host, word, { combo: nextCombo });
+    setResult({ ...r, word });
     setPhase('checked');
     setCombo(nextCombo);
     setFlash({ k: ++seq.current, ok: r.ok });
-    window.dispatchEvent(new CustomEvent('trovino:mascot', { detail: { moment: r.ok ? (COMBO_WORD[nextCombo] ? 'combo' : 'ok') : 'miss', combo: nextCombo } })); // mascotes reagem
     if (r.ok) {
       sfx('ok', nextCombo - 1);
       buzz(nextCombo >= 3 ? [10, 30, 20] : 12);
@@ -74,7 +79,7 @@ export default function Lesson({ nav, lessonId, review }) {
       setFlies(f => [...f, ...ids]);
       ids.forEach((id, i) => setTimeout(() => { sfx('tick', i); setXp(v => v + each / 5); setFlies(f => f.filter(x => x !== id)); }, 520 + i * 70));
       if (COMBO_WORD[nextCombo]) {
-        setTimeout(() => { setFlare({ k: ++seq.current, n: nextCombo }); sfx('combo', nextCombo); buzz([20, 40, 20, 40, 60]); setBoom(b => b + 1); }, 380);
+        setTimeout(() => { setFlare({ k: ++seq.current, n: nextCombo }); sfx('combo', nextCombo); say('combo', host, lineOf(host, 'combo'), { combo: nextCombo }); buzz([20, 40, 20, 40, 60]); setBoom(b => b + 1); }, 380);
         setTimeout(() => setFlare(null), 1900);
       }
     } else {
@@ -98,6 +103,7 @@ export default function Lesson({ nav, lessonId, review }) {
       return;
     }
     const summary = actions.completeLesson(lessonId || 'review', results.current, { review: !!review });
+    say('end', host, lineOf(host, 'end', info?.lesson), { passed: summary.passed, pct: summary.pct });
     sfx(summary.passed ? 'win' : 'fail');
     nav.replace('reward', { summary }, { kind: 'pour', tint: 'gold' });
   };
@@ -178,7 +184,7 @@ export default function Lesson({ nav, lessonId, review }) {
                 </motion.span>
                 <div className="grow">
                   <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <b className="h2">{result.word}</b>
+                    <span className="col" style={{ minWidth: 0 }}><small className="label fb-host">{MASCOTS[host]?.name}</small><b className="h3">{result.word}</b></span>
                     {result.ok && <span className="chip gold t-pop">+{each} XP</span>}
                   </div>
                   {!result.ok && result.answer && <p className="fb-ans"><span>Resposta:</span> {result.answer}</p>}
@@ -197,8 +203,9 @@ export default function Lesson({ nav, lessonId, review }) {
           {intro && (
             <motion.div className="lintro" initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.15, filter: 'blur(8px)' }} transition={{ duration: 0.35, ease: EASE }} onClick={() => setIntro(false)}>
               <motion.span className="lintro-face" initial={{ scale: 0, rotate: -25 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 13, delay: 0.1 }}><img src={face} alt="" /></motion.span>
-              <motion.small initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>{review ? 'Revisão do caderno' : isCheckpoint ? 'Desafio do Passaporte' : `Lição ${info.index + 1} · ${info.unit.title}`}</motion.small>
+              <motion.small initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>{review ? 'Revisão do caderno' : isCheckpoint ? (info.unit.country === 'escola' ? 'Prova final' : 'Desafio do Passaporte') : `Lição ${info.index + 1} · ${info.unit.title}`}</motion.small>
               <motion.b initial={{ opacity: 0, y: 16, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.32 }}>{review ? 'Hora de acertar as contas' : info.lesson.title}</motion.b>
+              {introLine && <motion.p className="lintro-say" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>“{introLine}”</motion.p>}
               <motion.em initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>{queue.length} perguntas · até {queue.length * each} XP</motion.em>
             </motion.div>
           )}
