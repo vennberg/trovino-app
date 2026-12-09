@@ -58,6 +58,7 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   useEffect(() => { let on = true; setWebPhoto(null); webProductPhoto(wine.id).then(u => on && setWebPhoto(u)); return () => { on = false; }; }, [wine.id]);
   const product = offers.image || webPhoto;
   const shown = product || photo || catalogPhoto;
+  const [zoom, setZoom] = useState(false);
   const fav = !!s.favs?.[key];
   const toggleFav = () => {
     const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at, photo: s.scans?.find(x => x.scan === scanId)?.photo || null });
@@ -83,7 +84,9 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
             <I.heart size={24} fill={fav} />
           </motion.button>
         )}
-        {shown ? <span className={'wsheet-photo' + (product ? ' product' : '')}><img src={shown} alt={`Garrafa de ${wine.name}`} /></span> : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
+        {shown
+          ? <button type="button" className={'wsheet-photo' + (product ? ' product' : '')} onClick={() => { sfx('tap'); setZoom(true); }} aria-label="Ver a foto grande"><img src={shown} alt={`Garrafa de ${wine.name}`} /><i className="wzoom-hint"><I.search size={14} /></i></button>
+          : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="chips">
             {wine.wine_type && <span className="chip wsheet-type">{wine.wine_type}</span>}
@@ -123,6 +126,14 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
         </section>
       )}
 
+      <AnimatePresence>
+        {zoom && (
+          <motion.div className={'wzoom' + (product ? ' product' : '')} onClick={() => setZoom(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} role="dialog" aria-label="Foto do vinho">
+            <motion.img src={shown} alt={`Garrafa de ${wine.name}`} initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }} />
+            <span className="wzoom-cap">{[wine.producer, wine.name].filter(Boolean).join(' · ')}<small>Toque para fechar</small></span>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <Buy wine={wine} offers={offers} />
       <Comments wine={wine} rating={rating} me={s.profile} />
       <Learn nav={nav} s={s} learn={learn} />
