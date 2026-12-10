@@ -32,14 +32,11 @@ const toast = (msg, bad) => {
 };
 
 /* ---------------- entrar / sair ---------------- */
-async function isAdmin() {
-  const { data, error } = await sb.rpc('trovino_is_admin');
-  return !error && !!data;
-}
 async function enter(session) {
-  if (!(await isAdmin())) {
+  const { data: admin, error } = await sb.rpc('trovino_is_admin');
+  if (error || !admin) {
     await sb.auth.signOut();
-    showLogin('Esta conta não é de administrador.');
+    showLogin(error ? 'Não consegui conferir se a conta é de administrador: ' + error.message : `A conta ${session.user.email} entrou, mas não é de administrador.`);
     return;
   }
   $('#who').textContent = (session.user.email || '').replace('@' + DOMAIN, '');
@@ -57,9 +54,11 @@ $('#login-form').addEventListener('submit', async e => {
   const email = u.includes('@') ? u : `${u}@${DOMAIN}`;
   const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Entrando…';
   $('#login-err').textContent = '';
-  const { data, error } = await sb.auth.signInWithPassword({ email, password: String(fd.get('pass')) });
+  let data, error;
+  try { ({ data, error } = await sb.auth.signInWithPassword({ email, password: String(fd.get('pass')) })); }
+  catch (x) { error = x; }
   btn.disabled = false; btn.textContent = 'Entrar';
-  if (error) { $('#login-err').textContent = /invalid/i.test(error.message) ? 'Usuário ou senha incorretos.' : 'Não foi possível entrar. Tente de novo.'; return; }
+  if (error) { $('#login-err').textContent = /invalid/i.test(error.message) ? `Usuário ou senha incorretos (conta ${email}).` : 'Não foi possível entrar: ' + error.message; return; }
   e.target.reset();
   enter(data.session);
 });
