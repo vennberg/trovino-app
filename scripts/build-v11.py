@@ -1,7 +1,11 @@
 # Conteúdo da versão 1.1 em src/data/game.json. Uso único: python3 scripts/build-v11.py
 # (sai sem mudar nada se o conteúdo já existir).
-# - Escola do Vinho (grátis): "Pedindo vinho sem medo" vira a unidade 2; depois do Diploma entram
-#   Adivinhe antes de abrir, Borbulhas/doces/fortificados, Defeitos, Mitos e Harmonização à brasileira.
+# - Escola do Vinho (grátis) em duas partes:
+#   1) O básico (8 unidades, do prático ao técnico) + Prova do básico (ev_basico), que abre os países:
+#      Pedindo vinho sem medo, As seis categorias, O que é vinho, A uva manda, Uvas que abrem portas,
+#      Cheiros e sabores, Adivinhe antes de abrir, Borbulhas, mesa e serviço.
+#   2) Do vinhedo à mesa (segue grátis, em paralelo aos países): videira, terroir, colheita, adega,
+#      doces e fortificados, defeitos, mitos, harmonização à brasileira e o Diploma no fim.
 # - Argentina (Premium): unidades de San Juan, Salta e Patagônia, portadas dos seeds pesquisados
 #   (knowledge/data/seed_*.sql, com fontes), antes de "Argentina na taça". Os vistos passam a usar essas unidades.
 # - Brasil (Premium): "Vinhos de inverno: o Sudeste" e "Brasil na taça" com Desafio do Passaporte.
@@ -12,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts/v11'))
 from escola_a import UNITS_A, NEW_CONCEPTS_A
 from escola_b import UNITS_B, NEW_CONCEPTS_B
+from escola_c import UNITS_C
 import paises
 
 P = ROOT / 'src/data/game.json'
@@ -39,16 +44,40 @@ def fix_choice(units):
                 if e['id'] in AS_CHOICE:
                     e['type'] = 'multiple_choice'
                     e['p'] = {'options': [{'id': o['id'], 'text': o['text']} for o in e['p']['options']], 'shuffle': True, 'correct_option_ids': e['p']['correct_option_ids']}
-school_new = list(UNITS_A.values()) + list(UNITS_B.values())
-fix_choice(school_new)
+school_new = list(UNITS_A.values()) + list(UNITS_B.values()) + list(UNITS_C.values())
 
 # ---------------- Escola ----------------
 units = G['units']
-school = [u for u in units if u['country'] == 'escola']
-assert school[0]['code'] == 'ar_u01' and school[-1]['code'] == 'ev_u09'
-school = [school[0], UNITS_A['rest']] + school[1:] + [UNITS_A['guess'], UNITS_A['special'], UNITS_B['faults'], UNITS_B['myths'], UNITS_B['brpair']]
-G['school']['summary'] = ('O básico do vinho, do zero: a uva, o vinhedo, o terroir, a colheita, como se faz, onde descansa, os aromas e a mesa. '
-                          'Depois do Diploma: espumantes, defeitos, mitos e harmonização à brasileira. Termine a primeira unidade para abrir os países.')
+U = {u['code']: u for u in units}
+A, B, Cc = UNITS_A, UNITS_B, UNITS_C
+# espumantes entram no módulo de serviço do básico; a unidade 12 fica só com doces, fortificados e laranja
+bolhas = A['special']['lessons'].pop(0)
+A['special']['title'] = 'Doces, fortificados e laranja'
+A['special']['summary'] = 'Os vinhos "fora da curva": como nasce um vinho doce sem açúcar adicionado, o que é um fortificado (Porto, Jerez, Madeira) e por que existe vinho laranja.'
+u09 = U['ev_u09']
+diploma = next(l for l in u09['lessons'] if l['id'] == 'ev_diploma')
+u09['lessons'] = [bolhas] + [l for l in u09['lessons'] if l['id'] != 'ev_diploma']
+u09['title'] = 'Borbulhas, mesa e serviço'
+u09['summary'] = 'Como as bolhas entram na garrafa, as regras de ouro da harmonização, a temperatura certa, a taça e o que fazer com a garrafa aberta. Termina com a Prova do básico, que abre os países.'
+basic = [A['rest'], Cc['cats'], U['ar_u01'], U['ar_u02'], Cc['anchor'], U['ar_u10'], A['guess'], u09]
+deep = [U['ev_u03'], U['ev_u04'], U['ev_u05'], U['ar_u08'], U['ar_u09'], A['special'], B['faults'], B['myths'], B['brpair']]
+fix_choice(basic + deep)
+# Prova do básico: 2 questões de cada unidade do básico (cópias com ids novos), 16 no total
+pick = []
+for u in basic:
+    ex = [e for l in u['lessons'] if l['kind'] == 'core' for e in l['exercises'] if e['type'] != 'ordering']
+    pick += [ex[1], ex[-2]]
+prova = {'id': 'ev_basico', 'kind': 'checkpoint', 'title': 'Prova do básico',
+         'objective': 'Prova com 16 perguntas do básico do vinho. Acerte 80% ou mais para abrir os países.',
+         'minutes': 7, 'xp': 80, 'exercises': [dict(copy.deepcopy(e), id=f'ev_basico_e{n:02d}') for n, e in enumerate(pick, 1)],
+         'lines': {'intro': 'Prova do básico! Passou, ganha o passaporte para os países. Bora?', 'outro': 'Prova entregue! Se passou, o mundo do vinho está aberto.'}, 'host': 'garrafa'}
+u09['lessons'].append(prova)
+B['brpair']['lessons'].append(diploma)
+diploma['objective'] = 'Prova final com 15 perguntas de toda a Escola do Vinho. Acerte 80% ou mais para ganhar o diploma.'
+school = basic + deep
+G['school']['gate'] = {'lesson': 'ev_basico', 'passThreshold': 80}
+G['school']['summary'] = ('Primeiro o básico, do restaurante à taça: categorias, uvas, como provar e servir. '
+                          'Passe na Prova do básico para abrir os países. Depois, a Escola continua com vinhedo, adega, defeitos, mitos e o Diploma.')
 
 # ---------------- Argentina: seeds de San Juan, Salta e Patagônia ----------------
 sys.path.insert(0, str(ROOT / 'scripts/v11'))

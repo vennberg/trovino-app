@@ -6,6 +6,19 @@ O conteúdo novo foi escrito do zero para o Trovino. Os temas vieram de uma aná
 
 ## Escola do Vinho (grátis)
 
+A Escola agora tem duas partes. **O básico** tem 8 unidades e termina na Prova do básico (`ev_basico`, 16 perguntas copiadas das unidades), que abre os países. **Do vinhedo à mesa** continua grátis depois e termina no Diploma.
+
+### As seis categorias (`ev_u16`)
+- 🟡 `ev_u16_l1_e5`: régua do mais leve ao mais intenso (espumante brut < branco jovem < tinto encorpado < fortificado).
+- 🟡 `ev_u16_l2_e1` e `ev_u16_l2_e2`: pares de ocasião e categoria.
+- 🔴 `ev_u16_l3_e3`: no Brasil, "suave" no rótulo do vinho de mesa quer dizer doce.
+
+### Uvas que abrem portas (`ev_u17`)
+- 🟡 `ev_u17_l1_e1`, `ev_u17_l2_e1` e os dois exercícios de roda de aromas: o estilo típico de cada uva.
+- 🟢 `ev_u17_l2_e3`: Chardonnay e Pinot Noir como base do método tradicional.
+- 🔴 `ev_u17_l3_e2`: a Carménère foi confundida com Merlot no Chile por mais de cem anos.
+- 🟡 `ev_u17_l3_e5`: régua de tanino (Pinot Noir < Merlot < Malbec < Tannat).
+
 ### Unidade 2: Pedindo vinho sem medo (`ev_u10`)
 - 🟡 `ev_u10_l1_e3`: uma garrafa rende "umas 5 taças" (dose de ~150 ml no restaurante).
 - 🟡 `ev_u10_l3_e2`: diz que, por costume, não se devolve um vinho sem defeito só porque você não gostou.
@@ -17,7 +30,7 @@ O conteúdo novo foi escrito do zero para o Trovino. Os temas vieram de uma aná
 - 🔴 `ev_u11_l3_e3`: diz que "Reserva" tem regra solta em muitos países do Novo Mundo. Conferir a regra atual de Argentina, Chile e Brasil.
 - 🔴 `ev_u11_l3_e4`: tempos mínimos de Crianza (2 anos, 1 em barrica), Reserva (3 anos, 1 em barrica) e Gran Reserva (5 anos, 2 em barrica) para tintos de Rioja.
 
-### Borbulhas, doces e fortificados (`ev_u12`)
+### Espumantes (`ev_u12_l1`, agora dentro de "Borbulhas, mesa e serviço") e Doces, fortificados e laranja (`ev_u12`)
 - 🔴 `ev_u12_l1_e4`: ordem de doçura (Nature < Extra brut < Brut < Demi-sec < Doce). A ordem é segura; não há gramas por litro no texto.
 - 🔴 `ev_u12_l1_e5`: o Moscatel espumante tem "muitas vezes menos de 8%" de álcool.
 - 🟢 `ev_u12_l1_e2`: o método de tanque é o de muito espumante brasileiro do dia a dia e do Prosecco.
