@@ -5,7 +5,8 @@ import { isNative, post } from './native.js';
 import { SCHOOL, lessonIndex } from './content.js';
 
 export const PRODUCTS = { mensal: 'com.vennberg.trovino.premium.mensal', anual: 'com.vennberg.trovino.premium.anual' };
-export const FREE_SCANS_PER_MONTH = 3;
+export const FREE_SCANS = 3; // leituras grátis no total (cada leitura custa uma consulta à IA)
+export const FAIR_SCANS_PER_MONTH = 300; // teto de uso justo do Premium
 export const TERMS_APPLE = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 let status = { active: false, product: null, expires: null, willRenew: false, trial: false, known: false };
@@ -54,11 +55,15 @@ export const lessonNeedsPremium = lessonId => {
   return !!info && info.unit.country !== SCHOOL && !premiumActive();
 };
 export const countryNeedsPremium = slug => slug && slug !== SCHOOL && !premiumActive();
-/** leituras de rótulo grátis que restam neste mês */
+/** leituras de rótulo que restam: 3 no total no plano grátis; no Premium, o teto justo do mês */
 export const scansLeft = s => {
-  if (premiumActive()) return Infinity;
-  const d = new Date(), from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
-  return Math.max(0, FREE_SCANS_PER_MONTH - (s.scans || []).filter(x => (x.at || 0) >= from).length);
+  const all = s.scans || [];
+  if (premiumActive()) {
+    if (!storeAvailable()) return Infinity;
+    const d = new Date(), from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+    return Math.max(0, FAIR_SCANS_PER_MONTH - all.filter(x => (x.at || 0) >= from).length);
+  }
+  return Math.max(0, FREE_SCANS - all.length);
 };
 
 if (storeAvailable()) refreshPremium();

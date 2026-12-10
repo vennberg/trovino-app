@@ -2,7 +2,7 @@
 // (lição de país, leitura de rótulo além do limite) ou pelo Perfil.
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { FREE_SCANS_PER_MONTH, PRODUCTS, TERMS_APPLE, buy, loadProducts, manageSubscription, restore, usePremium } from '../game/premium.js';
+import { FREE_SCANS, PRODUCTS, TERMS_APPLE, buy, loadProducts, manageSubscription, restore, usePremium } from '../game/premium.js';
 import { openExternal } from '../game/native.js';
 import { useLegal } from './Legal.jsx';
 import { I } from '../ui/icons.jsx';
@@ -11,11 +11,11 @@ import '../styles/premium.css';
 
 const REASONS = {
   country: { kicker: 'Viagem Premium', title: 'Os países são do Premium', text: 'Você já domina o básico. Agora é hora de viajar: Argentina, Chile, Brasil e os próximos destinos.' },
-  scan: { kicker: 'Leituras do mês', title: `Você usou as ${FREE_SCANS_PER_MONTH} leituras grátis`, text: 'Com o Premium você lê quantos rótulos quiser, quando quiser.' },
+  scan: { kicker: 'Leitor de rótulos', title: `Você usou as ${FREE_SCANS} leituras grátis`, text: 'Com o Premium você lê quantos rótulos quiser, quando quiser.' },
 };
 const PERKS = [
   ['globe', 'Todas as viagens por país', 'Argentina, Chile, Brasil e os próximos'],
-  ['camera', 'Leituras de rótulo ilimitadas', `No plano grátis são ${FREE_SCANS_PER_MONTH} por mês`],
+  ['camera', 'Leituras de rótulo ilimitadas', `No plano grátis são ${FREE_SCANS} para experimentar`],
   ['premium', 'Selo dourado Grand Cru', 'Brilhando no seu perfil'],
   ['school', 'A Escola do Vinho continua grátis', 'Para sempre, com ou sem assinatura'],
 ];
