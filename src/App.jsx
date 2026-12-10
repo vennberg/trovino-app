@@ -21,6 +21,8 @@ import Passport from './screens/Passport.jsx';
 import Cellar from './screens/Cellar.jsx';
 import Profile from './screens/Profile.jsx';
 import Offers from './screens/Offers.jsx';
+import Premium from './screens/Premium.jsx';
+import { lessonNeedsPremium } from './game/premium.js';
 import Buddy from './mascots/Buddy.jsx';
 import AgeGate from './screens/AgeGate.jsx';
 import { LegalHost } from './screens/Legal.jsx';
@@ -31,7 +33,7 @@ import './styles/compliance.css';
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
 const SUB = { caderno: sub(Notebook), passaporte: sub(Passport), adega: sub(Cellar), perfil: sub(Profile) };
 
-const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan, offers: Offers, ...SUB };
+const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan, offers: Offers, premium: Premium, ...SUB };
 
 /* Variantes de transição entre telas.
    push/pop: profundidade (escala + desfoque), como se a câmera entrasse na cena.
@@ -75,7 +77,11 @@ function Navigator() {
   };
 
   const nav = useMemo(() => {
-    const entry = (name, params) => ({ name, params: params || {}, key: `${name}-${++seq.current}` });
+    // lição de país sem Premium (só no app do iPhone) vira a tela da assinatura
+    const entry = (name, params) => {
+      if (name === 'lesson' && params?.lessonId && lessonNeedsPremium(params.lessonId)) { name = 'premium'; params = { reason: 'country', lessonId: params.lessonId }; }
+      return { name, params: params || {}, key: `${name}-${++seq.current}` };
+    };
     const apply = (fn, opts = {}) => {
       const kind = opts.kind || 'push';
       if (kind === 'pour') return pour(() => { setTrans({ kind: 'none', origin: { x: 0, y: 0 } }); setStack(fn); }, opts.tint);
@@ -112,7 +118,7 @@ function Navigator() {
           <Screen nav={nav} tab={tab} {...top.params} />
         </motion.div>
       </AnimatePresence>
-      <Buddy screen={top.name} tab={tab} params={top.params} />
+      {top.name !== 'premium' && <Buddy screen={top.name} tab={tab} params={top.params} />}
     </div>
   );
 }

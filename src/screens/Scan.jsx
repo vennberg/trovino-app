@@ -9,6 +9,7 @@ import { useLegal } from './Legal.jsx';
 import QuoteDeck from '../components/QuoteDeck';
 import { learnFor, prepareImage, rateScan, scanAvailable, scanLabel } from '../game/scan.js';
 import { actions, useGame } from '../game/store.js';
+import { scansLeft, storeAvailable, usePremium } from '../game/premium.js';
 import { amazonSearch, knownProductPhoto, offersFor, productPhoto, thumbOf, uploadScanPhoto, webProductPhoto, winePhoto } from '../game/wine.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx, useToast } from '../ui/kit.jsx';
@@ -373,7 +374,14 @@ export default function Scan({ nav, open }) {
   };
   const [ask, setAsk] = useState(null); // pedido de consentimento: null | { cam }
   const legal = useLegal();
-  const pick = cam => { sfx('tap'); if (!aiConsent()) { setAsk({ cam }); return; } (cam ? input : gallery).current?.click(); };
+  usePremium();
+  const left = scansLeft(s);
+  const pick = cam => {
+    sfx('tap');
+    if (left <= 0) { nav.push('premium', { reason: 'scan' }); return; } // limite do plano grátis (só no app do iPhone)
+    if (!aiConsent()) { setAsk({ cam }); return; }
+    (cam ? input : gallery).current?.click();
+  };
   const agree = () => { setAiConsent(true); const cam = ask?.cam; setAsk(null); sfx('ok'); (cam ? input : gallery).current?.click(); };
   const reset = () => { setPhase('idle'); setRes(null); setPhoto(null); setMsg(''); };
 
@@ -397,6 +405,7 @@ export default function Scan({ nav, open }) {
                 <span className="chip amber"><I.scan /> Scanner de rótulos</span>
                 <h1 className="display">Que vinho é <em>esse</em>?</h1>
                 <p className="body">Fotografe o rótulo. O Trovino identifica o vinho, guarda a sua nota e mostra o que aprender com ele.</p>
+                {storeAvailable() && Number.isFinite(left) && <button type="button" className="chip gold-premium" onClick={() => nav.push('premium', { reason: left ? undefined : 'scan' })}><I.premium size={15} /> {left ? `${left} ${left === 1 ? 'leitura grátis' : 'leituras grátis'} este mês` : 'Leituras grátis do mês usadas'}</button>}
               </div>
               <motion.button className="scan-target" onClick={() => pick(true)} disabled={!scanAvailable} whileTap={{ scale: 0.95 }} initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.6, ease: BOUNCE, delay: 0.1 }} aria-label="Abrir a câmera">
                 <span className="scan-corners" /><span className="scan-pulse" />

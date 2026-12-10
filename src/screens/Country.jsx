@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { FLAG, SCHOOL, countryBySlug, game, img, unitsOf } from '../game/content.js';
 import { PASS, countryProgress, markEarned, unitProgress, unitUnlocked } from '../game/rules.js';
 import { useGame } from '../game/store.js';
+import { countryNeedsPremium, usePremium } from '../game/premium.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, sfx, useToast } from '../ui/kit.jsx';
 
@@ -18,6 +19,8 @@ export default function Country({ nav, slug }) {
   const current = us.find(u => unitUnlocked(s, u) && !unitProgress(s, u).complete);
   const got = !!stamp && markEarned(s, stamp);
   const isSchool = slug === SCHOOL;
+  usePremium();
+  const locked = countryNeedsPremium(slug);
 
   return (
     <>
@@ -40,6 +43,13 @@ export default function Country({ nav, slug }) {
             </div>
           </motion.div>
           {c.summary && <p className="body" style={{ marginTop: 14 }}>{c.summary}</p>}
+          {locked && (
+            <button type="button" className="card pm-banner" onClick={e => { sfx('tap'); nav.push('premium', { reason: 'country' }, { kind: 'iris', event: e }); }}>
+              <span className="pm-ic"><I.premium size={22} /></span>
+              <span className="grow"><b>Viagem Premium</b><span className="small muted">Assine o Trovino Premium para jogar as lições deste país. 7 dias grátis.</span></span>
+              <I.chevron size={20} />
+            </button>
+          )}
 
           <ol className="timeline">
             {us.map((u, i) => {

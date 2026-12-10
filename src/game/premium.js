@@ -1,0 +1,64 @@
+// Trovino Premium: assinatura pela App Store (StoreKit 2 no app do iPhone, ver ios/Sources/Trovino/Store.swift).
+// Só vale dentro do app nativo: no navegador (trovino.io/jogar) nada é bloqueado.
+import { useSyncExternalStore } from 'react';
+import { isNative, post } from './native.js';
+import { SCHOOL, lessonIndex } from './content.js';
+
+export const PRODUCTS = { mensal: 'com.vennberg.trovino.premium.mensal', anual: 'com.vennberg.trovino.premium.anual' };
+export const FREE_SCANS_PER_MONTH = 3;
+export const TERMS_APPLE = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+
+let status = { active: false, product: null, expires: null, willRenew: false, trial: false, known: false };
+const subs = new Set();
+const emit = () => subs.forEach(f => f());
+const setStatus = s => { status = { ...status, ...(s || {}), known: true }; emit(); };
+
+// o Swift avisa quando a assinatura muda (compra, renovação, cancelamento, reembolso)
+window.__trovinoPremium = s => setStatus(s);
+
+/** a assinatura existe neste app? (app nativo com loja) */
+export const storeAvailable = () => isNative() && !!window.__trovinoNative?.store;
+/** precisa de Premium para isto? */
+export const premiumActive = () => !storeAvailable() || status.active;
+export const premiumStatus = () => status;
+export function usePremium() {
+  return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => status);
+}
+
+export async function refreshPremium() {
+  if (!storeAvailable()) return status;
+  const r = await post('iap-status', {}, true);
+  if (r) setStatus(r);
+  return status;
+}
+/** [{ id, plan, price, period, intro }] — preços vêm da App Store, já na moeda da pessoa */
+export async function loadProducts() {
+  if (!storeAvailable()) return [];
+  return (await post('iap-products', {}, true)) || [];
+}
+/** 'purchased' | 'cancelled' | 'pending' | 'error' */
+export async function buy(productId) {
+  const r = await post('iap-buy', { product: productId }, true);
+  await refreshPremium();
+  return r?.result || 'error';
+}
+export async function restore() {
+  await post('iap-restore', {}, true);
+  return refreshPremium();
+}
+export const manageSubscription = () => post('iap-manage');
+
+/** Uma lição de país (fora da Escola do Vinho) é Premium. */
+export const lessonNeedsPremium = lessonId => {
+  const info = lessonIndex[lessonId];
+  return !!info && info.unit.country !== SCHOOL && !premiumActive();
+};
+export const countryNeedsPremium = slug => slug && slug !== SCHOOL && !premiumActive();
+/** leituras de rótulo grátis que restam neste mês */
+export const scansLeft = s => {
+  if (premiumActive()) return Infinity;
+  const d = new Date(), from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  return Math.max(0, FREE_SCANS_PER_MONTH - (s.scans || []).filter(x => (x.at || 0) >= from).length);
+};
+
+if (storeAvailable()) refreshPremium();
