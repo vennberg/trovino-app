@@ -5,7 +5,7 @@ import { notifyCancel, notifySchedule } from './native.js';
 import { today } from './rules.js';
 
 /* ---- dados públicos do responsável (aparecem na política, nos termos e no perfil) ---- */
-export const CONTACT_EMAIL = 'vennberg+trovino@gmail.com';
+export const CONTACT_EMAIL = 'suporte@trovino.io';
 export const PUBLIC_SITE = 'https://trovino.io/';
 export const DOCS = {
   privacidade: { title: 'Política de privacidade', file: 'privacidade.html' },
