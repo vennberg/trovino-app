@@ -1,9 +1,10 @@
 // Monta o site trovino.io em dist/: a página de apresentação (site/), os documentos legais
 // (endereços cadastrados no App Store Connect: /privacidade.html, /termos.html, /suporte.html)
-// e só as imagens e fontes do jogo que a página usa. O jogo em si não vai para o site:
+// só as imagens e fontes do jogo que a página usa e o painel de administração em /admin/ (vite.admin.config.js). O jogo em si não vai para o site:
 // por enquanto ele roda só no app do iPhone (`npm run build:app`).
 import fs from 'node:fs';
 import path from 'node:path';
+import { build } from 'vite';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const pub = path.join(root, 'public');
@@ -24,4 +25,10 @@ fs.copyFileSync(path.join(pub, 'img', 'maps', 'world.webp'), path.join(out, 'img
 const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const missing = [...html.matchAll(/(?:src|href)="\.\/([^"#?]+)"/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(out, f)));
 if (missing.length) throw new Error('Arquivos faltando no site: ' + missing.join(', '));
-console.log('[trovino] site montado em dist/ (apresentação + documentos legais)');
+// painel /admin/ (login com a conta do app; só administradores, pelas regras do Supabase)
+await build({ configFile: path.join(root, 'vite.admin.config.js') });
+fs.writeFileSync(path.join(out, 'robots.txt'), fs.existsSync(path.join(out, 'robots.txt'))
+  ? fs.readFileSync(path.join(out, 'robots.txt'), 'utf8').trimEnd() + '\nDisallow: /admin/\n'
+  : 'User-agent: *\nDisallow: /admin/\n');
+
+console.log('[trovino] site montado em dist/ (apresentação + documentos legais + /admin/)');
