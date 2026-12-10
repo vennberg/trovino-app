@@ -1,7 +1,1 @@
-# trovino.io: só a página de apresentação. O jogo saiu do site (vai só no app do iPhone);
-# links antigos para /jogar voltam para a página inicial.
-DirectoryIndex index.html
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteRule ^jogar(/.*)?$ / [R=302,L]
-</IfModule>
+ErrorDocument 404 /404.html

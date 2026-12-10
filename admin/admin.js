@@ -157,7 +157,7 @@ function setPicked(w) {
   $('#picked').hidden = !w; $('#catalog').hidden = !!w;
   $('#manual').hidden = !!w; $('#manual-hint').hidden = !!w;
   if (w) {
-    $('#picked-img').src = w.photo || '/img/logo-mark.svg';
+    $('#picked-img').src = w.photo || '../img/logo-mark.svg';
     $('#picked-prod').textContent = w.producer || 'Produtor não informado';
     $('#picked-name').textContent = w.name;
     form.producer.value = w.producer || ''; form.name.value = w.name;

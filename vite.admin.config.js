@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 // montada por scripts/build-site.mjs dentro de dist/admin. Usa as fontes e o logo do site (/fonts, /img).
 export default defineConfig({
   root: fileURLToPath(new URL('./admin', import.meta.url)),
-  base: '/admin/',
+  base: './',
   publicDir: false,
   logLevel: 'warn',
   build: { target: 'es2020', outDir: fileURLToPath(new URL('./dist/admin', import.meta.url)), emptyOutDir: true }
