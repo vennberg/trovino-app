@@ -2,8 +2,8 @@
 
 O projeto que compila fica no Mac mini em `~/Apps/Trovino` (Swift + WKWebView, empacotado com xtool 1.24).
 Esta pasta guarda uma cópia dos arquivos nativos para histórico e revisão. A pasta `web` (build do React)
-não vem para cá: ela é gerada com `npm run build` e o conteúdo de `dist/jogar/` é copiado para `Sources/Trovino/web`
-(desde dez/2026 a raiz de `dist/` é a página de apresentação do trovino.io; o jogo fica em `dist/jogar/`).
+não vem para cá: ela é gerada com `npm run build:app` e o conteúdo de `dist/jogar/` é copiado para `Sources/Trovino/web`
+(`npm run build` monta só o site trovino.io, sem o jogo).
 
 - `Sources/Trovino/ContentView.swift`: WebView que serve o jogo embutido pelo esquema `trovino://`.
 - `Sources/Trovino/NativeBridge.swift`: ponte com o JavaScript (`src/game/native.js`): vibração, lembrete

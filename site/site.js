@@ -51,7 +51,11 @@
 
   /* links que já escolhem o assunto do formulário */
   const form = $('#form'), assunto = $('#f-assunto'), wEmpresa = $('#w-empresa');
-  const syncEmpresa = () => { wEmpresa.hidden = !['Parceria', 'Imprensa'].includes(assunto.value); };
+  const msgLabel = $('label[for=f-msg]');
+  const syncEmpresa = () => {
+    wEmpresa.hidden = !['Parceria', 'Imprensa'].includes(assunto.value);
+    msgLabel.innerHTML = assunto.value === 'Lançamento' ? 'Mensagem <span class="opt">(opcional)</span>' : 'Mensagem';
+  };
   assunto.addEventListener('change', syncEmpresa); syncEmpresa();
   all('[data-assunto]').forEach(a => a.addEventListener('click', () => {
     assunto.value = a.dataset.assunto; syncEmpresa();
@@ -67,7 +71,7 @@
   const rules = [
     ['#f-nome', '#e-nome', v => v.trim().length >= 2 || 'Diga como podemos te chamar.'],
     ['#f-email', '#e-email', v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Confira o e-mail: falta alguma parte.'],
-    ['#f-msg', '#e-msg', v => v.trim().length >= 10 || 'Conte um pouco mais (10 letras ou mais).']
+    ['#f-msg', '#e-msg', v => assunto.value === 'Lançamento' || v.trim().length >= 10 || 'Conte um pouco mais (10 letras ou mais).']
   ];
   const check = (focus = true) => {
     let first = null;
@@ -92,7 +96,7 @@
     const data = {
       assunto: assunto.value, nome: form.nome.value.trim(), email: form.email.value.trim(),
       empresa: wEmpresa.hidden ? null : (form.empresa.value.trim() || null),
-      mensagem: form.mensagem.value.trim(), pagina: location.href.slice(0, 300)
+      mensagem: form.mensagem.value.trim() || (assunto.value === 'Lançamento' ? 'Quero ser avisado quando o app chegar à App Store.' : ''), pagina: location.href.slice(0, 300)
     };
     const send = form.querySelector('button[type=submit]');
     send.disabled = true; send.textContent = 'Enviando…';
