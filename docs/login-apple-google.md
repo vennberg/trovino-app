@@ -58,12 +58,9 @@ Em https://developer.apple.com/account/resources:
    - Salve.
 3. **Authentication > Sign In / Providers** (ou *Settings*): ligue **Allow manual linking**. É isso que deixa uma conta antiga de usuário e senha ganhar Apple/Google sem perder o progresso.
 4. **Authentication > URL Configuration**:
-   - Site URL: `https://trovino.io/jogar/` (o jogo; a raiz do domínio é a página de apresentação)
+   - Site URL: `https://trovino.io` (o jogo só roda no app; o login volta pelo `trovino://`)
    - Redirect URLs (adicione cada linha):
      ```
-     https://trovino.io/**
-     https://www.trovino.io/**
-     https://vk.ia.br/trovino/**
      trovino://**
      http://localhost:5173/**
      ```
