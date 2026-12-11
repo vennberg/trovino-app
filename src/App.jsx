@@ -27,6 +27,7 @@ import Buddy from './mascots/Buddy.jsx';
 import AgeGate from './screens/AgeGate.jsx';
 import { LegalHost } from './screens/Legal.jsx';
 import { ageStatus, syncReminder } from './game/compliance.js';
+import { syncCellarAlerts } from './game/cellar.js';
 import './styles/compliance.css';
 
 /* seções que saíram da barra de abas e abrem a partir do Progresso, com botão de voltar */
@@ -132,6 +133,9 @@ export default function App() {
   const [age, setAgeOk] = useState(ageStatus); // 'ok' | 'minor' | null
 
   // lembrete diário da sequência: reagenda a cada mudança da chama
+  // avisos da adega: reagenda ao abrir o app e quando a adega muda (o iOS só guarda os próximos)
+  const cellarSig = JSON.stringify(Object.values(game.cellar || {}).map(b => [b.key, b.qty, b.from, b.to, b.notify]));
+  useEffect(() => { if (game.profile) syncCellarAlerts(game.cellar); }, [game.profile, cellarSig]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (game.profile) syncReminder(game.streak); }, [game.profile, game.streak?.count, game.streak?.last]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

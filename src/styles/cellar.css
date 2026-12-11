@@ -1,0 +1,98 @@
+/* v1.2: adega real e o Barrica na ficha do vinho */
+:root { --cl-teal: #2F7A72; --cl-teal-pale: #DDEFE9; --cl-orange: #F4A340; --cl-peach: #FFE3C7; --cl-lilac: #A9A3F2; --cl-lilac-pale: #E4E1FD; --cl-violet: #6C61DA; --cl-rose: #E06A85; --cl-rose-pale: #FBD3DB; --cl-cream: #FBF6D9; }
+
+.seg.three { grid-template-columns: 1fr 1fr 1fr; }
+.seg.three .seg-pill { width: calc((100% - 8px) / 3); }
+
+/* ficha: ações */
+.cl-acts { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin: 12px 0 4px; }
+.cl-acts .btn { min-height: 50px; gap: 6px; padding-inline: 12px; white-space: nowrap; }
+.cl-want { color: var(--ink); }
+.cl-want.on { background: #FDE2E7; color: #B23A58; }
+.cl-here { display: grid; gap: 8px; margin: 8px 0 4px; }
+.cl-here-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; background: var(--cl-teal-pale); }
+.cl-here-row.s-young { background: var(--cl-lilac-pale); }
+.cl-here-row.s-last, .cl-here-row.s-past { background: var(--cl-peach); }
+.cl-here-row small { display: block; font-size: 12px; color: #5f5659; }
+.cl-here-row b { font-size: 15px; }
+
+/* folha de guardar */
+.cl-keep { display: grid; gap: 8px; }
+.cl-keep > .btn { margin-top: 6px; min-height: 54px; }
+.cl-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: #fff; }
+.cl-field b { font-size: 15px; }
+.cl-field small { display: block; font-size: 12.5px; color: var(--outline); }
+.cl-step { display: flex; align-items: center; gap: 12px; }
+.cl-step b { min-width: 52px; text-align: center; font-size: 22px; }
+.cl-step button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--s-high); font: 600 20px/1 var(--head); color: var(--ink); cursor: pointer; }
+.cl-step button:disabled { opacity: 0.35; }
+.cl-link { justify-self: start; border: 0; background: none; padding: 0 4px; font: 500 13px var(--body); color: var(--cl-violet); text-decoration: underline; cursor: pointer; }
+.cl-win { padding: 14px 16px; border-radius: 22px; background: var(--cl-teal-pale); display: grid; gap: 4px; }
+.cl-win.s-young { background: var(--cl-lilac-pale); }
+.cl-win.s-last, .cl-win.s-past { background: var(--cl-peach); }
+.cl-st { color: var(--cl-teal); font-size: 15px; }
+.cl-win.s-young .cl-st { color: var(--cl-violet); }
+.cl-win.s-last .cl-st, .cl-win.s-past .cl-st { color: #8A4B00; }
+.cl-est { font: 600 11.5px var(--body); padding: 2px 8px; border-radius: 99px; background: #fff; color: var(--cl-teal); }
+.cl-range { font: 700 20px/1.2 var(--head); }
+.cl-win .small { color: #5f5659; }
+.cl-care { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 20px; background: var(--cl-cream); }
+.cl-care img { width: 54px; flex: none; }
+.cl-care p { font-size: 14px; line-height: 1.38; }
+.cl-tog { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 2px; cursor: pointer; position: relative; }
+.cl-tog b { display: block; font-size: 15px; }
+.cl-tog small { display: block; font-size: 12.5px; color: var(--outline); }
+.cl-tog input { position: absolute; opacity: 0; pointer-events: none; }
+.cl-tog i { width: 50px; height: 30px; border-radius: 99px; background: var(--s-dim); position: relative; flex: none; transition: background 0.2s; }
+.cl-tog i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px #0003; }
+.cl-tog input:checked + i { background: var(--cl-teal); }
+.cl-tog input:checked + i::after { transform: translateX(20px); }
+
+/* régua da janela */
+.cl-bar { position: relative; height: 12px; margin-top: 8px; }
+.cl-bar.big { height: 34px; margin-top: 10px; }
+.cl-bar .rail, .cl-bar .ok, .cl-bar .last { position: absolute; top: 3px; height: 6px; border-radius: 9px; }
+.cl-bar.big .rail, .cl-bar.big .ok, .cl-bar.big .last { top: 6px; height: 8px; }
+.cl-bar .rail { left: 0; right: 0; background: #F1EAE2; }
+.cl-bar.big .rail { background: #fff; }
+.cl-bar .ok { background: var(--cl-teal); }
+.cl-bar .last { background: var(--cl-orange); border-radius: 0 9px 9px 0; }
+.cl-bar .now { position: absolute; top: 0; width: 3px; height: 12px; margin-left: -1px; border-radius: 2px; background: var(--ink); }
+.cl-bar.big .now { height: 20px; width: 4px; }
+.cl-bar .ticks { position: absolute; left: 0; right: 0; top: 20px; height: 14px; font: 500 12px var(--body); color: #5f5659; }
+.cl-bar .ticks b { position: absolute; font-weight: 500; }
+.cl-bar .ticks b:first-child { left: 0; }
+.cl-bar .ticks b:nth-child(2) { transform: translateX(-50%); }
+.cl-bar .ticks b:last-child { right: 0; }
+
+/* Barrica na ficha */
+.cl-barrica { display: flex; align-items: flex-end; gap: 8px; margin: 18px 0 6px; }
+.cl-barrica-pic { width: 92px; flex: none; filter: drop-shadow(0 6px 8px #5b2e3722); }
+.cl-balloon { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 22px 22px 22px 6px; background: var(--cl-cream); }
+.cl-balloon p { font-size: 15px; line-height: 1.4; margin-top: 6px; }
+.cl-tag { display: inline-block; font: 600 11.5px var(--body); color: #fff; background: var(--cl-teal); border-radius: 99px; padding: 2px 9px; }
+.cl-tag.t-region { background: var(--cl-violet); }
+.cl-tag.t-country { background: #C77A1C; }
+.cl-tag.t-winery { background: #5B2E37; }
+.cl-tag.t-style { background: var(--cl-rose); }
+.cl-bfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.cl-dots { display: flex; gap: 4px; }
+.cl-dots i { width: 6px; height: 6px; border-radius: 50%; background: #d9cfb2; }
+.cl-dots i.on { background: var(--ink); }
+.cl-more { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 99px; padding: 6px 12px; background: #fff; font: 600 13.5px var(--body); color: var(--ink); cursor: pointer; }
+
+/* aba Garrafas */
+.cl-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
+.cl-sum div { border-radius: 20px; padding: 10px 12px; }
+.cl-sum b { display: block; font: 700 26px var(--head); }
+.cl-sum small { font-size: 13px; color: #5f5659; }
+.cl-sum .s-ready { background: var(--cl-teal-pale); }
+.cl-sum .s-last { background: var(--cl-peach); }
+.cl-sum .s-young { background: var(--cl-lilac-pale); }
+.cl-sec { font: 600 12.5px var(--label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--outline); margin: 12px 2px 8px; }
+.cl-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 22px; text-align: left; width: 100%; }
+.cl-mini { width: 30px; height: 62px; position: relative; flex: none; }
+.cl-mini i { position: absolute; left: 11px; top: 0; width: 8px; height: 20px; border-radius: 3px; background: #3a1d24; }
+.cl-mini b { position: absolute; left: 3px; top: 17px; width: 24px; height: 45px; border-radius: 9px 9px 5px 5px; background: var(--bc); }
+.cl-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 99px; font: 600 11.5px var(--body); color: #fff; background: var(--pc); }
+.cl-qty { font: 700 14px var(--head); padding: 5px 9px; border-radius: 12px; background: var(--surface); }

@@ -12,6 +12,7 @@ import { actions, useGame } from '../game/store.js';
 import { premiumActive, scansLeft, storeAvailable, usePremium } from '../game/premium.js';
 import { amazonSearch, knownProductPhoto, offersFor, productPhoto, thumbOf, uploadScanPhoto, webProductPhoto, winePhoto } from '../game/wine.js';
 import { I } from '../ui/icons.jsx';
+import { BarricaFacts, InCellar, KeepSheet } from './CellarKit.jsx';
 import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx, useToast } from '../ui/kit.jsx';
 
 const TYPE_COLOR = { tinto: '#5b132b', branco: '#c9a23a', 'rosé': '#d8778d', espumante: '#c9a23a', fortificado: '#6f2c1a', sobremesa: '#b7791f' };
@@ -62,11 +63,12 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   const product = offers.image || webPhoto;
   const shown = product || photo || catalogPhoto;
   const [zoom, setZoom] = useState(false);
+  const [keep, setKeep] = useState(false);
   const fav = !!s.favs?.[key];
   const toggleFav = () => {
-    const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, vintage, rating, at, photo: s.scans?.find(x => x.scan === scanId)?.photo || null });
+    const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, style: wine.style, drink_from: wine.drink_from, drink_to: wine.drink_to, vintage, rating, at, photo: s.scans?.find(x => x.scan === scanId)?.photo || null });
     sfx(on ? 'unlock' : 'tap'); buzz(on ? [10, 30, 20] : 8);
-    toast({ kicker: on ? 'Favoritos' : 'Favoritos', text: on ? 'Vinho guardado nos seus favoritos.' : 'Removido dos favoritos.' });
+    toast({ kicker: 'Quero provar', text: on ? 'Anotado na sua lista de vinhos para provar.' : 'Tirado da sua lista para provar.' });
   };
   const color = TYPE_COLOR[wine.wine_type] || '#5b132b';
   const rate = async n => {
@@ -82,11 +84,6 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   return (
     <motion.div className="wsheet" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
       <div className="card white wsheet-top" style={{ '--wc': color, '--wbg': TYPE_PASTEL[wine.wine_type] || '#F9D9E0' }}>
-        {key && (
-          <motion.button className={'wfav' + (fav ? ' on' : '')} onClick={toggleFav} whileTap={{ scale: 0.8 }} animate={fav ? { scale: [1, 1.35, 1] } : { scale: 1 }} transition={{ duration: 0.35 }} aria-pressed={fav} aria-label={fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}>
-            <I.heart size={24} fill={fav} />
-          </motion.button>
-        )}
         {shown
           ? <button type="button" className={'wsheet-photo' + (product ? ' product' : '')} onClick={() => { sfx('tap'); setZoom(true); }} aria-label="Ver a foto grande"><img src={shown} alt={`Garrafa de ${wine.name}`} /><i className="wzoom-hint"><I.search size={14} /></i></button>
           : <span className="wsheet-photo ph"><I.wine size={40} /></span>}
@@ -102,6 +99,17 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
           {at && <p className="wdate"><I.calendar size={15} /> Escaneado em {fmtLong(at)}</p>}
         </div>
       </div>
+
+      {key && (
+        <div className="cl-acts">
+          <motion.button type="button" className="btn" onClick={() => { sfx('tap'); setKeep(true); }} whileTap={{ scale: 0.96 }}><I.add /> Guardar na adega</motion.button>
+          <motion.button type="button" className={'btn tonal cl-want' + (fav ? ' on' : '')} onClick={toggleFav} whileTap={{ scale: 0.92 }} aria-pressed={fav}>
+            <motion.span animate={fav ? { scale: [1, 1.35, 1] } : { scale: 1 }} transition={{ duration: 0.35 }} style={{ display: 'inline-flex' }}><I.heart size={20} fill={fav} /></motion.span> Quero provar
+          </motion.button>
+        </div>
+      )}
+      {key && <InCellar wineKey={key} />}
+      {key && <KeepSheet key={String(vintage)} open={keep} onClose={() => setKeep(false)} wine={wine} wineKey={key} vintage={vintage} />}
 
       <div className="card flat wsheet-rate">
         <span className="eyebrow">{rating ? 'Sua nota' : 'O que você achou?'}</span>
@@ -128,6 +136,8 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
           </div>
         </section>
       )}
+
+      <BarricaFacts wine={wine} learn={learn} />
 
       <AnimatePresence>
         {zoom && (
@@ -364,7 +374,7 @@ export default function Scan({ nav, open }) {
       if (!r?.found) { setMsg(r?.reason || 'Não achei um rótulo de vinho nessa foto.'); setPhase('miss'); sfx('no'); return; }
       const w = r.wine;
       const thumb = await thumbOf(im.preview).catch(() => null);
-      const got = actions.addScan({ id: w.id, scan: r.scan_id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status, vintage: r.vintage, rating: null, photo: thumb });
+      const got = actions.addScan({ id: w.id, scan: r.scan_id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status, style: w.style, drink_from: w.drink_from, drink_to: w.drink_to, vintage: r.vintage, rating: null, photo: thumb });
       // foto real: vai para o Storage em segundo plano; a lista passa a usar o link do servidor
       uploadScanPhoto(r.scan_id, im.base64).then(p => { if (p?.url) actions.setScanPhoto(r.scan_id, p.url); });
       setRes({ ...r, xp: got.xp, at: Date.now() });
@@ -423,14 +433,14 @@ export default function Scan({ nav, open }) {
                 <section style={{ marginTop: 10 }}>
                   <div className="sechead"><span className="row" style={{ gap: 8 }}><I.history size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Seus rótulos</h2></span><span className="label" style={{ color: 'var(--outline)' }}>{scans.length}</span></div>
                   <div className="pz-seg wtabs" role="tablist">
-                    {[['all', 'Todos', scans.length], ['fav', 'Favoritos', favList.length]].map(([k, l, n]) => (
+                    {[['all', 'Todos', scans.length], ['fav', 'Quero provar', favList.length]].map(([k, l, n]) => (
                       <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); sfx('tap'); }}>
                         {tab === k && <motion.i layoutId="wtab" className="pz-seg-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
                         <span className="lbl">{k === 'fav' && <I.heart size={15} fill />} {l} <em className="num">{n}</em></span>
                       </button>
                     ))}
                   </div>
-                  {tab === 'fav' && favList.length === 0 && <p className="small muted" style={{ textAlign: 'center', padding: '14px 0' }}>Toque no coração da ficha de um vinho para guardá-lo aqui.</p>}
+                  {tab === 'fav' && favList.length === 0 && <p className="small muted" style={{ textAlign: 'center', padding: '14px 0' }}>Toque em "Quero provar" na ficha de um vinho para anotá-lo aqui.</p>}
                   <div style={{ display: 'grid', gap: 8 }}>
                     {(tab === 'fav' ? favList : scans).slice(0, 60).map(w => (
                       <button key={w.scan || w.id} className="card white scanrow" onClick={() => { sfx('tap'); nav.push('scan', { open: w }, { kind: 'push' }); }}>

@@ -7,6 +7,7 @@ import { I } from '../ui/icons.jsx';
 import { EASE, Img, Sheet, Tube, sfx } from '../ui/kit.jsx';
 import { WineCard } from './Chest.jsx';
 import { TabBar } from './Home.jsx';
+import { Bottles } from './CellarKit.jsx';
 
 const pane = {
   initial: d => ({ opacity: 0, x: d * 8, filter: 'blur(3px)' }),
@@ -23,6 +24,7 @@ export default function Cellar({ nav }) {
   const [wine, setWine] = useState(null);
   const groups = useMemo(() => CATS.map(cat => ({ cat, items: game.badges.filter(b => b.cat === cat && (!b.hidden || s.badges[b.id])) })).filter(g => g.items.length), [s.badges]);
   const earned = Object.keys(s.badges).length;
+  const bottles = Object.values(s.cellar || {}).reduce((n, b) => n + (b.qty > 0 ? b.qty : 0), 0);
   const wines = useMemo(() => [...game.wines].sort((a, b) => RANK[a.rarity] - RANK[b.rarity]), []);
   const owned = wines.filter(w => s.cards[w.slug]);
   const missing = wines.filter(w => !s.cards[w.slug]);
@@ -38,9 +40,10 @@ export default function Cellar({ nav }) {
       <div className="scroll pad-dock">
         <header className="gut t-reveal" style={{ paddingTop: 14, display: 'grid', gap: 4 }}>
           <span className="eyebrow row" style={{ gap: 6 }}><i className="dotmark gold" /> Reserva pessoal do enófilo</span>
-          <h1 className="h1">Adega de Espólios</h1>
-          <p className="small muted">Cartas de vinho descobertas em baús de expedição e a sua folha de selos de campo.</p>
+          <h1 className="h1">Sua adega</h1>
+          <p className="small muted">As garrafas que você tem em casa, as cartas dos baús de expedição e a sua folha de selos de campo.</p>
           <div className="chips" style={{ marginTop: 8 }}>
+            <span className="chip"><I.cellar /> {bottles} {bottles === 1 ? 'garrafa' : 'garrafas'}</span>
             <span className="chip"><I.cards /> {owned.length} / {wines.length} cartas</span>
             <span className="chip"><I.medal /> {earned} / {game.badges.length} selos</span>
           </div>
@@ -55,16 +58,18 @@ export default function Cellar({ nav }) {
         )}
 
         <div className="gut" style={{ marginTop: 16, position: 'sticky', top: 0, zIndex: 6, paddingTop: 6, paddingBottom: 6, background: 'linear-gradient(180deg, var(--surface) 80%, transparent)' }}>
-          <div className="seg" role="tablist">
+          <div className="seg three" role="tablist">
             <span className="seg-pill" style={{ transform: `translateX(${seg * 100}%)` }} />
-            <button role="tab" aria-selected={seg === 0} onClick={() => { setSeg(0); sfx('tap'); }}><I.cards size={18} /> Cartas ({owned.length})</button>
-            <button role="tab" aria-selected={seg === 1} onClick={() => { setSeg(1); sfx('tap'); }}><I.medal size={18} /> Selos ({earned})</button>
+            <button role="tab" aria-selected={seg === 0} onClick={() => { setSeg(0); sfx('tap'); }}><I.cellar size={18} /> Garrafas</button>
+            <button role="tab" aria-selected={seg === 1} onClick={() => { setSeg(1); sfx('tap'); }}><I.cards size={18} /> Cartas</button>
+            <button role="tab" aria-selected={seg === 2} onClick={() => { setSeg(2); sfx('tap'); }}><I.medal size={18} /> Selos</button>
           </div>
         </div>
 
         <AnimatePresence mode="wait" custom={seg ? 1 : -1} initial={false}>
           <motion.div key={seg} className="gut" custom={seg ? 1 : -1} variants={pane} initial="initial" animate="animate" exit="exit" style={{ marginTop: 8 }}>
-            {seg === 0 && (
+            {seg === 0 && <Bottles nav={nav} />}
+            {seg === 1 && (
               <div style={{ display: 'grid', gap: 12 }}>
                 {owned.map(w => <WineCard key={w.slug} slug={w.slug} count={s.cards[w.slug]} big onClick={() => { setWine(w.slug); sfx('tap'); }} />)}
                 {!owned.length && <div className="card flat empty"><span className="token"><I.chest size={24} /></span><b className="h2">Adega vazia, por enquanto</b><p className="small muted">Cada dia jogado e cada unidade concluída rendem um baú com uma carta de vinho.</p></div>}
@@ -78,7 +83,7 @@ export default function Cellar({ nav }) {
               </div>
             )}
 
-            {seg === 1 && groups.map(g => (
+            {seg === 2 && groups.map(g => (
               <section key={g.cat} style={{ marginBottom: 22 }}>
                 <div className="sechead"><span className="row" style={{ gap: 8 }}><I.inventory size={18} style={{ color: 'var(--gold)' }} /><b className="h2">{CAT_PT[g.cat]}</b></span><span className="label num" style={{ color: 'var(--outline)' }}>{g.items.filter(b => s.badges[b.id]).length} / {g.items.length}</span></div>
                 <div className="seal-grid">

@@ -32,11 +32,21 @@ Caso contrário:
   "alcohol": 13.5 ou null,
   "description": "2 frases em português do Brasil, para leigos, sobre o estilo deste vinho. Não invente prêmios, notas nem preços.",
   "pairings": ["até 3 harmonizações curtas em português"],
-  "confidence": número de 0 a 1 sobre a leitura do produtor e do nome
+  "confidence": número de 0 a 1 sobre a leitura do produtor e do nome,
+  "style": "tinto_leve" | "tinto_encorpado" | "branco" | "rose" | "espumante" | "fortificado",
+  "drink_from": anos depois da safra em que o vinho começa a ficar bom de beber (número inteiro, 0 se já sai pronto),
+  "drink_to": anos depois da safra até quando ele ainda está bom (número inteiro),
+  "winery_fact": "1 curiosidade verdadeira e curta (até 30 palavras) sobre este produtor, em português do Brasil, ou null",
+  "winery_fact_confidence": número de 0 a 1 sobre a certeza de que a curiosidade é verdadeira e é deste produtor
 }
 Regras: use só o que está legível no rótulo para producer, name, vintage, appellation e alcohol; nesses campos, se não der para ler, use null.
-Para grapes, country, region e wine_type você pode inferir quando o rótulo deixa claro (ex.: a denominação define a uva).`;
+Para grapes, country, region e wine_type você pode inferir quando o rótulo deixa claro (ex.: a denominação define a uva).
+Para drink_from e drink_to, estime pelo estilo, uva, região e linha do vinho. Seja conservador: a maioria dos vinhos, sobretudo os de entrada e do dia a dia, é para beber em 1 a 3 anos depois da safra; só linhas reserva e ícones de regiões de guarda passam de 8 anos.
+winery_fact: só escreva se você conhece de verdade este produtor (história, fundação, família, vinhedo, algo marcante). Na dúvida, use null e confiança 0. Nunca invente prêmios, notas, datas ou números.`;
 
+const STYLES = ["tinto_leve", "tinto_encorpado", "branco", "rose", "espumante", "fortificado"];
+// anos depois da safra: inteiro entre 0 e 40, ou null
+const yrs = (v: unknown) => { const n = Math.round(Number(v)); return v != null && Number.isFinite(n) && n >= 0 && n <= 40 ? n : null; };
 const norm = (s: string | null | undefined) =>
   (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const keyOf = (producer: string | null, name: string) => `${norm(producer)}|${norm(name)}`;
@@ -52,6 +62,9 @@ const publicWine = (w: Record<string, unknown>) => ({
   id: w.id, producer: w.producer, name: w.name, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region,
   appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status,
   scans_count: w.scans_count, rating_count: w.rating_count,
+  style: w.style, drink_from: w.drink_from, drink_to: w.drink_to,
+  // a curiosidade da vinícola só vai ao app com confiança alta (o app ainda não mostra: fatia 3)
+  winery_fact: Number(w.winery_fact_confidence) >= 0.8 ? w.winery_fact : null,
   rating_avg: Number(w.rating_count) > 0 ? Math.round((Number(w.rating_sum) / Number(w.rating_count)) * 10) / 10 : null,
 });
 
@@ -102,7 +115,7 @@ Deno.serve(async (req: Request) => {
       method: "POST",
       headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
-        model: MODEL, max_tokens: 700,
+        model: MODEL, max_tokens: 900,
         messages: [{ role: "user", content: [
           { type: "image", source: { type: "base64", media_type: mime, data: image } },
           { type: "text", text: PROMPT },
@@ -133,7 +146,12 @@ Deno.serve(async (req: Request) => {
     region: x.region ? String(x.region).slice(0, 80) : null, appellation: x.appellation ? String(x.appellation).slice(0, 120) : null,
     alcohol: Number.isFinite(Number(x.alcohol)) && x.alcohol != null ? Number(x.alcohol) : null,
     description: x.description ? String(x.description).slice(0, 600) : null, pairings: arr(x.pairings, 3),
+    style: STYLES.includes(String(x.style)) ? String(x.style) : null,
+    drink_from: yrs(x.drink_from), drink_to: yrs(x.drink_to),
+    winery_fact: x.winery_fact && Number(x.winery_fact_confidence) > 0 ? String(x.winery_fact).slice(0, 300) : null,
+    winery_fact_confidence: x.winery_fact ? Math.max(0, Math.min(1, Number(x.winery_fact_confidence) || 0)) : null,
   };
+  if (fields.drink_from != null && fields.drink_to != null && fields.drink_to < fields.drink_from) fields.drink_to = fields.drink_from;
 
   // 1) mesma chave; 2) mesmo produtor com nome parecido; 3) cria como pendente
   const key = keyOf(producer, name);
@@ -156,7 +174,7 @@ Deno.serve(async (req: Request) => {
   if (!isNew) {
     // completa campos vazios do catálogo com o que este rótulo trouxe
     const patch: Record<string, unknown> = { scans_count: Number(wine!.scans_count) + 1, updated_at: new Date().toISOString() };
-    for (const k of ["wine_type", "country", "region", "appellation", "alcohol", "description"] as const) if (wine![k] == null && fields[k] != null) patch[k] = fields[k];
+    for (const k of ["wine_type", "country", "region", "appellation", "alcohol", "description", "style", "drink_from", "drink_to", "winery_fact", "winery_fact_confidence"] as const) if (wine![k] == null && fields[k] != null) patch[k] = fields[k];
     if (!wine!.grapes?.length && fields.grapes.length) patch.grapes = fields.grapes;
     if (!wine!.pairings?.length && fields.pairings.length) patch.pairings = fields.pairings;
     const up = await admin.from("label_wines").update(patch).eq("id", wine!.id).select("*").single();
