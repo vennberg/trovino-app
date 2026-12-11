@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PREVIEW, restore, signOut } from './game/auth.js';
+import { PREVIEW, pendingLink, restore, signOut } from './game/auth.js';
 import { flushRemote, useGame } from './game/store.js';
 import { Defs } from './ui/icons.jsx';
 import { EASE, PourHost, ToastHost, sfx, usePour } from './ui/kit.jsx';
@@ -109,6 +109,8 @@ function Navigator() {
   }, [pour]);
 
   useEffect(() => { window.__trovinoNav = nav; }, [nav]);
+  // voltou do Google/Apple depois de vincular a conta (web): reabre o Perfil para mostrar o resultado
+  useEffect(() => { if (pendingLink()) nav.home('perfil', { silent: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const top = stack[stack.length - 1];
   const Screen = SCREENS[top.name];
   return (

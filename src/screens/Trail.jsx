@@ -18,7 +18,7 @@ export default function Trail({ nav }) {
   const [pick, setPick] = useState(false);
   const atlasRef = useRef(null);
   const atlas = atlasOpen(s);
-  const LOCKED = `Termine a unidade 1 da ${school.name} (${unitsOf(SCHOOL)[0]?.title}) para abrir os países.`;
+  const LOCKED = school.gate ? `Passe na Prova do básico da ${school.name} para abrir os países.` : `Termine a unidade 1 da ${school.name} (${unitsOf(SCHOOL)[0]?.title}) para abrir os países.`;
   const next = nextLesson(s);
   const unit = next?.unit || game.units[game.units.length - 1];
   const us = unitsOf(unit.country), ui = us.indexOf(unit), up = unitProgress(s, unit), co = countryBySlug[unit.country];
@@ -172,7 +172,7 @@ export default function Trail({ nav }) {
         <Sheet open={pick} onClose={() => setPick(false)}>
           <div className="t-reveal" style={{ paddingBottom: 6 }}>
             <h2 className="h1">Escolha a trilha</h2>
-            <p className="small muted" style={{ marginTop: 6 }}>Comece pela {school.name}. Os países abrem quando você terminar a primeira unidade.</p>
+            <p className="small muted" style={{ marginTop: 6 }}>Comece pela {school.name}. Os países abrem quando você passar na Prova do básico.</p>
             <div className="col" style={{ gap: 10, marginTop: 16 }}>
               {[school, ...countries].map(c => {
                 const open = countryUnlocked(s, c.slug), p = countryProgress(s, c.slug), on = c.slug === unit.country;
