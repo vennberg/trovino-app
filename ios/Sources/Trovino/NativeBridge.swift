@@ -18,7 +18,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
     /// Script injetado antes do jogo carregar: avisa que está dentro do app.
     static var userScript: WKUserScript {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-        let js = "window.__trovinoNative = { platform: 'ios', version: '\(version)' };"
+        let js = "window.__trovinoNative = { platform: 'ios', version: '\(version)', store: true };"
         return WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: false)
     }
 
@@ -46,6 +46,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
             Task { await Reminders.schedule(hour: hour, minute: minute, streak: streak, doneToday: doneToday) }
         case "notify-cancel":
             Reminders.cancel()
+        case "notify-at":
+            // avisos da adega: troca todos os pendentes por [{ id, at (segundos desde 1970), title, body }]
+            let items = body["items"] as? [[String: Any]] ?? []
+            Task { await Reminders.clear(prefix: "trovino-cellar-"); await Reminders.scheduleAt(items) }
+        case "notify-clear":
+            let prefix = body["prefix"] as? String ?? "trovino-cellar-"
+            Task { await Reminders.clear(prefix: prefix) }
         case "age-range":
             Task { reply(id, await ageRange()) }
         case "apple-signin":
@@ -59,6 +66,18 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
             Task {
                 if let back = await WebAuth.run(url: url, scheme: scheme) { reply(id, back) } else { reply(id, NSNull()) }
             }
+        // Trovino Premium (Store.swift)
+        case "iap-products":
+            Task { reply(id, await Store.shared.catalog()) }
+        case "iap-status":
+            Task { reply(id, await Store.shared.status()) }
+        case "iap-buy":
+            let product = body["product"] as? String ?? ""
+            Task { reply(id, ["result": await Store.shared.buy(product)]) }
+        case "iap-restore":
+            Task { await Store.shared.restore(); reply(id, await Store.shared.status()) }
+        case "iap-manage":
+            Task { await Store.shared.manage() }
         default:
             reply(id, NSNull())
         }
@@ -74,6 +93,22 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
             json = String(arr.dropFirst().dropLast()) // tira os colchetes: [valor] -> valor
         }
         webView.evaluateJavaScript("window.__trovinoNativeReply && window.__trovinoNativeReply(\(id), \(json))")
+    }
+
+    static func json(_ value: Any) -> String {
+        guard !(value is NSNull), JSONSerialization.isValidJSONObject([value]),
+              let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let arr = String(data: data, encoding: .utf8) else { return "null" }
+        return String(arr.dropFirst().dropLast())
+    }
+
+    /// Liga o aviso de mudança da assinatura (chamado quando a WebView é criada).
+    func startStore() {
+        Store.shared.onChange = { [weak self] status in
+            guard let web = self?.webView else { return }
+            web.evaluateJavaScript("window.__trovinoPremium && window.__trovinoPremium(\(NativeBridge.json(status)))")
+        }
+        Store.shared.start()
     }
 
     // MARK: vibração (Taptic Engine)
@@ -190,6 +225,33 @@ enum Reminders {
     static func cancel() {
         let ids = (0..<8).map { "\(prefix)\($0)" }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    /// Avisos em data marcada (adega): cada item vira uma notificação única no dia e hora pedidos.
+    static func scheduleAt(_ items: [[String: Any]]) async {
+        guard await status() == "granted" else { return }
+        let center = UNUserNotificationCenter.current()
+        let now = Date()
+        for item in items.prefix(20) {
+            guard let id = item["id"] as? String, id.hasPrefix("trovino-cellar-"),
+                  let secs = item["at"] as? Double ?? (item["at"] as? Int).map(Double.init) else { continue }
+            let when = Date(timeIntervalSince1970: secs)
+            guard when > now else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = item["title"] as? String ?? "Trovino"
+            content.body = item["body"] as? String ?? ""
+            content.sound = .default
+            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: when)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        }
+    }
+
+    /// Apaga os avisos pendentes que começam com o prefixo (ex.: todos os da adega, antes de reagendar).
+    static func clear(prefix: String) async {
+        let center = UNUserNotificationCenter.current()
+        let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
     }
 
     /// Agenda os próximos 7 dias (pula hoje se a lição do dia já foi feita).
