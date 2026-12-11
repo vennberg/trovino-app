@@ -1,5 +1,5 @@
 // Regras do jogo: XP, níveis, títulos, desbloqueios, vistos, carimbos e selos.
-import { SCHOOL, game, units, unitsOf, unitByCode, lessonIndex, regionBySlug } from './content.js';
+import { SCHOOL, countries, game, units, unitsOf, unitByCode, lessonIndex, regionBySlug } from './content.js';
 
 export const PASS = 80;
 export const XP = { correct: 10, combo: 2, perfect: 20, unit: 50, firstUnitFloor: 300 };
@@ -50,7 +50,7 @@ export const countryProgress = (s, c) => {
 };
 // Trilhas: a Escola do Vinho vem primeiro; os países abrem todos juntos quando a pessoa passa na prova do básico
 // (school.gate). Sem gate, vale o antigo: terminar a unidade 1 da escola.
-export const CHAIN = ['ar', 'br', 'cl'];
+export const CHAIN = countries.map(c => c.slug); // ar, br, cl e os países de src/data/paises
 export const TRACKS = [SCHOOL, ...CHAIN];
 export const atlasOpen = s => {
   const gate = game.school?.gate;

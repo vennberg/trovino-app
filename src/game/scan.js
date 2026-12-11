@@ -33,7 +33,7 @@ export const scanLabel = base64 => call({ action: 'scan', image: base64, mime: '
 export const rateScan = (scan_id, rating, note) => call({ action: 'rate', scan_id, rating, note });
 
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const COUNTRY = { argentina: 'ar', brasil: 'br', brazil: 'br', chile: 'cl' };
+const COUNTRY = { argentina: 'ar', brasil: 'br', brazil: 'br', chile: 'cl', portugal: 'pt' };
 
 /** O que o jogo tem a ensinar sobre este vinho: uva, região e a melhor lição para praticar. */
 export function learnFor(state, wine) {
