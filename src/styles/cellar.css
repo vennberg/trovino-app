@@ -96,3 +96,7 @@
 .cl-mini b { position: absolute; left: 3px; top: 17px; width: 24px; height: 45px; border-radius: 9px 9px 5px 5px; background: var(--bc); }
 .cl-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 99px; font: 600 11.5px var(--body); color: #fff; background: var(--pc); }
 .cl-qty { font: 700 14px var(--head); padding: 5px 9px; border-radius: 12px; background: var(--surface); }
+
+/* atalhos para Progresso e Ranking (saíram da barra de baixo) */
+.pz-link { border: 0; text-align: left; cursor: pointer; color: var(--ink); font: inherit; }
+.pz-link small { display: inline-flex; align-items: center; gap: 2px; }

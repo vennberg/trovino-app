@@ -101,6 +101,10 @@ export default function Profile({ nav }) {
               <span className="small muted row" style={{ gap: 6, marginTop: 8 }}><I.hourglass size={16} /> {t.next ? <span>Faltam <b>{(t.next.xp - s.xp).toLocaleString('pt-BR')} XP</b> para o grau <i>{t.next[g]}</i></span> : 'Topo da adega: Grand Cru.'}</span>
             </div>
           </motion.div>
+          <div className="pz-grid2" style={{ marginTop: 12 }}>
+            <button type="button" className="pz-stat lilac pz-link" onClick={e => nav.push('progresso', {}, { kind: 'iris', event: e })}><span className="pz-ico violet"><I.layers size={18} /></span><small>Progresso <I.chevron size={16} /></small><b className="num">{tot.lessons}<em> lições</em></b></button>
+            <button type="button" className="pz-stat mint pz-link" onClick={e => nav.push('ranking', {}, { kind: 'iris', event: e })}><span className="pz-ico teal"><I.medal size={18} /></span><small>Ranking <I.chevron size={16} /></small><b className="num">Liga</b></button>
+          </div>
         </section>
 
         <section style={{ marginTop: 24 }}>
