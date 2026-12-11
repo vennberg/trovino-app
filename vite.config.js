@@ -23,6 +23,8 @@ const fonts = () => ({
 export default defineConfig({
   base: './',
   plugins: [react(), fonts()],
-  build: { target: 'es2020', chunkSizeWarningLimit: 1400 },
+  // O jogo só vai para o app do iPhone: `npm run build:app` gera dist/jogar, que é copiado para Sources/Trovino/web.
+  // O site trovino.io (`npm run build`) publica só a página de apresentação e os documentos legais.
+  build: { target: 'es2020', chunkSizeWarningLimit: 1400, outDir: 'dist/jogar', emptyOutDir: true },
   server: { host: true, port: 5173 }
 });

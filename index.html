@@ -10,6 +10,10 @@
     <title>Trovino</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <!--FONTS: embutidas em public/fonts (funciona sem internet); ver vite.config.js e scripts/vendor-fonts.mjs-->
+    <script>
+      /* Os caminhos são relativos: /jogar sem a barra final quebraria os arquivos. */
+      if (/^https?:$/.test(location.protocol) && /\/jogar$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </head>
   <body>
