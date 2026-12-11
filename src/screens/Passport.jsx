@@ -94,7 +94,7 @@ export default function Passport({ nav }) {
                 <button className="btn" onClick={e => nav.push('country', { slug: sel }, { kind: 'iris', event: e })}><I.compass /> Acessar trilha de estudos</button>
               </div>
             )}
-            {!open && <p className="note" style={{ marginTop: 14 }}><I.lock size={20} /><span>{sel === 'br' ? 'Conclua a Argentina e passe no Desafio do Passaporte para abrir esta página.' : 'Conclua o Brasil para abrir esta página.'}</span></p>}
+            {!open && <p className="note" style={{ marginTop: 14 }}><I.lock size={20} /><span>Passe na Prova do básico da Escola do Vinho para abrir esta página.</span></p>}
           </motion.section>
         </AnimatePresence>
         <p className="moderation">Aprecie com moderação. Conteúdo educacional exclusivo para maiores de 18 anos.</p>

@@ -1,0 +1,4896 @@
+{
+ "countries": [
+  {
+   "slug": "pt",
+   "name": "Portugal",
+   "summary": "Pequeno no mapa e enorme em castas: Portugal tem mais de 250 uvas próprias, a primeira região demarcada do mundo (o Douro, em 1756) e três fortificados famosos, Porto, Madeira e Moscatel de Setúbal.",
+   "map": "pt",
+   "challenge": {
+    "lesson": "pt_passport_challenge",
+    "passThreshold": 80
+   },
+   "spots": [
+    {
+     "name": "Vinho Verde",
+     "slug": "pt_vinho_verde",
+     "x": 50,
+     "y": 21
+    },
+    {
+     "name": "Douro",
+     "slug": "pt_douro",
+     "x": 73,
+     "y": 22
+    },
+    {
+     "name": "Dão e Bairrada",
+     "slug": "pt_centro",
+     "x": 56,
+     "y": 38
+    },
+    {
+     "name": "Alentejo",
+     "slug": "pt_alentejo",
+     "x": 60,
+     "y": 62
+    },
+    {
+     "name": "Madeira e Açores",
+     "slug": "pt_ilhas",
+     "x": 15,
+     "y": 61
+    }
+   ],
+   "banner": {
+    "x": 25,
+    "y": 88.5,
+    "w": 50,
+    "h": 6,
+    "position": "bottom"
+   },
+   "article": "de",
+   "flag": "🇵🇹",
+   "world": {
+    "x": 44.5,
+    "y": 35.5
+   }
+  }
+ ],
+ "units": [
+  {
+   "code": "ptvv_unit_vinho_verde",
+   "country": "pt",
+   "region": "pt_vinho_verde",
+   "title": "Vinho Verde: o Minho atlântico",
+   "summary": "Primeira parada em Portugal: o noroeste chuvoso e verde, onde nasce o Vinho Verde. Não, o nome não tem nada a ver com uva verde.",
+   "map": "pt",
+   "pins": [
+    {
+     "type": "star",
+     "x": 44,
+     "y": 20
+    },
+    {
+     "type": "wine",
+     "x": 54,
+     "y": 21
+    },
+    {
+     "type": "lock",
+     "x": 49,
+     "y": 24.5
+    }
+   ],
+   "banner": {
+    "x": 25,
+    "y": 88.5,
+    "w": 50,
+    "h": 6,
+    "position": "bottom"
+   },
+   "host": "uva",
+   "lessons": [
+    {
+     "id": "ptvv_lesson_nome",
+     "kind": "core",
+     "title": "Verde de quê?",
+     "objective": "Você vai entender de onde vem o nome Vinho Verde e onde fica a região.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptvv_ex_01",
+       "type": "multiple_choice",
+       "prompt": "O \"verde\" de Vinho Verde se refere a quê?",
+       "explanation": "O Minho é verde o ano todo por causa da chuva do Atlântico, e o vinho era tradicionalmente bebido novo. As uvas são colhidas maduras, como em qualquer lugar.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "À região, verde e chuvosa, e à tradição de beber o vinho jovem"
+         },
+         {
+          "id": "b",
+          "text": "À cor do vinho, que é esverdeada"
+         },
+         {
+          "id": "c",
+          "text": "A uvas colhidas ainda verdes"
+         },
+         {
+          "id": "d",
+          "text": "A um corante natural"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde"
+       ]
+      },
+      {
+       "id": "ptvv_ex_02",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: existe Vinho Verde tinto e rosé, não só branco.",
+       "explanation": "Verdadeiro. Vinho Verde é o nome da região. No Brasil o branco é o mais conhecido, mas a região também faz tintos (de uva Vinhão, por exemplo), rosés e espumantes.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_wine_colors"
+       ]
+      },
+      {
+       "id": "ptvv_ex_03",
+       "type": "multiple_choice",
+       "prompt": "Em que parte de Portugal fica a região do Vinho Verde?",
+       "explanation": "É o Minho, no canto noroeste do país, colado na Galícia espanhola. Também é a maior região demarcada de Portugal.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "No noroeste, entre o rio Minho e o rio Douro"
+         },
+         {
+          "id": "b",
+          "text": "No sul, perto do Algarve"
+         },
+         {
+          "id": "c",
+          "text": "Na ilha da Madeira"
+         },
+         {
+          "id": "d",
+          "text": "No centro, perto de Lisboa"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde"
+       ]
+      },
+      {
+       "id": "ptvv_ex_04",
+       "type": "fill_blank",
+       "prompt": "Complete a frase.",
+       "explanation": "Em 1908. O Douro é bem mais antigo (1756), mas o Vinho Verde é o maior em área.",
+       "p": {
+        "text": "A região do Vinho Verde foi demarcada em ___.",
+        "blanks": [
+         {
+          "accept": [
+           "1908"
+          ],
+          "word_bank": [
+           "1756",
+           "1908",
+           "1990",
+           "2001"
+          ],
+          "case_sensitive": false
+         }
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_demarcated_region"
+       ]
+      },
+      {
+       "id": "ptvv_ex_05",
+       "type": "multiple_choice",
+       "prompt": "Como é o clima do Minho?",
+       "explanation": "Os ventos do Atlântico trazem muita chuva. Por isso a região é verde e os vinhos saem frescos e de álcool moderado.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Atlântico: ameno e muito chuvoso"
+         },
+         {
+          "id": "b",
+          "text": "Desértico, quase sem chuva"
+         },
+         {
+          "id": "c",
+          "text": "Tropical, quente o ano todo"
+         },
+         {
+          "id": "d",
+          "text": "Continental, com neve todo inverno"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_continental_vs_maritime",
+        "concept_rain_and_humidity"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Olá! Bora começar Portugal pelo canto mais verde do mapa.",
+      "outro": "Agora você sabe: verde é a paisagem, não a uva!"
+     }
+    },
+    {
+     "id": "ptvv_lesson_vinha",
+     "kind": "core",
+     "title": "Videira nas alturas",
+     "objective": "Você vai entender como a chuva e o granito moldam o vinhedo e o vinho do Minho.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptvv_ex_06",
+       "type": "multiple_choice",
+       "prompt": "Por que muitas videiras do Minho eram conduzidas bem altas, em latadas e até subindo em árvores?",
+       "explanation": "Com tanta chuva, uva perto do chão pega fungo. No alto, ventila melhor. E a terra de baixo ficava livre para milho e horta.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Para afastar os cachos da umidade do chão e deixar o vento secar a uva"
+         },
+         {
+          "id": "b",
+          "text": "Para facilitar o trabalho das cabras"
+         },
+         {
+          "id": "c",
+          "text": "Porque a lei obrigava"
+         },
+         {
+          "id": "d",
+          "text": "Para a uva pegar menos sol"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_training_systems",
+        "concept_rain_and_humidity"
+       ]
+      },
+      {
+       "id": "ptvv_ex_07",
+       "type": "multiple_choice",
+       "prompt": "Qual é o solo mais comum na região do Vinho Verde?",
+       "explanation": "Granito, que drena bem a água. O xisto é a marca do Douro, logo ao lado.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Granito"
+         },
+         {
+          "id": "b",
+          "text": "Xisto"
+         },
+         {
+          "id": "c",
+          "text": "Calcário"
+         },
+         {
+          "id": "d",
+          "text": "Areia de deserto"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_soil_types"
+       ]
+      },
+      {
+       "id": "ptvv_ex_08",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: o clima chuvoso ajuda o Vinho Verde a ter acidez alta e álcool moderado.",
+       "explanation": "Verdadeiro. Menos calor = menos açúcar na uva (logo, menos álcool) e mais acidez. É o que dá aquele frescor de \"mata a sede\".",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_acidity",
+        "concept_sugar_and_alcohol"
+       ]
+      },
+      {
+       "id": "ptvv_ex_09",
+       "type": "match_pairs",
+       "prompt": "Ligue a característica do Minho ao efeito no vinho.",
+       "explanation": "Clima, vento e solo trabalham juntos: é o terroir do Minho.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Muita chuva"
+          },
+          "right": {
+           "text": "Uvas com mais acidez"
+          }
+         },
+         {
+          "left": {
+           "text": "Vento do Atlântico"
+          },
+          "right": {
+           "text": "Cachos secos e sãos"
+          }
+         },
+         {
+          "left": {
+           "text": "Granito"
+          },
+          "right": {
+           "text": "Boa drenagem da água"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_terroir"
+       ]
+      },
+      {
+       "id": "ptvv_ex_10",
+       "type": "multiple_choice",
+       "prompt": "Muitos Vinhos Verdes têm uma leve \"agulha\" na boca. O que é isso?",
+       "explanation": "Antigamente vinha de uma fermentação que terminava na garrafa. Hoje, em muitos vinhos simples, o gás é adicionado para dar frescor. Não é um espumante.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um pouco de gás carbônico, que dá sensação de pequenas bolhas"
+         },
+         {
+          "id": "b",
+          "text": "Um defeito de rolha"
+         },
+         {
+          "id": "c",
+          "text": "Pedacinhos de casca"
+         },
+         {
+          "id": "d",
+          "text": "Excesso de álcool"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Chuva, vento e granito: segura o guarda-chuva que a gente vai pra vinha!",
+      "outro": "Videira nas alturas, uva sequinha. Que engenhoso!"
+     }
+    },
+    {
+     "id": "ptvv_lesson_uvas",
+     "kind": "core",
+     "title": "Alvarinho e Loureiro",
+     "objective": "Você vai conhecer as uvas brancas do Vinho Verde e com o que elas combinam.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptvv_ex_11",
+       "type": "multiple_choice",
+       "prompt": "Qual sub-região do Vinho Verde é a terra do Alvarinho?",
+       "explanation": "Monção e Melgaço, no extremo norte, na beira do rio Minho. Protegida por serras, é um pouco mais quente e seca, e o Alvarinho amadurece melhor.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Monção e Melgaço"
+         },
+         {
+          "id": "b",
+          "text": "Lima"
+         },
+         {
+          "id": "c",
+          "text": "Baixo Corgo"
+         },
+         {
+          "id": "d",
+          "text": "Vidigueira"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "ptvv_moncao_melgaco",
+        "alvarinho"
+       ]
+      },
+      {
+       "id": "ptvv_ex_12",
+       "type": "aroma_wheel",
+       "prompt": "Na roda de aromas, escolha 3 aromas típicos de um Alvarinho.",
+       "explanation": "Pêssego, cítricos e flor de laranjeira. Cereja preta e ameixa são frutas de tinto, e menta não é a marca do Alvarinho.",
+       "p": {
+        "pick": 3,
+        "min_correct": 2,
+        "wheel_root_slugs": [
+         "aroma_fruit",
+         "aroma_floral",
+         "aroma_herbal"
+        ],
+        "target_aroma_slugs": [
+         "aroma_peach",
+         "aroma_citrus",
+         "aroma_orange_blossom"
+        ],
+        "distractor_aroma_slugs": [
+         "aroma_black_cherry",
+         "aroma_mint",
+         "aroma_plum"
+        ]
+       },
+       "refs": [
+        "alvarinho",
+        "aroma_peach"
+       ]
+      },
+      {
+       "id": "ptvv_ex_13",
+       "type": "match_pairs",
+       "prompt": "Ligue a uva à sua característica.",
+       "explanation": "Três brancas, três jeitos. Muitos Vinhos Verdes são lotes delas.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Alvarinho"
+          },
+          "right": {
+           "text": "Pêssego e corpo, o \"rei\" de Monção"
+          }
+         },
+         {
+          "left": {
+           "text": "Loureiro"
+          },
+          "right": {
+           "text": "Muito floral, estrela do Lima"
+          }
+         },
+         {
+          "left": {
+           "text": "Arinto"
+          },
+          "right": {
+           "text": "Acidez altíssima, também chamada Pedernã"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "alvarinho",
+        "loureiro",
+        "arinto"
+       ]
+      },
+      {
+       "id": "ptvv_ex_14",
+       "type": "pairing_choice",
+       "prompt": "Um Vinho Verde branco jovem vai melhor com...",
+       "explanation": "Branco leve e ácido com peixe e marisco é casamento clássico do litoral português. No Brasil, vale para moqueca leve e casquinha de siri.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Sardinha assada e frutos do mar",
+          "entity_slug": "seafood"
+         },
+         {
+          "id": "b",
+          "text": "Costela no bafo"
+         },
+         {
+          "id": "c",
+          "text": "Pudim de leite"
+         }
+        ],
+        "subject_slug": "alvarinho",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "alvarinho",
+        "seafood",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "ptvv_ex_15",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: o Alvarinho de Monção e Melgaço pode envelhecer bem por alguns anos.",
+       "explanation": "Verdadeiro. Apesar da fama de \"vinho para beber jovem\", os melhores Alvarinhos ganham complexidade com o tempo na garrafa.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "alvarinho",
+        "ptvv_moncao_melgaco",
+        "concept_bottle_aging"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Hora de provar! Hoje tem Alvarinho e Loureiro na taça.",
+      "outro": "Verde no passaporte! Primeiro visto de Portugal, ora pois."
+     }
+    }
+   ]
+  },
+  {
+   "code": "ptdo_unit_douro_porto",
+   "country": "pt",
+   "region": "pt_douro",
+   "title": "Douro: o rio do Porto",
+   "summary": "O vale mais famoso de Portugal: encostas de xisto em degraus, a primeira região demarcada do mundo e o Vinho do Porto.",
+   "map": "pt",
+   "pins": [
+    {
+     "type": "star",
+     "x": 64,
+     "y": 23
+    },
+    {
+     "type": "wine",
+     "x": 73,
+     "y": 21
+    },
+    {
+     "type": "lock",
+     "x": 83,
+     "y": 22
+    }
+   ],
+   "banner": {
+    "x": 25,
+    "y": 88.5,
+    "w": 50,
+    "h": 6,
+    "position": "bottom"
+   },
+   "host": "barril",
+   "lessons": [
+    {
+     "id": "ptdo_lesson_vale",
+     "kind": "core",
+     "title": "O vale de degraus",
+     "objective": "Você vai entender a paisagem do Douro e por que ela é Patrimônio da Humanidade.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptdo_ex_01",
+       "type": "multiple_choice",
+       "prompt": "Qual é o solo típico das encostas do Douro?",
+       "explanation": "O xisto se parte em lâminas. As raízes entram pelas fendas atrás de água, e a rocha guarda o calor do dia.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Xisto, uma rocha em lâminas que racha e deixa a raiz descer"
+         },
+         {
+          "id": "b",
+          "text": "Areia de praia"
+         },
+         {
+          "id": "c",
+          "text": "Argila vermelha"
+         },
+         {
+          "id": "d",
+          "text": "Cinza vulcânica"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_douro",
+        "concept_soil_types",
+        "concept_vine_stress"
+       ]
+      },
+      {
+       "id": "ptdo_ex_02",
+       "type": "multiple_choice",
+       "prompt": "Por que as vinhas do Douro são plantadas em socalcos (degraus)?",
+       "explanation": "Ao longo de séculos, os durienses quebraram xisto e ergueram muros de pedra à mão. Muita colheita ainda é manual.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "As encostas são tão íngremes que só dá para plantar fazendo degraus"
+         },
+         {
+          "id": "b",
+          "text": "Para enfeitar a paisagem"
+         },
+         {
+          "id": "c",
+          "text": "Por causa das enchentes do rio"
+         },
+         {
+          "id": "d",
+          "text": "Para colher com máquina"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_douro",
+        "concept_human_hand",
+        "concept_hand_vs_machine"
+       ]
+      },
+      {
+       "id": "ptdo_ex_03",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: o Alto Douro Vinhateiro é Patrimônio Mundial da UNESCO.",
+       "explanation": "Verdadeiro, desde 2001: uma paisagem moldada pelo homem para fazer vinho durante quase dois mil anos.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_douro"
+       ]
+      },
+      {
+       "id": "ptdo_ex_04",
+       "type": "ordering",
+       "prompt": "Ordene as três sub-regiões do Douro de OESTE (perto do mar) para LESTE (perto da Espanha).",
+       "explanation": "Quanto mais para leste, mais longe do Atlântico: menos chuva e mais calor.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Baixo Corgo"
+         },
+         {
+          "id": "i1",
+          "text": "Cima Corgo"
+         },
+         {
+          "id": "i2",
+          "text": "Douro Superior"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2"
+        ]
+       },
+       "refs": [
+        "ptdo_baixo_corgo",
+        "ptdo_cima_corgo",
+        "ptdo_douro_superior"
+       ]
+      },
+      {
+       "id": "ptdo_ex_05",
+       "type": "match_pairs",
+       "prompt": "Ligue a sub-região à sua característica.",
+       "explanation": "Três Douros num só vale.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Baixo Corgo"
+          },
+          "right": {
+           "text": "A mais chuvosa, perto da Régua"
+          }
+         },
+         {
+          "left": {
+           "text": "Cima Corgo"
+          },
+          "right": {
+           "text": "O coração do Douro, em volta do Pinhão"
+          }
+         },
+         {
+          "left": {
+           "text": "Douro Superior"
+          },
+          "right": {
+           "text": "A mais quente e seca"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "ptdo_baixo_corgo",
+        "ptdo_cima_corgo",
+        "ptdo_douro_superior"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Segura no corrimão: o Douro é só ladeira!",
+      "outro": "Degrau por degrau, você subiu o vale inteiro."
+     }
+    },
+    {
+     "id": "ptdo_lesson_porto",
+     "kind": "core",
+     "title": "Como nasce o Porto",
+     "objective": "Você vai entender o que é um vinho fortificado e como se faz o Vinho do Porto.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptdo_ex_06",
+       "type": "multiple_choice",
+       "prompt": "O que torna o Vinho do Porto doce e forte?",
+       "explanation": "A aguardente (álcool de uva) mata as leveduras. O açúcar que elas ainda não comeram fica no vinho, e o álcool sobe para perto de 20%.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Aguardente vínica é adicionada no meio da fermentação, que para e deixa açúcar natural da uva"
+         },
+         {
+          "id": "b",
+          "text": "Açúcar é adicionado no fim"
+         },
+         {
+          "id": "c",
+          "text": "A uva é seca ao sol antes"
+         },
+         {
+          "id": "d",
+          "text": "Ele é destilado como cachaça"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_douro",
+        "concept_fortified_wine",
+        "concept_fermentation",
+        "concept_yeast"
+       ]
+      },
+      {
+       "id": "ptdo_ex_07",
+       "type": "ordering",
+       "prompt": "Ordene os passos para fazer um Vinho do Porto.",
+       "explanation": "O segredo está no terceiro passo: o momento de parar a fermentação define quanto açúcar fica.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Colher as uvas no Douro"
+         },
+         {
+          "id": "i1",
+          "text": "Pisar e fermentar o mosto"
+         },
+         {
+          "id": "i2",
+          "text": "Adicionar aguardente para parar a fermentação"
+         },
+         {
+          "id": "i3",
+          "text": "Envelhecer em madeira ou garrafa"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2",
+         "i3"
+        ]
+       },
+       "refs": [
+        "concept_fortified_wine",
+        "concept_harvest"
+       ]
+      },
+      {
+       "id": "ptdo_ex_08",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: em algumas quintas do Douro, as uvas ainda são pisadas a pé em lagares de pedra.",
+       "explanation": "Verdadeiro. A pisa a pé extrai cor e taninos de forma suave. Hoje também há \"lagares robóticos\" que imitam o pé.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_douro",
+        "concept_crush_and_destem",
+        "concept_maceration"
+       ]
+      },
+      {
+       "id": "ptdo_ex_09",
+       "type": "multiple_choice",
+       "prompt": "Onde o Vinho do Porto era tradicionalmente envelhecido e de onde era embarcado?",
+       "explanation": "O vinho descia o rio nos barcos rabelos até Gaia, na foz do Douro. Daí o nome: Vinho do Porto, a cidade de onde saía para o mundo.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Nos armazéns de Vila Nova de Gaia, em frente à cidade do Porto"
+         },
+         {
+          "id": "b",
+          "text": "Em Lisboa"
+         },
+         {
+          "id": "c",
+          "text": "Na ilha da Madeira"
+         },
+         {
+          "id": "d",
+          "text": "Em Londres"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_douro"
+       ]
+      },
+      {
+       "id": "ptdo_ex_10",
+       "type": "multiple_choice",
+       "prompt": "Quais uvas são as estrelas do Porto e dos tintos do Douro?",
+       "explanation": "O Douro autoriza dezenas de castas, quase todas portuguesas. Essas três são as mais conhecidas e costumam ir juntas no lote.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Touriga Nacional, Touriga Franca e Tinta Roriz"
+         },
+         {
+          "id": "b",
+          "text": "Cabernet, Merlot e Malbec"
+         },
+         {
+          "id": "c",
+          "text": "Alvarinho e Loureiro"
+         },
+         {
+          "id": "d",
+          "text": "Moscatel e Chardonnay"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "touriga_nacional",
+        "touriga_franca",
+        "tinta_roriz",
+        "concept_native_grapes"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Hoje a gente vai ver o vinho mais famoso de Portugal nascer. Arregaça a calça!",
+      "outro": "Porto feito! Pausa pra um calicezinho?"
+     }
+    },
+    {
+     "id": "ptdo_lesson_estilos",
+     "kind": "core",
+     "title": "Ruby, Tawny e Vintage",
+     "objective": "Você vai distinguir os estilos de Vinho do Porto e saber com o que servir cada um.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptdo_ex_11",
+       "type": "match_pairs",
+       "prompt": "Ligue o estilo de Porto ao jeito dele.",
+       "explanation": "Ruby guarda a fruta; Tawny troca fruta por notas de madeira e tempo.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Ruby"
+          },
+          "right": {
+           "text": "Jovem, cor de rubi, fruta vermelha"
+          }
+         },
+         {
+          "left": {
+           "text": "Tawny"
+          },
+          "right": {
+           "text": "Envelhecido em madeira, cor de âmbar, nozes e caramelo"
+          }
+         },
+         {
+          "left": {
+           "text": "Vintage"
+          },
+          "right": {
+           "text": "De um ano excepcional, envelhece na garrafa por décadas"
+          }
+         },
+         {
+          "left": {
+           "text": "Porto Branco"
+          },
+          "right": {
+           "text": "De uvas brancas; vai bem com água tônica"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "concept_port_styles",
+        "concept_oxidation"
+       ]
+      },
+      {
+       "id": "ptdo_ex_12",
+       "type": "multiple_choice",
+       "prompt": "O que quer dizer \"20 anos\" no rótulo de um Porto Tawny?",
+       "explanation": "É a idade média do estilo, aprovada por uma câmara de provadores. Existem 10, 20, 30 e 40 anos.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "A idade média dos vinhos do lote, que ficaram muito tempo em madeira"
+         },
+         {
+          "id": "b",
+          "text": "Que o vinho foi engarrafado há exatamente 20 anos"
+         },
+         {
+          "id": "c",
+          "text": "Que precisa esperar 20 anos para abrir"
+         },
+         {
+          "id": "d",
+          "text": "A idade da videira"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "concept_port_styles",
+        "concept_oak_barrel"
+       ]
+      },
+      {
+       "id": "ptdo_ex_13",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: todo Vinho do Porto com ano no rótulo é um Vintage.",
+       "explanation": "Falso. LBV (Late Bottled Vintage) e Colheita também têm ano. O Vintage é de um ano declarado excepcional, engarrafado jovem e feito para envelhecer na garrafa.",
+       "p": {
+        "answer": false
+       },
+       "refs": [
+        "concept_port_styles",
+        "concept_vintage"
+       ]
+      },
+      {
+       "id": "ptdo_ex_14",
+       "type": "pairing_choice",
+       "prompt": "Qual sobremesa combina melhor com um Porto Tawny 10 anos?",
+       "explanation": "As notas de caramelo e nozes do Tawny conversam com doces de ovos e amêndoas. Ruby e LBV preferem chocolate amargo.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Doce de ovos, como pastel de nata ou toucinho do céu"
+         },
+         {
+          "id": "b",
+          "text": "Salada verde"
+         },
+         {
+          "id": "c",
+          "text": "Sushi"
+         }
+        ],
+        "subject_slug": "touriga_franca",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "concept_port_styles",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "ptdo_ex_15",
+       "type": "aroma_wheel",
+       "prompt": "Na roda de aromas, escolha 3 aromas de um Porto Tawny envelhecido.",
+       "explanation": "Caramelo, figo seco e café vêm do tempo em madeira. Maçã verde, maracujá e morango fresco são aromas de vinho jovem.",
+       "p": {
+        "pick": 3,
+        "min_correct": 2,
+        "wheel_root_slugs": [
+         "aroma_sweet_roast",
+         "aroma_fruit",
+         "aroma_spice"
+        ],
+        "target_aroma_slugs": [
+         "aroma_caramel",
+         "aroma_dried_fig",
+         "aroma_coffee"
+        ],
+        "distractor_aroma_slugs": [
+         "aroma_green_apple",
+         "aroma_passion_fruit",
+         "aroma_strawberry"
+        ]
+       },
+       "refs": [
+        "concept_port_styles",
+        "concept_oxidation"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Ruby, Tawny, Vintage... parece nome de cavalo de corrida, mas é Porto!",
+      "outro": "Agora você pede Porto sem gaguejar. Visto do Douro carimbado!"
+     }
+    }
+   ]
+  },
+  {
+   "code": "ptce_unit_dao_bairrada",
+   "country": "pt",
+   "region": "pt_centro",
+   "title": "Dão e Bairrada: o centro elegante",
+   "summary": "Duas vizinhas de personalidade forte: o Dão, de granito e serras, berço da Touriga Nacional; e a Bairrada, da uva Baga, dos espumantes e do leitão.",
+   "map": "pt",
+   "pins": [
+    {
+     "type": "star",
+     "x": 62,
+     "y": 33.5
+    },
+    {
+     "type": "wine",
+     "x": 47,
+     "y": 41.5
+    },
+    {
+     "type": "lock",
+     "x": 57,
+     "y": 39
+    }
+   ],
+   "banner": {
+    "x": 25,
+    "y": 88.5,
+    "w": 50,
+    "h": 6,
+    "position": "bottom"
+   },
+   "host": "taca",
+   "lessons": [
+    {
+     "id": "ptce_lesson_dao",
+     "kind": "core",
+     "title": "Dão, o planalto entre serras",
+     "objective": "Você vai entender o terroir do Dão e suas uvas.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptce_ex_01",
+       "type": "multiple_choice",
+       "prompt": "O que protege os vinhedos do Dão?",
+       "explanation": "As serras seguram parte da chuva do Atlântico e do calor do interior. O resultado são verões quentes de dia e noites frescas.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um anel de serras, como a da Estrela e a do Caramulo"
+         },
+         {
+          "id": "b",
+          "text": "Um grande lago"
+         },
+         {
+          "id": "c",
+          "text": "O mar logo ao lado"
+         },
+         {
+          "id": "d",
+          "text": "Nada: é uma planície aberta"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "concept_diurnal_range"
+       ]
+      },
+      {
+       "id": "ptce_ex_02",
+       "type": "multiple_choice",
+       "prompt": "Qual é o solo dominante no Dão?",
+       "explanation": "Granito arenoso, pobre e que drena bem. Videira com pouca comida produz menos, mas uvas mais concentradas.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Granito"
+         },
+         {
+          "id": "b",
+          "text": "Xisto"
+         },
+         {
+          "id": "c",
+          "text": "Calcário"
+         },
+         {
+          "id": "d",
+          "text": "Basalto"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "concept_soil_types",
+        "concept_vine_stress"
+       ]
+      },
+      {
+       "id": "ptce_ex_03",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: muitos especialistas consideram o Dão o berço da Touriga Nacional.",
+       "explanation": "Verdadeiro. Ali ela dá tintos perfumados, de violeta e fruta escura, com mais frescor que no Douro.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_dao",
+        "touriga_nacional"
+       ]
+      },
+      {
+       "id": "ptce_ex_04",
+       "type": "multiple_choice",
+       "prompt": "Qual é a grande uva branca do Dão?",
+       "explanation": "O Encruzado dá brancos de textura cremosa e boa acidez, que vão bem com ou sem barrica.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Encruzado"
+         },
+         {
+          "id": "b",
+          "text": "Alvarinho"
+         },
+         {
+          "id": "c",
+          "text": "Antão Vaz"
+         },
+         {
+          "id": "d",
+          "text": "Chardonnay"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "encruzado"
+       ]
+      },
+      {
+       "id": "ptce_ex_05",
+       "type": "multiple_choice",
+       "prompt": "Como costuma ser um tinto do Dão?",
+       "explanation": "Granito, altitude e noites frescas dão tintos mais finos que potentes. Há quem compare o Dão à Borgonha portuguesa.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Elegante, perfumado e de boa acidez"
+         },
+         {
+          "id": "b",
+          "text": "Doce e fortificado"
+         },
+         {
+          "id": "c",
+          "text": "Muito leve e com gás"
+         },
+         {
+          "id": "d",
+          "text": "Pesado, alcoólico e sem acidez"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "touriga_nacional",
+        "concept_acidity",
+        "concept_body"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Do Douro pro Dão: troca o xisto pelo granito e vem comigo!",
+      "outro": "Dão no papo. Elegância é com ele mesmo."
+     }
+    },
+    {
+     "id": "ptce_lesson_bairrada",
+     "kind": "core",
+     "title": "Bairrada, Baga e borbulhas",
+     "objective": "Você vai conhecer a Bairrada, sua uva difícil e seus espumantes.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptce_ex_06",
+       "type": "multiple_choice",
+       "prompt": "Qual uva tinta é o símbolo da Bairrada?",
+       "explanation": "A Baga tem casca fina, acidez alta e muito tanino. Jovem, pode ser dura; com tempo, fica elegante e complexa.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Baga"
+         },
+         {
+          "id": "b",
+          "text": "Touriga Nacional"
+         },
+         {
+          "id": "c",
+          "text": "Merlot"
+         },
+         {
+          "id": "d",
+          "text": "Alicante Bouschet"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_bairrada",
+        "baga",
+        "concept_tannin"
+       ]
+      },
+      {
+       "id": "ptce_ex_07",
+       "type": "multiple_choice",
+       "prompt": "Como são os solos e o clima da Bairrada?",
+       "explanation": "Mais perto do mar que o Dão, a Bairrada é mais fresca e úmida. Solos de argila e calcário seguram a acidez.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Argila e calcário, com clima atlântico e úmido"
+         },
+         {
+          "id": "b",
+          "text": "Xisto e clima desértico"
+         },
+         {
+          "id": "c",
+          "text": "Areia vulcânica e calor tropical"
+         },
+         {
+          "id": "d",
+          "text": "Granito de montanha e neve"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_bairrada",
+        "concept_soil_types",
+        "concept_continental_vs_maritime"
+       ]
+      },
+      {
+       "id": "ptce_ex_08",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: a Bairrada é uma das regiões de espumante mais tradicionais de Portugal.",
+       "explanation": "Verdadeiro. Acidez alta é ótima base para espumante, e a região faz espumantes pelo método tradicional (segunda fermentação na garrafa).",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_bairrada",
+        "sparkling_traditional"
+       ]
+      },
+      {
+       "id": "ptce_ex_09",
+       "type": "pairing_choice",
+       "prompt": "O prato mais famoso da Bairrada é o leitão assado. Qual vinho os bairradinos costumam servir com ele?",
+       "explanation": "A borbulha e a acidez \"limpam\" a gordura e a pele crocante. É a mesma lógica de espumante com feijoada.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Espumante da Bairrada"
+         },
+         {
+          "id": "b",
+          "text": "Porto Tawny"
+         },
+         {
+          "id": "c",
+          "text": "Moscatel doce"
+         }
+        ],
+        "subject_slug": "baga",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_bairrada",
+        "sparkling_traditional",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "ptce_ex_10",
+       "type": "match_pairs",
+       "prompt": "Ligue a vizinha à sua marca.",
+       "explanation": "Vizinhas, mas bem diferentes: uma de montanha, outra perto do mar.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Dão"
+          },
+          "right": {
+           "text": "Granito, serras, Touriga Nacional e Encruzado"
+          }
+         },
+         {
+          "left": {
+           "text": "Bairrada"
+          },
+          "right": {
+           "text": "Argila e calcário, Baga e espumante"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "pt_bairrada"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Leitão, espumante e uma uva de gênio difícil. Bem-vindo à Bairrada!",
+      "outro": "Borbulhas e Baga dominadas. Saúde!"
+     }
+    },
+    {
+     "id": "ptce_lesson_rotulo",
+     "kind": "core",
+     "title": "Lendo o rótulo português",
+     "objective": "Você vai entender os termos DOC, Vinho Regional, Reserva e Garrafeira.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptce_ex_11",
+       "type": "match_pairs",
+       "prompt": "Ligue o termo do rótulo ao que ele significa.",
+       "explanation": "Hoje a Europa chama a DOC de DOP e o Vinho Regional de IGP. Os termos tradicionais continuam nos rótulos.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "DOC"
+          },
+          "right": {
+           "text": "Denominação de Origem: região demarcada com as regras mais rígidas"
+          }
+         },
+         {
+          "left": {
+           "text": "Vinho Regional"
+          },
+          "right": {
+           "text": "Indicação Geográfica: área maior, regras mais flexíveis"
+          }
+         },
+         {
+          "left": {
+           "text": "Vinho"
+          },
+          "right": {
+           "text": "Sem região indicada no rótulo"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "concept_wine_label",
+        "concept_demarcated_region"
+       ]
+      },
+      {
+       "id": "ptce_ex_12",
+       "type": "multiple_choice",
+       "prompt": "Em Portugal, o que costuma indicar \"Garrafeira\" no rótulo?",
+       "explanation": "Garrafeira exige envelhecimento mais longo, em madeira e em garrafa, do que um Reserva. É um termo bem português.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um vinho de qualidade que passou mais tempo envelhecendo antes de ser vendido"
+         },
+         {
+          "id": "b",
+          "text": "Um vinho vendido só em garrafeiras (lojas)"
+         },
+         {
+          "id": "c",
+          "text": "Um vinho de garrafão"
+         },
+         {
+          "id": "d",
+          "text": "Um vinho sem álcool"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "concept_wine_label",
+        "concept_bottle_aging"
+       ]
+      },
+      {
+       "id": "ptce_ex_13",
+       "type": "label_identify",
+       "prompt": "Leia o rótulo ilustrado. O que ele diz sobre o vinho?",
+       "explanation": "\"Dão DOC\" diz a região; \"Reserva\", que tem qualidade e estágio acima do básico; Touriga Nacional, a uva principal.",
+       "p": {
+        "label": {
+         "render": "generic_illustrated",
+         "wine_text": "Dão DOC · Reserva · Tinto",
+         "grape_text": "Touriga Nacional",
+         "producer_text": "Quinta ilustrativa",
+         "uses_real_logo": false
+        },
+        "options": [
+         {
+          "id": "a",
+          "text": "Tinto do Dão, região demarcada, com mais estágio que o vinho básico"
+         },
+         {
+          "id": "b",
+          "text": "Branco doce da Bairrada"
+         },
+         {
+          "id": "c",
+          "text": "Vinho do Porto Tawny"
+         }
+        ],
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "touriga_nacional",
+        "concept_wine_label"
+       ]
+      },
+      {
+       "id": "ptce_ex_14",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: em Portugal, \"casta\" é o mesmo que variedade de uva.",
+       "explanation": "Verdadeiro. Você vai ver \"castas\" em muitos rótulos e fichas portuguesas.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "concept_native_grapes",
+        "concept_grape_variety"
+       ]
+      },
+      {
+       "id": "ptce_ex_15",
+       "type": "multiple_choice",
+       "prompt": "Por que muitos vinhos portugueses são lotes (misturas) de várias castas?",
+       "explanation": "Vinhas antigas tinham várias castas misturadas no mesmo talhão. Hoje o lote é uma escolha de estilo, e também há ótimos varietais.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "É uma tradição antiga: cada casta acrescenta algo, como cor, aroma ou acidez"
+         },
+         {
+          "id": "b",
+          "text": "Porque é proibido fazer vinho de uma uva só"
+         },
+         {
+          "id": "c",
+          "text": "Para esconder defeitos"
+         },
+         {
+          "id": "d",
+          "text": "Porque as uvas são todas iguais"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "concept_native_grapes",
+        "concept_grape_variety"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Pega o rótulo e lê comigo, que português de Portugal tem pegadinha!",
+      "outro": "Rótulo lido, palavra por palavra. Visto do centro garantido!"
+     }
+    }
+   ]
+  },
+  {
+   "code": "ptal_unit_alentejo",
+   "country": "pt",
+   "region": "pt_alentejo",
+   "title": "Alentejo: sol, cortiça e talha",
+   "summary": "O sul de Portugal: planícies quentes, sobreiros a perder de vista, tintos macios e um jeito romano de fazer vinho que nunca parou.",
+   "map": "pt",
+   "pins": [
+    {
+     "type": "star",
+     "x": 55,
+     "y": 56
+    },
+    {
+     "type": "wine",
+     "x": 66,
+     "y": 62
+    },
+    {
+     "type": "lock",
+     "x": 58,
+     "y": 70
+    }
+   ],
+   "banner": {
+    "x": 25,
+    "y": 88.5,
+    "w": 50,
+    "h": 6,
+    "position": "bottom"
+   },
+   "host": "rolha",
+   "lessons": [
+    {
+     "id": "ptal_lesson_planicie",
+     "kind": "core",
+     "title": "A planície quente",
+     "objective": "Você vai entender o clima do Alentejo e o estilo dos seus vinhos.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptal_ex_01",
+       "type": "multiple_choice",
+       "prompt": "Como é o clima do Alentejo?",
+       "explanation": "É o sul de Portugal, longe do frio atlântico do norte. O sol amadurece bem as uvas, e muitas vinhas precisam de irrigação.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Quente e seco no verão, com pouca chuva"
+         },
+         {
+          "id": "b",
+          "text": "Frio e chuvoso o ano todo"
+         },
+         {
+          "id": "c",
+          "text": "Tropical úmido"
+         },
+         {
+          "id": "d",
+          "text": "Com neve no verão"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_sun_and_heat",
+        "concept_irrigation"
+       ]
+      },
+      {
+       "id": "ptal_ex_02",
+       "type": "multiple_choice",
+       "prompt": "Que estilo de tinto o calor do Alentejo costuma dar?",
+       "explanation": "Uva bem madura = mais açúcar (logo, mais álcool) e fruta mais doce. São vinhos fáceis de gostar, o que explica a fama no Brasil.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Tintos de fruta madura, macios e encorpados"
+         },
+         {
+          "id": "b",
+          "text": "Tintos muito leves e ácidos"
+         },
+         {
+          "id": "c",
+          "text": "Só vinhos doces"
+         },
+         {
+          "id": "d",
+          "text": "Tintos com gás"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_ripeness",
+        "concept_body"
+       ]
+      },
+      {
+       "id": "ptal_ex_03",
+       "type": "multiple_choice",
+       "prompt": "Qual uva tinta, de polpa também tinta, virou um símbolo do Alentejo?",
+       "explanation": "A Alicante Bouschet é \"tintureira\": até o suco é escuro. Dá vinhos de cor intensa e fruta preta.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Alicante Bouschet"
+         },
+         {
+          "id": "b",
+          "text": "Pinot Noir"
+         },
+         {
+          "id": "c",
+          "text": "Baga"
+         },
+         {
+          "id": "d",
+          "text": "Touriga Franca"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "alicante_bouschet",
+        "concept_skin_vs_pulp"
+       ]
+      },
+      {
+       "id": "ptal_ex_04",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: Aragonez, no Alentejo, é a mesma uva que a Tinta Roriz do Douro e a Tempranillo da Espanha.",
+       "explanation": "Verdadeiro. Mesma uva, três nomes. Por isso vale ler a ficha: o nome muda de região para região.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "tinta_roriz",
+        "concept_grape_variety"
+       ]
+      },
+      {
+       "id": "ptal_ex_05",
+       "type": "multiple_choice",
+       "prompt": "Qual uva branca é típica do Alentejo, sobretudo da Vidigueira?",
+       "explanation": "O Antão Vaz aguenta bem o calor e dá brancos de fruta tropical. Costuma ir em lote com Arinto, que traz acidez.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Antão Vaz"
+         },
+         {
+          "id": "b",
+          "text": "Alvarinho"
+         },
+         {
+          "id": "c",
+          "text": "Encruzado"
+         },
+         {
+          "id": "d",
+          "text": "Loureiro"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "antao_vaz",
+        "arinto",
+        "ptal_vidigueira"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Chapéu e protetor solar: o Alentejo é quente, rapaz!",
+      "outro": "Planície explorada sem insolação. Boa!"
+     }
+    },
+    {
+     "id": "ptal_lesson_talha",
+     "kind": "core",
+     "title": "O vinho de talha",
+     "objective": "Você vai conhecer a tradição milenar do vinho fermentado em grandes potes de barro.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptal_ex_06",
+       "type": "multiple_choice",
+       "prompt": "O que é uma talha no Alentejo?",
+       "explanation": "As talhas podem ter mais de mil litros. A técnica vem do tempo dos romanos e nunca deixou de ser usada no Alentejo.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um grande pote de barro onde o vinho fermenta, como uma ânfora"
+         },
+         {
+          "id": "b",
+          "text": "Um tipo de barril de carvalho"
+         },
+         {
+          "id": "c",
+          "text": "Uma garrafa de vidro grande"
+         },
+         {
+          "id": "d",
+          "text": "Um tanque de inox"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_amphora_clay"
+       ]
+      },
+      {
+       "id": "ptal_ex_07",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: a tradição de fazer vinho em talha no Alentejo vem da época romana.",
+       "explanation": "Verdadeiro. Por cerca de dois mil anos, famílias e tabernas alentejanas fizeram vinho em talha para consumo próprio.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_amphora_clay"
+       ]
+      },
+      {
+       "id": "ptal_ex_08",
+       "type": "multiple_choice",
+       "prompt": "Por que as talhas costumam ser revestidas por dentro com \"pez\" (uma resina)?",
+       "explanation": "O barro tem poros. A camada de pez, feita com resinas, impermeabiliza a talha e cada produtor tem sua receita.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Para vedar o barro, que é poroso, e o vinho não vazar"
+         },
+         {
+          "id": "b",
+          "text": "Para adoçar o vinho"
+         },
+         {
+          "id": "c",
+          "text": "Para deixar o vinho azul"
+         },
+         {
+          "id": "d",
+          "text": "Para esquentar o vinho"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "concept_amphora_clay"
+       ]
+      },
+      {
+       "id": "ptal_ex_09",
+       "type": "ordering",
+       "prompt": "Ordene o caminho do vinho de talha.",
+       "explanation": "As cascas no fundo funcionam como um filtro natural na hora de tirar o vinho.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Uvas esmagadas vão para a talha"
+         },
+         {
+          "id": "i1",
+          "text": "O vinho fermenta junto com cascas e engaços"
+         },
+         {
+          "id": "i2",
+          "text": "As cascas descem e formam uma camada no fundo"
+         },
+         {
+          "id": "i3",
+          "text": "O vinho é tirado por uma torneira no pé da talha"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2",
+         "i3"
+        ]
+       },
+       "refs": [
+        "concept_amphora_clay",
+        "concept_maceration"
+       ]
+      },
+      {
+       "id": "ptal_ex_10",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: vinho de talha só pode ser tinto.",
+       "explanation": "Falso. Existem talhas de branco, tinto e \"petroleiro\" (mistura de uvas brancas e tintas). Branco de talha, fermentado com as cascas, fica parecido com um vinho laranja.",
+       "p": {
+        "answer": false
+       },
+       "refs": [
+        "concept_amphora_clay",
+        "concept_orange_wine"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Um pote de barro do tamanho de um armário. Bora ver por dentro!",
+      "outro": "Talha desvendada. Os romanos aprovariam!"
+     }
+    },
+    {
+     "id": "ptal_lesson_cortica",
+     "kind": "core",
+     "title": "Cortiça e mesa alentejana",
+     "objective": "Você vai ligar o Alentejo à rolha de cortiça e aos pratos da região.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptal_ex_11",
+       "type": "multiple_choice",
+       "prompt": "O montado alentejano é cheio de sobreiros. O que se tira dessas árvores?",
+       "explanation": "A casca do sobreiro é a cortiça. Ela é retirada sem cortar a árvore, que vive mais de cem anos. Portugal é o maior produtor de cortiça do mundo.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "A cortiça, matéria-prima das rolhas"
+         },
+         {
+          "id": "b",
+          "text": "Uvas"
+         },
+         {
+          "id": "c",
+          "text": "Azeitonas"
+         },
+         {
+          "id": "d",
+          "text": "Castanhas"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_cork_vs_screwcap"
+       ]
+      },
+      {
+       "id": "ptal_ex_12",
+       "type": "fill_blank",
+       "prompt": "Complete a frase.",
+       "explanation": "A cada 9 anos, mais ou menos. É preciso esperar a casca crescer de novo.",
+       "p": {
+        "text": "A cortiça é tirada do sobreiro a cada ___ anos, sem derrubar a árvore.",
+        "blanks": [
+         {
+          "accept": [
+           "9",
+           "nove"
+          ],
+          "word_bank": [
+           "2",
+           "9",
+           "30",
+           "100"
+          ],
+          "case_sensitive": false
+         }
+        ]
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_cork_vs_screwcap"
+       ]
+      },
+      {
+       "id": "ptal_ex_13",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: tirar a cortiça mata o sobreiro.",
+       "explanation": "Falso. Só a casca externa sai; a árvore continua viva e produzindo. Por isso a rolha de cortiça é um produto renovável.",
+       "p": {
+        "answer": false
+       },
+       "refs": [
+        "concept_cork_vs_screwcap"
+       ]
+      },
+      {
+       "id": "ptal_ex_14",
+       "type": "pairing_choice",
+       "prompt": "Um tinto alentejano maduro e macio combina com...",
+       "explanation": "Tinto encorpado pede comida com gordura e sabor. Com o churrasco brasileiro, o Alentejo faz muito sucesso.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Carne de porco à alentejana ou um churrasco",
+          "entity_slug": "grilled_red_meat"
+         },
+         {
+          "id": "b",
+          "text": "Ostras frescas"
+         },
+         {
+          "id": "c",
+          "text": "Sorvete de limão"
+         }
+        ],
+        "subject_slug": "alicante_bouschet",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "alicante_bouschet",
+        "grilled_red_meat",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "ptal_ex_15",
+       "type": "match_pairs",
+       "prompt": "Ligue o símbolo ao Alentejo.",
+       "explanation": "Quatro marcas de uma região que tem muito mais que sol.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Sobreiro"
+          },
+          "right": {
+           "text": "Cortiça das rolhas"
+          }
+         },
+         {
+          "left": {
+           "text": "Talha"
+          },
+          "right": {
+           "text": "Vinho em pote de barro"
+          }
+         },
+         {
+          "left": {
+           "text": "Antão Vaz"
+          },
+          "right": {
+           "text": "Branco de fruta tropical"
+          }
+         },
+         {
+          "left": {
+           "text": "Alicante Bouschet"
+          },
+          "right": {
+           "text": "Tinto escuro e encorpado"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "pt_alentejo",
+        "antao_vaz",
+        "alicante_bouschet",
+        "concept_amphora_clay"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Rolha de onde? De árvore! Vem ver o sobreiro.",
+      "outro": "Do sobreiro à mesa: Alentejo carimbado no passaporte!"
+     }
+    }
+   ]
+  },
+  {
+   "code": "ptil_unit_madeira_acores",
+   "country": "pt",
+   "region": "pt_ilhas",
+   "title": "Madeira e Açores: vinho no meio do mar",
+   "summary": "As ilhas portuguesas do Atlântico: o Vinho da Madeira, que é aquecido de propósito e dura séculos, e as vinhas entre muros de lava do Pico.",
+   "map": "pt",
+   "pins": [
+    {
+     "type": "star",
+     "x": 15,
+     "y": 60.5
+    },
+    {
+     "type": "wine",
+     "x": 15,
+     "y": 77
+    },
+    {
+     "type": "lock",
+     "x": 9,
+     "y": 68
+    }
+   ],
+   "banner": {
+    "x": 25,
+    "y": 88.5,
+    "w": 50,
+    "h": 6,
+    "position": "bottom"
+   },
+   "host": "garrafa",
+   "lessons": [
+    {
+     "id": "ptil_lesson_madeira",
+     "kind": "core",
+     "title": "O vinho que foi cozido",
+     "objective": "Você vai entender por que o Vinho da Madeira é aquecido e quase não estraga.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptil_ex_01",
+       "type": "multiple_choice",
+       "prompt": "Como se descobriu que o calor melhorava o vinho da Madeira?",
+       "explanation": "A Madeira era parada de navios rumo às Índias e às Américas. O vinho que cruzava a linha do Equador no calor voltava mais rico. Depois, os produtores passaram a imitar essa viagem em terra.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Barris que viajavam nos porões dos navios pelos trópicos voltavam melhores"
+         },
+         {
+          "id": "b",
+          "text": "Um incêndio na adega"
+         },
+         {
+          "id": "c",
+          "text": "Um vulcão aqueceu os barris"
+         },
+         {
+          "id": "d",
+          "text": "Por acaso, num forno de pão"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_oxidation"
+       ]
+      },
+      {
+       "id": "ptil_ex_02",
+       "type": "multiple_choice",
+       "prompt": "O que é a estufagem?",
+       "explanation": "Na estufagem o vinho fica alguns meses aquecido. O outro método, o \"canteiro\", deixa os barris anos nos sótãos quentes das adegas, aquecendo devagar.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Aquecer o vinho por meses em cubas ou salas quentes, imitando a viagem pelos trópicos"
+         },
+         {
+          "id": "b",
+          "text": "Secar a uva numa estufa de plantas"
+         },
+         {
+          "id": "c",
+          "text": "Gelar o vinho para tirar o gás"
+         },
+         {
+          "id": "d",
+          "text": "Ferver o vinho até virar xarope"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_fortified_wine",
+        "concept_oxidation"
+       ]
+      },
+      {
+       "id": "ptil_ex_03",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: por já ter passado por calor e oxigênio, o Vinho da Madeira aguenta muito tempo aberto e pode durar mais de um século.",
+       "explanation": "Verdadeiro. O vinho já \"levou o tranco\" que estraga os outros. Existem Madeiras do século XIX ainda ótimos.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_oxidation",
+        "concept_opened_bottle"
+       ]
+      },
+      {
+       "id": "ptil_ex_04",
+       "type": "ordering",
+       "prompt": "Ordene as castas nobres do Vinho da Madeira do MAIS SECO ao MAIS DOCE.",
+       "explanation": "Sercial é seco, Verdelho meio-seco, Boal meio-doce e Malvasia doce. Decorar essa ordem resolve metade dos rótulos de Madeira.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Sercial"
+         },
+         {
+          "id": "i1",
+          "text": "Verdelho"
+         },
+         {
+          "id": "i2",
+          "text": "Boal"
+         },
+         {
+          "id": "i3",
+          "text": "Malvasia"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2",
+         "i3"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "verdelho"
+       ]
+      },
+      {
+       "id": "ptil_ex_05",
+       "type": "multiple_choice",
+       "prompt": "Assim como o Porto, o Vinho da Madeira é um vinho...",
+       "explanation": "Também leva aguardente vínica. O que o diferencia do Porto é o aquecimento e a oxidação de propósito.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Fortificado, com aguardente adicionada"
+         },
+         {
+          "id": "b",
+          "text": "Espumante"
+         },
+         {
+          "id": "c",
+          "text": "Sem álcool"
+         },
+         {
+          "id": "d",
+          "text": "Feito de uva-passa"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_fortified_wine"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Vinho cozido? Parece receita errada, mas é genial. Bora pra Madeira!",
+      "outro": "Madeira decifrada: o vinho que não tem medo de nada."
+     }
+    },
+    {
+     "id": "ptil_lesson_acores",
+     "kind": "core",
+     "title": "Pico: vinhas entre muros de lava",
+     "objective": "Você vai conhecer a paisagem vinícola da ilha do Pico, nos Açores.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptil_ex_06",
+       "type": "multiple_choice",
+       "prompt": "O que são os \"currais\" da ilha do Pico?",
+       "explanation": "São milhares de quilômetros de muros baixos de basalto. Eles cortam o vento, seguram o calor e protegem a planta da maresia.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Pequenos quadrados de muros de pedra vulcânica que protegem as videiras do vento e do sal do mar"
+         },
+         {
+          "id": "b",
+          "text": "Currais de gado"
+         },
+         {
+          "id": "c",
+          "text": "Barris de pedra"
+         },
+         {
+          "id": "d",
+          "text": "Cavernas para guardar vinho"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "ptac_pico",
+        "concept_wind"
+       ]
+      },
+      {
+       "id": "ptil_ex_07",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: a Paisagem da Cultura da Vinha da Ilha do Pico é Patrimônio Mundial da UNESCO.",
+       "explanation": "Verdadeiro, desde 2004. É a segunda paisagem de vinho de Portugal na lista, depois do Alto Douro (2001).",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "ptac_pico",
+        "pt_douro"
+       ]
+      },
+      {
+       "id": "ptil_ex_08",
+       "type": "multiple_choice",
+       "prompt": "Em que tipo de \"solo\" crescem as videiras do Pico?",
+       "explanation": "As raízes entram nas fendas da lava atrás de água. Pouca terra, muito trabalho e vinhos salinos e minerais.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Rocha vulcânica de basalto, quase sem terra"
+         },
+         {
+          "id": "b",
+          "text": "Areia de praia fina"
+         },
+         {
+          "id": "c",
+          "text": "Argila funda e fértil"
+         },
+         {
+          "id": "d",
+          "text": "Calcário branco"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "ptac_pico",
+        "concept_soil_types",
+        "concept_vine_stress"
+       ]
+      },
+      {
+       "id": "ptil_ex_09",
+       "type": "multiple_choice",
+       "prompt": "Como costumam ser os brancos do Pico?",
+       "explanation": "Vento do mar e rocha vulcânica dão brancos tensos, com aquela sensação salgada. Verdelho e Arinto dos Açores são castas de destaque.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Secos, salinos e de acidez viva"
+         },
+         {
+          "id": "b",
+          "text": "Doces e alcoólicos"
+         },
+         {
+          "id": "c",
+          "text": "Tintos escuros"
+         },
+         {
+          "id": "d",
+          "text": "Com aroma de baunilha forte"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "ptac_pico",
+        "verdelho",
+        "concept_acidity"
+       ]
+      },
+      {
+       "id": "ptil_ex_10",
+       "type": "match_pairs",
+       "prompt": "Ligue a ilha ao seu vinho.",
+       "explanation": "Duas ilhas, dois vinhos únicos no mundo.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Madeira"
+          },
+          "right": {
+           "text": "Fortificado e aquecido, que dura séculos"
+          }
+         },
+         {
+          "left": {
+           "text": "Pico (Açores)"
+          },
+          "right": {
+           "text": "Brancos salinos entre muros de basalto"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "ptac_pico"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Agora é no meio do Atlântico! Segura o chapéu que venta muito.",
+      "outro": "Muro de lava e vinho salgadinho. Que viagem!"
+     }
+    },
+    {
+     "id": "ptil_lesson_mesa",
+     "kind": "core",
+     "title": "Ilhas na mesa",
+     "objective": "Você vai saber servir e harmonizar o Vinho da Madeira.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "ptil_ex_11",
+       "type": "pairing_choice",
+       "prompt": "Um Madeira seco (Sercial), servido fresco, combina com...",
+       "explanation": "O Sercial é seco e muito ácido: abre o apetite. Os estilos doces (Boal e Malvasia) é que vão com sobremesas.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Aperitivos salgados, como amêndoas e azeitonas"
+         },
+         {
+          "id": "b",
+          "text": "Bolo de chocolate"
+         },
+         {
+          "id": "c",
+          "text": "Feijoada"
+         }
+        ],
+        "subject_slug": "verdelho",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "ptil_ex_12",
+       "type": "pairing_choice",
+       "prompt": "E um Madeira Malvasia, o mais doce, combina com...",
+       "explanation": "Doce com doce: o vinho precisa ser pelo menos tão doce quanto a sobremesa. A acidez do Madeira evita que fique enjoativo.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Sobremesas de chocolate, frutas secas ou queijos fortes"
+         },
+         {
+          "id": "b",
+          "text": "Ostras"
+         },
+         {
+          "id": "c",
+          "text": "Salada de folhas"
+         }
+        ],
+        "subject_slug": "verdelho",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "ptil_ex_13",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: uma garrafa de Madeira aberta precisa ser bebida no mesmo dia.",
+       "explanation": "Falso. Ela aguenta semanas, até meses, aberta. Bem diferente de um tinto comum, que dura dois ou três dias.",
+       "p": {
+        "answer": false
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_opened_bottle"
+       ]
+      },
+      {
+       "id": "ptil_ex_14",
+       "type": "multiple_choice",
+       "prompt": "A casta mais plantada da Madeira não está entre as quatro \"nobres\". Qual é?",
+       "explanation": "A Tinta Negra é a uva de trabalho da ilha, versátil, e faz Madeiras do seco ao doce. Rótulos sem nome de casta costumam ser dela.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Tinta Negra"
+         },
+         {
+          "id": "b",
+          "text": "Touriga Nacional"
+         },
+         {
+          "id": "c",
+          "text": "Malbec"
+         },
+         {
+          "id": "d",
+          "text": "Chardonnay"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira"
+       ]
+      },
+      {
+       "id": "ptil_ex_15",
+       "type": "multiple_choice",
+       "prompt": "Em que temperatura servir um Vinho da Madeira?",
+       "explanation": "Um pouco abaixo da temperatura ambiente realça a acidez e os aromas sem deixar o álcool aparecer demais.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um pouco fresco, entre 12 e 16 °C, mais frio para os secos"
+         },
+         {
+          "id": "b",
+          "text": "Bem gelado, a 2 °C"
+         },
+         {
+          "id": "c",
+          "text": "Quente, a 40 °C"
+         },
+         {
+          "id": "d",
+          "text": "Com gelo e limão"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_serving_temperature"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Madeira na taça: hoje você aprende a servir como um insular.",
+      "outro": "Ilhas no passaporte! Que travessia, marinheiro."
+     }
+    }
+   ]
+  },
+  {
+   "code": "pttc_unit_portugal_na_taca",
+   "country": "pt",
+   "region": null,
+   "title": "Portugal na taça",
+   "summary": "Juntando tudo: castas que só Portugal tem, o mapa das regiões, Portugal na mesa brasileira e o Desafio do Passaporte de Portugal.",
+   "map": "pt",
+   "pins": [
+    {
+     "type": "star",
+     "x": 50,
+     "y": 21
+    },
+    {
+     "type": "star",
+     "x": 73,
+     "y": 22
+    },
+    {
+     "type": "star",
+     "x": 56,
+     "y": 38
+    },
+    {
+     "type": "star",
+     "x": 60,
+     "y": 62
+    },
+    {
+     "type": "star",
+     "x": 15,
+     "y": 61
+    }
+   ],
+   "banner": {
+    "x": 25,
+    "y": 88.5,
+    "w": 50,
+    "h": 6,
+    "position": "bottom"
+   },
+   "host": "garrafa",
+   "lessons": [
+    {
+     "id": "pttc_lesson_mapa",
+     "kind": "core",
+     "title": "Portugal no mapa",
+     "objective": "Você vai localizar as regiões estudadas e lembrar a marca de cada uma.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "pttc_ex_01",
+       "type": "map_tap",
+       "prompt": "Toque na região das encostas de xisto em degraus, berço do Vinho do Porto.",
+       "explanation": "O Douro, no norte do interior: primeira região demarcada do mundo, em 1756.",
+       "p": {
+        "map": "pt",
+        "hasSpots": true,
+        "target": "pt_douro",
+        "options": [
+         {
+          "slug": "pt_douro",
+          "name": "Douro",
+          "x": 73,
+          "y": 22
+         },
+         {
+          "slug": "pt_vinho_verde",
+          "name": "Vinho Verde",
+          "x": 50,
+          "y": 21
+         },
+         {
+          "slug": "pt_centro",
+          "name": "Dão e Bairrada",
+          "x": 56,
+          "y": 38
+         },
+         {
+          "slug": "pt_alentejo",
+          "name": "Alentejo",
+          "x": 60,
+          "y": 62
+         }
+        ],
+        "maxAttempts": 2
+       },
+       "refs": [
+        "pt_douro"
+       ]
+      },
+      {
+       "id": "pttc_ex_02",
+       "type": "map_tap",
+       "prompt": "Toque na região do noroeste chuvoso, terra do Alvarinho.",
+       "explanation": "O Vinho Verde, no Minho, entre o rio Minho e o Douro.",
+       "p": {
+        "map": "pt",
+        "hasSpots": true,
+        "target": "pt_vinho_verde",
+        "options": [
+         {
+          "slug": "pt_vinho_verde",
+          "name": "Vinho Verde",
+          "x": 50,
+          "y": 21
+         },
+         {
+          "slug": "pt_douro",
+          "name": "Douro",
+          "x": 73,
+          "y": 22
+         },
+         {
+          "slug": "pt_centro",
+          "name": "Dão e Bairrada",
+          "x": 56,
+          "y": 38
+         },
+         {
+          "slug": "pt_alentejo",
+          "name": "Alentejo",
+          "x": 60,
+          "y": 62
+         }
+        ],
+        "maxAttempts": 2
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "alvarinho"
+       ]
+      },
+      {
+       "id": "pttc_ex_03",
+       "type": "map_tap",
+       "prompt": "Toque na grande planície quente do sul, terra das talhas e da cortiça.",
+       "explanation": "O Alentejo, no sul: tintos maduros, vinho de talha e montado de sobreiros.",
+       "p": {
+        "map": "pt",
+        "hasSpots": true,
+        "target": "pt_alentejo",
+        "options": [
+         {
+          "slug": "pt_alentejo",
+          "name": "Alentejo",
+          "x": 60,
+          "y": 62
+         },
+         {
+          "slug": "pt_vinho_verde",
+          "name": "Vinho Verde",
+          "x": 50,
+          "y": 21
+         },
+         {
+          "slug": "pt_douro",
+          "name": "Douro",
+          "x": 73,
+          "y": 22
+         },
+         {
+          "slug": "pt_centro",
+          "name": "Dão e Bairrada",
+          "x": 56,
+          "y": 38
+         }
+        ],
+        "maxAttempts": 2
+       },
+       "refs": [
+        "pt_alentejo"
+       ]
+      },
+      {
+       "id": "pttc_ex_04",
+       "type": "ordering",
+       "prompt": "Ordene as regiões do NORTE para o SUL do continente.",
+       "explanation": "Do Minho chuvoso ao Alentejo seco: quanto mais ao sul, mais quente.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Vinho Verde"
+         },
+         {
+          "id": "i1",
+          "text": "Douro"
+         },
+         {
+          "id": "i2",
+          "text": "Dão e Bairrada"
+         },
+         {
+          "id": "i3",
+          "text": "Alentejo"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2",
+         "i3"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "pt_douro",
+        "pt_centro",
+        "pt_alentejo"
+       ]
+      },
+      {
+       "id": "pttc_ex_05",
+       "type": "match_pairs",
+       "prompt": "Ligue a região à sua uva-símbolo.",
+       "explanation": "Cada região com a sua casta. Portugal tem mais de 250 castas próprias!",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Vinho Verde"
+          },
+          "right": {
+           "text": "Alvarinho"
+          }
+         },
+         {
+          "left": {
+           "text": "Douro"
+          },
+          "right": {
+           "text": "Touriga Franca"
+          }
+         },
+         {
+          "left": {
+           "text": "Bairrada"
+          },
+          "right": {
+           "text": "Baga"
+          }
+         },
+         {
+          "left": {
+           "text": "Alentejo"
+          },
+          "right": {
+           "text": "Alicante Bouschet"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "pt_douro",
+        "pt_bairrada",
+        "pt_alentejo",
+        "concept_native_grapes"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Mapa aberto! Bora ver se você já anda por Portugal sem GPS.",
+      "outro": "Portugal no mapa, de cima a baixo. Ora pois!"
+     }
+    },
+    {
+     "id": "pttc_lesson_mesa",
+     "kind": "core",
+     "title": "Portugal na mesa brasileira",
+     "objective": "Você vai harmonizar vinhos portugueses com pratos que o brasileiro conhece.",
+     "minutes": 4,
+     "xp": 10,
+     "exercises": [
+      {
+       "id": "pttc_ex_06",
+       "type": "pairing_choice",
+       "prompt": "Bacalhau à Gomes de Sá na Páscoa. Qual vinho escolher?",
+       "explanation": "O bacalhau aceita os dois lados: branco encorpado ou tinto leve e fresco. Doce e fortificado ficam pesados.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um branco com corpo, como Encruzado ou Alvarinho, ou um tinto leve"
+         },
+         {
+          "id": "b",
+          "text": "Um Porto Ruby"
+         },
+         {
+          "id": "c",
+          "text": "Um Moscatel doce"
+         }
+        ],
+        "subject_slug": "encruzado",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "encruzado",
+        "alvarinho",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "pttc_ex_07",
+       "type": "multiple_choice",
+       "prompt": "O que é o Moscatel de Setúbal?",
+       "explanation": "É fortificado como o Porto, e as cascas ficam meses em contato com o vinho, o que dá aromas intensos de laranja e mel.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um vinho licoroso doce, feito ao sul de Lisboa com a uva Moscatel"
+         },
+         {
+          "id": "b",
+          "text": "Um espumante seco do Minho"
+         },
+         {
+          "id": "c",
+          "text": "Um tinto do Douro"
+         },
+         {
+          "id": "d",
+          "text": "Uma cerveja de uva"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_setubal",
+        "moscatel_de_alejandria",
+        "concept_fortified_wine"
+       ]
+      },
+      {
+       "id": "pttc_ex_08",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: Portugal tem mais de 250 castas próprias.",
+       "explanation": "Verdadeiro. É um dos países com mais uvas nativas no mundo, o que explica tantos sabores diferentes num país pequeno.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "concept_native_grapes"
+       ]
+      },
+      {
+       "id": "pttc_ex_09",
+       "type": "match_pairs",
+       "prompt": "Ligue o vinho ao momento.",
+       "explanation": "Portugal tem um vinho para cada ocasião da mesa brasileira.",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Vinho Verde"
+          },
+          "right": {
+           "text": "Almoço de praia com peixe"
+          }
+         },
+         {
+          "left": {
+           "text": "Tinto do Alentejo"
+          },
+          "right": {
+           "text": "Churrasco de domingo"
+          }
+         },
+         {
+          "left": {
+           "text": "Espumante da Bairrada"
+          },
+          "right": {
+           "text": "Leitão ou feijoada"
+          }
+         },
+         {
+          "left": {
+           "text": "Porto Tawny"
+          },
+          "right": {
+           "text": "Sobremesa de ovos"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "pt_alentejo",
+        "pt_bairrada",
+        "concept_port_styles"
+       ]
+      },
+      {
+       "id": "pttc_ex_10",
+       "type": "multiple_choice",
+       "prompt": "Por que o vinho português é tão comum nas prateleiras do Brasil?",
+       "explanation": "Laços históricos, a mesma língua e muitas famílias de origem portuguesa ajudam: Portugal está entre os países que mais vendem vinho para o Brasil.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Pela história e língua em comum e pela tradição de famílias portuguesas no Brasil"
+         },
+         {
+          "id": "b",
+          "text": "Porque é o único vinho importado"
+         },
+         {
+          "id": "c",
+          "text": "Porque Portugal fica do lado do Brasil"
+         },
+         {
+          "id": "d",
+          "text": "Porque é feito no Brasil"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "concept_wine_label"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Hora da janta: Portugal e Brasil na mesma mesa!",
+      "outro": "Mesa posta, vinho certo. Agora é o Desafio do Passaporte!"
+     }
+    },
+    {
+     "id": "pt_passport_challenge",
+     "kind": "checkpoint",
+     "title": "Desafio do Passaporte: Portugal",
+     "objective": "Prova de domínio do que você aprendeu de Portugal. Acerte 80% ou mais para carimbar o passaporte.",
+     "minutes": 8,
+     "xp": 100,
+     "exercises": [
+      {
+       "id": "pt_passport_ex_01",
+       "type": "multiple_choice",
+       "prompt": "O \"verde\" de Vinho Verde se refere a quê?",
+       "explanation": "O Minho é verde o ano todo por causa da chuva do Atlântico, e o vinho era tradicionalmente bebido novo. As uvas são colhidas maduras, como em qualquer lugar.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "À região, verde e chuvosa, e à tradição de beber o vinho jovem"
+         },
+         {
+          "id": "b",
+          "text": "À cor do vinho, que é esverdeada"
+         },
+         {
+          "id": "c",
+          "text": "A uvas colhidas ainda verdes"
+         },
+         {
+          "id": "d",
+          "text": "A um corante natural"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_02",
+       "type": "multiple_choice",
+       "prompt": "Qual é o solo típico das encostas do Douro?",
+       "explanation": "O xisto se parte em lâminas. As raízes entram pelas fendas atrás de água, e a rocha guarda o calor do dia.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Xisto, uma rocha em lâminas que racha e deixa a raiz descer"
+         },
+         {
+          "id": "b",
+          "text": "Areia de praia"
+         },
+         {
+          "id": "c",
+          "text": "Argila vermelha"
+         },
+         {
+          "id": "d",
+          "text": "Cinza vulcânica"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_douro",
+        "concept_soil_types",
+        "concept_vine_stress"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_03",
+       "type": "multiple_choice",
+       "prompt": "O que protege os vinhedos do Dão?",
+       "explanation": "As serras seguram parte da chuva do Atlântico e do calor do interior. O resultado são verões quentes de dia e noites frescas.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um anel de serras, como a da Estrela e a do Caramulo"
+         },
+         {
+          "id": "b",
+          "text": "Um grande lago"
+         },
+         {
+          "id": "c",
+          "text": "O mar logo ao lado"
+         },
+         {
+          "id": "d",
+          "text": "Nada: é uma planície aberta"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "concept_diurnal_range"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_04",
+       "type": "multiple_choice",
+       "prompt": "Como é o clima do Alentejo?",
+       "explanation": "É o sul de Portugal, longe do frio atlântico do norte. O sol amadurece bem as uvas, e muitas vinhas precisam de irrigação.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Quente e seco no verão, com pouca chuva"
+         },
+         {
+          "id": "b",
+          "text": "Frio e chuvoso o ano todo"
+         },
+         {
+          "id": "c",
+          "text": "Tropical úmido"
+         },
+         {
+          "id": "d",
+          "text": "Com neve no verão"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_sun_and_heat",
+        "concept_irrigation"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_05",
+       "type": "multiple_choice",
+       "prompt": "Como se descobriu que o calor melhorava o vinho da Madeira?",
+       "explanation": "A Madeira era parada de navios rumo às Índias e às Américas. O vinho que cruzava a linha do Equador no calor voltava mais rico. Depois, os produtores passaram a imitar essa viagem em terra.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Barris que viajavam nos porões dos navios pelos trópicos voltavam melhores"
+         },
+         {
+          "id": "b",
+          "text": "Um incêndio na adega"
+         },
+         {
+          "id": "c",
+          "text": "Um vulcão aqueceu os barris"
+         },
+         {
+          "id": "d",
+          "text": "Por acaso, num forno de pão"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "concept_oxidation"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_06",
+       "type": "ordering",
+       "prompt": "Ordene as regiões do NORTE para o SUL do continente.",
+       "explanation": "Do Minho chuvoso ao Alentejo seco: quanto mais ao sul, mais quente.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Vinho Verde"
+         },
+         {
+          "id": "i1",
+          "text": "Douro"
+         },
+         {
+          "id": "i2",
+          "text": "Dão e Bairrada"
+         },
+         {
+          "id": "i3",
+          "text": "Alentejo"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2",
+         "i3"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "pt_douro",
+        "pt_centro",
+        "pt_alentejo"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_07",
+       "type": "fill_blank",
+       "prompt": "Complete a frase.",
+       "explanation": "Em 1908. O Douro é bem mais antigo (1756), mas o Vinho Verde é o maior em área.",
+       "p": {
+        "text": "A região do Vinho Verde foi demarcada em ___.",
+        "blanks": [
+         {
+          "accept": [
+           "1908"
+          ],
+          "word_bank": [
+           "1756",
+           "1908",
+           "1990",
+           "2001"
+          ],
+          "case_sensitive": false
+         }
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_demarcated_region"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_08",
+       "type": "ordering",
+       "prompt": "Ordene as três sub-regiões do Douro de OESTE (perto do mar) para LESTE (perto da Espanha).",
+       "explanation": "Quanto mais para leste, mais longe do Atlântico: menos chuva e mais calor.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Baixo Corgo"
+         },
+         {
+          "id": "i1",
+          "text": "Cima Corgo"
+         },
+         {
+          "id": "i2",
+          "text": "Douro Superior"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2"
+        ]
+       },
+       "refs": [
+        "ptdo_baixo_corgo",
+        "ptdo_cima_corgo",
+        "ptdo_douro_superior"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_09",
+       "type": "multiple_choice",
+       "prompt": "Qual é a grande uva branca do Dão?",
+       "explanation": "O Encruzado dá brancos de textura cremosa e boa acidez, que vão bem com ou sem barrica.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Encruzado"
+         },
+         {
+          "id": "b",
+          "text": "Alvarinho"
+         },
+         {
+          "id": "c",
+          "text": "Antão Vaz"
+         },
+         {
+          "id": "d",
+          "text": "Chardonnay"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_dao",
+        "encruzado"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_10",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: Aragonez, no Alentejo, é a mesma uva que a Tinta Roriz do Douro e a Tempranillo da Espanha.",
+       "explanation": "Verdadeiro. Mesma uva, três nomes. Por isso vale ler a ficha: o nome muda de região para região.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "tinta_roriz",
+        "concept_grape_variety"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_11",
+       "type": "ordering",
+       "prompt": "Ordene as castas nobres do Vinho da Madeira do MAIS SECO ao MAIS DOCE.",
+       "explanation": "Sercial é seco, Verdelho meio-seco, Boal meio-doce e Malvasia doce. Decorar essa ordem resolve metade dos rótulos de Madeira.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Sercial"
+         },
+         {
+          "id": "i1",
+          "text": "Verdelho"
+         },
+         {
+          "id": "i2",
+          "text": "Boal"
+         },
+         {
+          "id": "i3",
+          "text": "Malvasia"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2",
+         "i3"
+        ]
+       },
+       "refs": [
+        "pt_madeira",
+        "verdelho"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_12",
+       "type": "match_pairs",
+       "prompt": "Ligue a região à sua uva-símbolo.",
+       "explanation": "Cada região com a sua casta. Portugal tem mais de 250 castas próprias!",
+       "p": {
+        "pairs": [
+         {
+          "left": {
+           "text": "Vinho Verde"
+          },
+          "right": {
+           "text": "Alvarinho"
+          }
+         },
+         {
+          "left": {
+           "text": "Douro"
+          },
+          "right": {
+           "text": "Touriga Franca"
+          }
+         },
+         {
+          "left": {
+           "text": "Bairrada"
+          },
+          "right": {
+           "text": "Baga"
+          }
+         },
+         {
+          "left": {
+           "text": "Alentejo"
+          },
+          "right": {
+           "text": "Alicante Bouschet"
+          }
+         }
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "pt_douro",
+        "pt_bairrada",
+        "pt_alentejo",
+        "concept_native_grapes"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_13",
+       "type": "multiple_choice",
+       "prompt": "Qual é o solo mais comum na região do Vinho Verde?",
+       "explanation": "Granito, que drena bem a água. O xisto é a marca do Douro, logo ao lado.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Granito"
+         },
+         {
+          "id": "b",
+          "text": "Xisto"
+         },
+         {
+          "id": "c",
+          "text": "Calcário"
+         },
+         {
+          "id": "d",
+          "text": "Areia de deserto"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde",
+        "concept_soil_types"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_14",
+       "type": "ordering",
+       "prompt": "Ordene os passos para fazer um Vinho do Porto.",
+       "explanation": "O segredo está no terceiro passo: o momento de parar a fermentação define quanto açúcar fica.",
+       "p": {
+        "items": [
+         {
+          "id": "i0",
+          "text": "Colher as uvas no Douro"
+         },
+         {
+          "id": "i1",
+          "text": "Pisar e fermentar o mosto"
+         },
+         {
+          "id": "i2",
+          "text": "Adicionar aguardente para parar a fermentação"
+         },
+         {
+          "id": "i3",
+          "text": "Envelhecer em madeira ou garrafa"
+         }
+        ],
+        "correct_order": [
+         "i0",
+         "i1",
+         "i2",
+         "i3"
+        ]
+       },
+       "refs": [
+        "concept_fortified_wine",
+        "concept_harvest"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_15",
+       "type": "multiple_choice",
+       "prompt": "Como são os solos e o clima da Bairrada?",
+       "explanation": "Mais perto do mar que o Dão, a Bairrada é mais fresca e úmida. Solos de argila e calcário seguram a acidez.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Argila e calcário, com clima atlântico e úmido"
+         },
+         {
+          "id": "b",
+          "text": "Xisto e clima desértico"
+         },
+         {
+          "id": "c",
+          "text": "Areia vulcânica e calor tropical"
+         },
+         {
+          "id": "d",
+          "text": "Granito de montanha e neve"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_bairrada",
+        "concept_soil_types",
+        "concept_continental_vs_maritime"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_16",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: a tradição de fazer vinho em talha no Alentejo vem da época romana.",
+       "explanation": "Verdadeiro. Por cerca de dois mil anos, famílias e tabernas alentejanas fizeram vinho em talha para consumo próprio.",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "pt_alentejo",
+        "concept_amphora_clay"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_17",
+       "type": "true_false",
+       "prompt": "Verdadeiro ou falso: a Paisagem da Cultura da Vinha da Ilha do Pico é Patrimônio Mundial da UNESCO.",
+       "explanation": "Verdadeiro, desde 2004. É a segunda paisagem de vinho de Portugal na lista, depois do Alto Douro (2001).",
+       "p": {
+        "answer": true
+       },
+       "refs": [
+        "ptac_pico",
+        "pt_douro"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_18",
+       "type": "pairing_choice",
+       "prompt": "Bacalhau à Gomes de Sá na Páscoa. Qual vinho escolher?",
+       "explanation": "O bacalhau aceita os dois lados: branco encorpado ou tinto leve e fresco. Doce e fortificado ficam pesados.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um branco com corpo, como Encruzado ou Alvarinho, ou um tinto leve"
+         },
+         {
+          "id": "b",
+          "text": "Um Porto Ruby"
+         },
+         {
+          "id": "c",
+          "text": "Um Moscatel doce"
+         }
+        ],
+        "subject_slug": "encruzado",
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "encruzado",
+        "alvarinho",
+        "concept_pairing_rules"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_19",
+       "type": "multiple_choice",
+       "prompt": "Muitos Vinhos Verdes têm uma leve \"agulha\" na boca. O que é isso?",
+       "explanation": "Antigamente vinha de uma fermentação que terminava na garrafa. Hoje, em muitos vinhos simples, o gás é adicionado para dar frescor. Não é um espumante.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Um pouco de gás carbônico, que dá sensação de pequenas bolhas"
+         },
+         {
+          "id": "b",
+          "text": "Um defeito de rolha"
+         },
+         {
+          "id": "c",
+          "text": "Pedacinhos de casca"
+         },
+         {
+          "id": "d",
+          "text": "Excesso de álcool"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "pt_vinho_verde"
+       ]
+      },
+      {
+       "id": "pt_passport_ex_20",
+       "type": "multiple_choice",
+       "prompt": "Quais uvas são as estrelas do Porto e dos tintos do Douro?",
+       "explanation": "O Douro autoriza dezenas de castas, quase todas portuguesas. Essas três são as mais conhecidas e costumam ir juntas no lote.",
+       "p": {
+        "options": [
+         {
+          "id": "a",
+          "text": "Touriga Nacional, Touriga Franca e Tinta Roriz"
+         },
+         {
+          "id": "b",
+          "text": "Cabernet, Merlot e Malbec"
+         },
+         {
+          "id": "c",
+          "text": "Alvarinho e Loureiro"
+         },
+         {
+          "id": "d",
+          "text": "Moscatel e Chardonnay"
+         }
+        ],
+        "shuffle": true,
+        "correct_option_ids": [
+         "a"
+        ]
+       },
+       "refs": [
+        "touriga_nacional",
+        "touriga_franca",
+        "tinta_roriz",
+        "concept_native_grapes"
+       ]
+      }
+     ],
+     "lines": {
+      "intro": "Prova final de Portugal! Vinte perguntas, 80% para carimbar o passaporte. Força!",
+      "outro": "Prova entregue! Confere o passaporte."
+     }
+    }
+   ]
+  }
+ ],
+ "regions": [
+  {
+   "slug": "pt_vinho_verde",
+   "country": "pt",
+   "parent": null,
+   "level": "region",
+   "name": "Vinho Verde",
+   "summary": "A maior região demarcada de Portugal, no noroeste, entre o rio Minho e o Douro. Clima atlântico, chuvoso, com solos de granito. Demarcada em 1908, tem nove sub-regiões e é conhecida pelos brancos leves e frescos.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "alvarinho",
+    "loureiro",
+    "arinto"
+   ],
+   "map": "pt"
+  },
+  {
+   "slug": "ptvv_moncao_melgaco",
+   "country": "pt",
+   "parent": "pt_vinho_verde",
+   "level": "subregion",
+   "name": "Monção e Melgaço",
+   "summary": "Sub-região no extremo norte, na margem do rio Minho, protegida por serras e um pouco mais quente e seca que o resto do Vinho Verde. Terra do Alvarinho.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "alvarinho"
+   ],
+   "map": null
+  },
+  {
+   "slug": "ptvv_lima",
+   "country": "pt",
+   "parent": "pt_vinho_verde",
+   "level": "subregion",
+   "name": "Lima",
+   "summary": "Sub-região do vale do rio Lima, mais perto do mar, onde o Loureiro é a uva de destaque.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "loureiro"
+   ],
+   "map": null
+  },
+  {
+   "slug": "pt_douro",
+   "country": "pt",
+   "parent": null,
+   "level": "region",
+   "name": "Douro",
+   "summary": "Vale do rio Douro, no norte do interior. Primeira região vinícola demarcada e regulamentada do mundo (1756). Encostas de xisto em socalcos, verão muito quente. Terra do Vinho do Porto e de grandes tintos secos.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "touriga_nacional",
+    "touriga_franca",
+    "tinta_roriz"
+   ],
+   "map": "pt"
+  },
+  {
+   "slug": "ptdo_baixo_corgo",
+   "country": "pt",
+   "parent": "pt_douro",
+   "level": "subregion",
+   "name": "Baixo Corgo",
+   "summary": "A parte mais a oeste e mais chuvosa do Douro, perto da cidade de Peso da Régua.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "touriga_franca",
+    "tinta_roriz"
+   ],
+   "map": null
+  },
+  {
+   "slug": "ptdo_cima_corgo",
+   "country": "pt",
+   "parent": "pt_douro",
+   "level": "subregion",
+   "name": "Cima Corgo",
+   "summary": "O coração do Douro, em volta do Pinhão, com muitas das quintas mais famosas do Vinho do Porto.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "touriga_nacional",
+    "touriga_franca"
+   ],
+   "map": null
+  },
+  {
+   "slug": "ptdo_douro_superior",
+   "country": "pt",
+   "parent": "pt_douro",
+   "level": "subregion",
+   "name": "Douro Superior",
+   "summary": "A parte mais a leste, perto da Espanha: a mais quente e seca das três sub-regiões.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "touriga_nacional"
+   ],
+   "map": null
+  },
+  {
+   "slug": "pt_centro",
+   "country": "pt",
+   "parent": null,
+   "level": "region",
+   "name": "Dão e Bairrada",
+   "summary": "Duas regiões vizinhas do centro-norte de Portugal: o Dão, num planalto de granito cercado de serras, e a Bairrada, mais perto do mar, com argila e calcário.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "touriga_nacional",
+    "encruzado",
+    "baga"
+   ],
+   "map": "pt"
+  },
+  {
+   "slug": "pt_dao",
+   "country": "pt",
+   "parent": "pt_centro",
+   "level": "subregion",
+   "name": "Dão",
+   "summary": "Planalto de granito protegido por serras (Estrela, Caramulo, Buçaco). Tintos elegantes de Touriga Nacional e brancos de Encruzado.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "touriga_nacional",
+    "encruzado"
+   ],
+   "map": null
+  },
+  {
+   "slug": "pt_bairrada",
+   "country": "pt",
+   "parent": "pt_centro",
+   "level": "subregion",
+   "name": "Bairrada",
+   "summary": "Região de clima atlântico e solos de argila e calcário, entre o Dão e o mar. Terra da uva Baga e de espumantes.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "baga"
+   ],
+   "map": null
+  },
+  {
+   "slug": "pt_alentejo",
+   "country": "pt",
+   "parent": null,
+   "level": "region",
+   "name": "Alentejo",
+   "summary": "Grande planície do sul de Portugal, quente e seca, de montado de sobreiros. Tintos maduros e macios, brancos de Antão Vaz e a tradição milenar do vinho de talha.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "alicante_bouschet",
+    "tinta_roriz",
+    "antao_vaz"
+   ],
+   "map": "pt"
+  },
+  {
+   "slug": "ptal_reguengos",
+   "country": "pt",
+   "parent": "pt_alentejo",
+   "level": "subregion",
+   "name": "Reguengos",
+   "summary": "Sub-região do Alentejo perto de Évora, de verões muito quentes e solos de xisto e granito.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "tinta_roriz",
+    "alicante_bouschet"
+   ],
+   "map": null
+  },
+  {
+   "slug": "ptal_vidigueira",
+   "country": "pt",
+   "parent": "pt_alentejo",
+   "level": "subregion",
+   "name": "Vidigueira",
+   "summary": "Sub-região mais ao sul, terra do Antão Vaz e de muitas talhas.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "antao_vaz"
+   ],
+   "map": null
+  },
+  {
+   "slug": "pt_ilhas",
+   "country": "pt",
+   "parent": null,
+   "level": "region",
+   "name": "Madeira e Açores",
+   "summary": "As ilhas do vinho português, no meio do Atlântico. A Madeira faz um vinho fortificado que quase não envelhece mal; o Pico, nos Açores, planta videiras entre muros de pedra vulcânica.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "verdelho"
+   ],
+   "map": "pt"
+  },
+  {
+   "slug": "pt_madeira",
+   "country": "pt",
+   "parent": "pt_ilhas",
+   "level": "subregion",
+   "name": "Madeira",
+   "summary": "Ilha vulcânica a cerca de 1.000 km de Lisboa. Vinhedos em terraços íngremes e o Vinho da Madeira, fortificado e aquecido de propósito.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "verdelho"
+   ],
+   "map": null
+  },
+  {
+   "slug": "ptac_pico",
+   "country": "pt",
+   "parent": "pt_ilhas",
+   "level": "subregion",
+   "name": "Ilha do Pico (Açores)",
+   "summary": "Ilha vulcânica dos Açores. A paisagem dos currais, pequenos quadrados de muros de basalto que protegem as videiras do vento e do mar, é Patrimônio Mundial da UNESCO desde 2004.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "verdelho"
+   ],
+   "map": null
+  },
+  {
+   "slug": "pt_setubal",
+   "country": "pt",
+   "parent": null,
+   "level": "region",
+   "name": "Península de Setúbal",
+   "summary": "Ao sul de Lisboa, famosa pelo Moscatel de Setúbal, um vinho licoroso doce.",
+   "altMin": null,
+   "altMax": null,
+   "grapes": [
+    "moscatel_de_alejandria"
+   ],
+   "map": "pt"
+  }
+ ],
+ "grapes": [
+  {
+   "slug": "touriga_nacional",
+   "name": "Touriga Nacional",
+   "color": "red",
+   "origin": "Uva portuguesa, provavelmente nascida no Dão.",
+   "summary": "A tinta mais famosa de Portugal: casca grossa, cor intensa, aroma floral de violeta e fruta escura. Entra nos melhores Vinhos do Porto e em tintos secos do Douro e do Dão.",
+   "aromas": [
+    "aroma_violet",
+    "aroma_blackberry",
+    "aroma_plum"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_douro",
+    "pt_dao"
+   ]
+  },
+  {
+   "slug": "touriga_franca",
+   "name": "Touriga Franca",
+   "color": "red",
+   "origin": "Uva portuguesa do Douro.",
+   "summary": "A tinta mais plantada do Douro. Dá cor, fruta vermelha e perfume floral, e costuma ser lotada com a Touriga Nacional.",
+   "aromas": [
+    "aroma_red_berries",
+    "aroma_rose",
+    "aroma_cherry"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_douro"
+   ]
+  },
+  {
+   "slug": "tinta_roriz",
+   "name": "Tinta Roriz (Aragonez)",
+   "color": "red",
+   "origin": "É a mesma uva que a Tempranillo da Espanha; no Alentejo se chama Aragonez.",
+   "summary": "Tinta de fruta vermelha e especiarias, muito usada no Douro (como Tinta Roriz) e no Alentejo (como Aragonez).",
+   "aromas": [
+    "aroma_cherry",
+    "aroma_strawberry",
+    "aroma_spice"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_douro",
+    "pt_alentejo"
+   ]
+  },
+  {
+   "slug": "alvarinho",
+   "name": "Alvarinho",
+   "color": "white",
+   "origin": "Uva do noroeste da Península Ibérica; em Portugal, a estrela de Monção e Melgaço.",
+   "summary": "Branca aromática, de pêssego, cítricos e flor de laranjeira, com acidez viva. Dá os Vinhos Verdes mais encorpados e que envelhecem melhor.",
+   "aromas": [
+    "aroma_peach",
+    "aroma_citrus",
+    "aroma_orange_blossom"
+   ],
+   "pairings": [],
+   "regions": [
+    "ptvv_moncao_melgaco"
+   ]
+  },
+  {
+   "slug": "loureiro",
+   "name": "Loureiro",
+   "color": "white",
+   "origin": "Uva do Vinho Verde, sobretudo dos vales do Lima e do Cávado.",
+   "summary": "Branca muito perfumada, com aroma de flor (diz-se que lembra o louro, daí o nome), cítricos e maçã verde.",
+   "aromas": [
+    "aroma_floral",
+    "aroma_citrus",
+    "aroma_green_apple"
+   ],
+   "pairings": [],
+   "regions": [
+    "ptvv_lima"
+   ]
+  },
+  {
+   "slug": "arinto",
+   "name": "Arinto",
+   "color": "white",
+   "origin": "Uva portuguesa antiga, plantada em quase todo o país (no Vinho Verde também se chama Pedernã).",
+   "summary": "Branca de acidez altíssima, limão e maçã verde. Dá frescor mesmo em regiões quentes, como o Alentejo e Lisboa.",
+   "aromas": [
+    "aroma_citrus",
+    "aroma_green_apple",
+    "aroma_white_fruit"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_vinho_verde",
+    "pt_alentejo"
+   ]
+  },
+  {
+   "slug": "baga",
+   "name": "Baga",
+   "color": "red",
+   "origin": "Uva tinta típica da Bairrada.",
+   "summary": "Tinta de casca fina, muito ácida e tânica quando jovem, com cereja ácida. Dá tintos de guarda e é base dos espumantes da Bairrada.",
+   "aromas": [
+    "aroma_sour_cherry",
+    "aroma_red_berries",
+    "aroma_earthy_aged"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_bairrada"
+   ]
+  },
+  {
+   "slug": "encruzado",
+   "name": "Encruzado",
+   "color": "white",
+   "origin": "Uva branca do Dão.",
+   "summary": "A grande branca do Dão: textura cremosa, fruta branca e cítricos, ótima com ou sem barrica.",
+   "aromas": [
+    "aroma_white_fruit",
+    "aroma_citrus",
+    "aroma_honey"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_dao"
+   ]
+  },
+  {
+   "slug": "alicante_bouschet",
+   "name": "Alicante Bouschet",
+   "color": "red",
+   "origin": "Cruzamento criado na França no século XIX; virou um símbolo do Alentejo.",
+   "summary": "Uva tintureira: até a polpa é tinta. Dá vinhos escuros, encorpados e de fruta preta.",
+   "aromas": [
+    "aroma_blackberry",
+    "aroma_plum",
+    "aroma_chocolate"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_alentejo"
+   ]
+  },
+  {
+   "slug": "antao_vaz",
+   "name": "Antão Vaz",
+   "color": "white",
+   "origin": "Uva branca do Alentejo, sobretudo da Vidigueira.",
+   "summary": "Branca de fruta tropical madura e corpo médio, que aguenta bem o calor alentejano. Costuma ganhar frescor em lote com Arinto.",
+   "aromas": [
+    "aroma_tropical_fruit",
+    "aroma_peach",
+    "aroma_citrus"
+   ],
+   "pairings": [],
+   "regions": [
+    "ptal_vidigueira"
+   ]
+  },
+  {
+   "slug": "verdelho",
+   "name": "Verdelho",
+   "color": "white",
+   "origin": "Uva das ilhas portuguesas (Madeira e Açores).",
+   "summary": "Na Madeira, dá o estilo meio-seco do Vinho da Madeira; nos Açores, brancos salinos de vinha vulcânica.",
+   "aromas": [
+    "aroma_citrus",
+    "aroma_honey",
+    "aroma_dried_fig"
+   ],
+   "pairings": [],
+   "regions": [
+    "pt_madeira",
+    "ptac_pico"
+   ]
+  }
+ ],
+ "concepts": [
+  {
+   "slug": "concept_demarcated_region",
+   "unit": "pttc_unit_portugal_na_taca",
+   "name": "Região demarcada",
+   "def": "Área com limites oficiais e regras próprias para fazer e rotular um vinho.",
+   "analogy": "Como o \"Queijo da Serra\" ou a \"Cachaça de Paraty\": o nome vale só para o que vem daquele lugar e segue a regra.",
+   "effect": "Protege a fama do vinho e garante ao consumidor que o rótulo diz a verdade sobre a origem.",
+   "mistake": "Achar que \"região demarcada\" quer dizer vinho caro: quer dizer origem e regras, não preço.",
+   "related": []
+  },
+  {
+   "slug": "concept_native_grapes",
+   "unit": "pttc_unit_portugal_na_taca",
+   "name": "Castas autóctones",
+   "def": "\"Casta\" é como os portugueses chamam a variedade de uva; \"autóctone\" é a que nasceu ali.",
+   "analogy": "Como as receitas de família que só a sua avó sabe fazer.",
+   "effect": "Portugal tem mais de 250 castas próprias, e isso dá vinhos que não se encontram em outro lugar.",
+   "mistake": "Achar que vinho bom só sai de uva francesa, como Cabernet ou Chardonnay.",
+   "related": []
+  },
+  {
+   "slug": "concept_port_styles",
+   "unit": "pttc_unit_portugal_na_taca",
+   "name": "Estilos de Vinho do Porto",
+   "def": "Os Portos se dividem pela forma de envelhecer: os de estilo Ruby guardam a fruta e a cor; os Tawny envelhecem em madeira e ganham notas de nozes e caramelo.",
+   "analogy": "Como fruta fresca versus fruta seca: a mesma uva, dois caminhos.",
+   "effect": "Ajuda a escolher: Ruby e LBV para chocolate e queijos fortes; Tawny com idade para doces de ovos e castanhas.",
+   "mistake": "Achar que todo Porto é igual, ou que o \"Vintage\" é qualquer Porto com ano no rótulo.",
+   "related": []
+  }
+ ],
+ "pages": [
+  {
+   "id": "entry_concept_demarcated_region",
+   "region": null,
+   "concept": "concept_demarcated_region",
+   "unit": "pttc_unit_portugal_na_taca",
+   "section": "entry",
+   "title": "Região demarcada",
+   "key": "Área com limites oficiais e regras próprias para fazer e rotular um vinho.",
+   "body": "Como o \"Queijo da Serra\" ou a \"Cachaça de Paraty\": o nome vale só para o que vem daquele lugar e segue a regra.\n\nProtege a fama do vinho e garante ao consumidor que o rótulo diz a verdade sobre a origem.",
+   "remember": "Erro comum: Achar que \"região demarcada\" quer dizer vinho caro: quer dizer origem e regras, não preço.",
+   "secs": 50
+  },
+  {
+   "id": "entry_concept_native_grapes",
+   "region": null,
+   "concept": "concept_native_grapes",
+   "unit": "pttc_unit_portugal_na_taca",
+   "section": "entry",
+   "title": "Castas autóctones",
+   "key": "\"Casta\" é como os portugueses chamam a variedade de uva; \"autóctone\" é a que nasceu ali.",
+   "body": "Como as receitas de família que só a sua avó sabe fazer.\n\nPortugal tem mais de 250 castas próprias, e isso dá vinhos que não se encontram em outro lugar.",
+   "remember": "Erro comum: Achar que vinho bom só sai de uva francesa, como Cabernet ou Chardonnay.",
+   "secs": 50
+  },
+  {
+   "id": "entry_concept_port_styles",
+   "region": null,
+   "concept": "concept_port_styles",
+   "unit": "pttc_unit_portugal_na_taca",
+   "section": "entry",
+   "title": "Estilos de Vinho do Porto",
+   "key": "Os Portos se dividem pela forma de envelhecer: os de estilo Ruby guardam a fruta e a cor; os Tawny envelhecem em madeira e ganham notas de nozes e caramelo.",
+   "body": "Como fruta fresca versus fruta seca: a mesma uva, dois caminhos.\n\nAjuda a escolher: Ruby e LBV para chocolate e queijos fortes; Tawny com idade para doces de ovos e castanhas.",
+   "remember": "Erro comum: Achar que todo Porto é igual, ou que o \"Vintage\" é qualquer Porto com ano no rótulo.",
+   "secs": 50
+  },
+  {
+   "id": "pt_guide_pt_vinho_verde_overview",
+   "region": "pt_vinho_verde",
+   "concept": null,
+   "unit": null,
+   "section": "overview",
+   "title": "O vinho português em um minuto",
+   "key": "Portugal é pequeno no mapa e enorme em castas: são mais de 250 variedades próprias.",
+   "body": "O país tem 14 grandes regiões de vinho no continente e nas ilhas. Do Minho chuvoso ao Alentejo quente, cabem estilos muito diferentes: brancos leves, tintos de guarda, espumantes e três fortificados famosos (Porto, Madeira e Moscatel de Setúbal).\n\nNos rótulos, DOC indica região demarcada com regras rígidas; Vinho Regional, uma área maior e regras mais flexíveis.",
+   "remember": "Mais de 250 castas.\nDOC = regras rígidas; Regional = mais flexível.\nTrês fortificados: Porto, Madeira, Setúbal.",
+   "secs": 80
+  },
+  {
+   "id": "pt_guide_pt_vinho_verde_terroir",
+   "region": "pt_vinho_verde",
+   "concept": null,
+   "unit": null,
+   "section": "terroir",
+   "title": "Chuva, vento e granito",
+   "key": "O Minho é a região mais chuvosa de Portugal, aberta aos ventos do Atlântico.",
+   "body": "Solos de granito drenam a água, e as vinhas eram conduzidas altas para escapar da umidade do chão. Muitas vezes subiam em árvores e muros, deixando a terra de baixo para o milho e a horta.\n\nO resultado: uvas com acidez alta e álcool moderado, perfeitas para brancos frescos. A região, demarcada em 1908, tem nove sub-regiões.",
+   "remember": "Atlântico + granito = frescor.\nDemarcado em 1908, 9 sub-regiões.",
+   "secs": 70
+  },
+  {
+   "id": "pt_guide_pt_vinho_verde_grapes",
+   "region": "pt_vinho_verde",
+   "concept": null,
+   "unit": null,
+   "section": "grapes",
+   "title": "Alvarinho, Loureiro e Arinto",
+   "key": "O Alvarinho é a estrela de Monção e Melgaço, a sub-região mais ao norte.",
+   "body": "O Alvarinho dá brancos de pêssego e flor de laranjeira, com mais corpo. O Loureiro é o mais floral, típico do vale do Lima. O Arinto (ou Pedernã) traz acidez.\n\nE \"verde\" é a paisagem, não a uva: as uvas são colhidas maduras, e a região também faz tintos e rosés.",
+   "remember": "Alvarinho = Monção e Melgaço.\nLoureiro = floral, Lima.\nArinto = acidez.",
+   "secs": 60
+  },
+  {
+   "id": "pt_guide_pt_douro_overview",
+   "region": "pt_douro",
+   "concept": null,
+   "unit": null,
+   "section": "overview",
+   "title": "Douro em um minuto",
+   "key": "Em 1756, o Marquês de Pombal criou a primeira região vinícola demarcada e regulamentada do mundo: o Douro.",
+   "body": "Marcos de granito marcaram os limites das vinhas autorizadas a fazer o vinho de exportação. Em 2001, o Alto Douro Vinhateiro virou Patrimônio Mundial da UNESCO.\n\nA região se divide em Baixo Corgo, Cima Corgo e Douro Superior, cada vez mais quente e seca para leste.",
+   "remember": "1756: primeira região demarcada.\nUNESCO em 2001.\nBaixo Corgo › Cima Corgo › Douro Superior.",
+   "secs": 80
+  },
+  {
+   "id": "pt_guide_pt_douro_terroir",
+   "region": "pt_douro",
+   "concept": null,
+   "unit": null,
+   "section": "terroir",
+   "title": "Xisto e socalcos",
+   "key": "As vinhas do Douro crescem em encostas de xisto tão íngremes que precisaram de degraus.",
+   "body": "O xisto racha em lâminas, e a raiz desce pelas fendas atrás de água. O verão é muito quente e seco, e as serras a oeste seguram a chuva do Atlântico.\n\nOs socalcos, muros de pedra erguidos à mão ao longo de séculos, são a cara da paisagem. Em muitas encostas a colheita continua sendo manual.",
+   "remember": "Xisto + encosta + calor.\nSocalcos feitos à mão.",
+   "secs": 70
+  },
+  {
+   "id": "pt_guide_pt_douro_grapes",
+   "region": "pt_douro",
+   "concept": null,
+   "unit": null,
+   "section": "grapes",
+   "title": "Porto: o vinho que parou no meio",
+   "key": "O Vinho do Porto é fortificado: a fermentação é interrompida com aguardente vínica.",
+   "body": "O açúcar que sobra deixa o vinho doce; o álcool fica perto de 20%. Touriga Nacional, Touriga Franca e Tinta Roriz são as castas mais conhecidas.\n\nRuby guarda a fruta; Tawny envelhece em madeira e ganha caramelo e nozes; Vintage vem de um ano excepcional e envelhece na garrafa. O vinho descia o rio até Vila Nova de Gaia, em frente à cidade do Porto.",
+   "remember": "Aguardente para a fermentação.\nRuby = fruta; Tawny = madeira; Vintage = garrafa.",
+   "secs": 90
+  },
+  {
+   "id": "pt_guide_pt_centro_overview",
+   "region": "pt_centro",
+   "concept": null,
+   "unit": null,
+   "section": "overview",
+   "title": "Dão e Bairrada em um minuto",
+   "key": "Vizinhas no centro-norte, mas opostas: o Dão é montanha e granito; a Bairrada, argila, calcário e mar.",
+   "body": "O Dão, cercado pelas serras da Estrela, do Caramulo e do Buçaco, é tido como berço da Touriga Nacional e faz tintos elegantes e brancos de Encruzado.\n\nA Bairrada é a terra da Baga, uva ácida e tânica, e de espumantes. O leitão assado com espumante é a dupla mais famosa da região.",
+   "remember": "Dão = granito, serras, Touriga e Encruzado.\nBairrada = Baga, espumante e leitão.",
+   "secs": 80
+  },
+  {
+   "id": "pt_guide_pt_centro_terroir",
+   "region": "pt_centro",
+   "concept": null,
+   "unit": null,
+   "section": "terroir",
+   "title": "Termos do rótulo português",
+   "key": "DOC (DOP) é a região demarcada; Vinho Regional (IGP), uma área maior com regras flexíveis.",
+   "body": "\"Reserva\" indica um vinho de qualidade acima do básico; \"Garrafeira\" exige envelhecimento ainda mais longo antes da venda.\n\n\"Casta\" é a palavra portuguesa para variedade de uva. Muitos vinhos são lotes de várias castas, uma tradição que vem das vinhas antigas plantadas misturadas.",
+   "remember": "DOC > Regional > Vinho.\nGarrafeira = mais tempo de estágio.",
+   "secs": 70
+  },
+  {
+   "id": "pt_guide_pt_alentejo_overview",
+   "region": "pt_alentejo",
+   "concept": null,
+   "unit": null,
+   "section": "overview",
+   "title": "Alentejo em um minuto",
+   "key": "O Alentejo é a grande planície do sul de Portugal, de verões quentes e secos.",
+   "body": "Dá tintos maduros e macios (Aragonez, Trincadeira, Alicante Bouschet) e brancos de Antão Vaz com Arinto. É uma das regiões portuguesas mais conhecidas no Brasil.\n\nO montado de sobreiros é a origem da cortiça: Portugal é o maior produtor mundial, e a casca é retirada a cada nove anos sem derrubar a árvore.",
+   "remember": "Calor = fruta madura.\nAragonez = Tinta Roriz = Tempranillo.\nSobreiro = cortiça.",
+   "secs": 80
+  },
+  {
+   "id": "pt_guide_pt_alentejo_terroir",
+   "region": "pt_alentejo",
+   "concept": null,
+   "unit": null,
+   "section": "terroir",
+   "title": "O vinho de talha",
+   "key": "A talha é um grande pote de barro onde o vinho fermenta com as cascas, uma técnica do tempo dos romanos.",
+   "body": "O interior é revestido com pez, uma resina que veda o barro. As cascas descem e formam um filtro no fundo, e o vinho sai por uma torneira na base.\n\nHá talhas de branco, tinto e \"petroleiro\" (mistura). A DOC Alentejo reconhece o \"Vinho de Talha\" com regras próprias.",
+   "remember": "Talha = ânfora alentejana.\nPez veda o barro.\nTradição de dois mil anos.",
+   "secs": 70
+  },
+  {
+   "id": "pt_guide_pt_ilhas_overview",
+   "region": "pt_ilhas",
+   "concept": null,
+   "unit": null,
+   "section": "overview",
+   "title": "Madeira em um minuto",
+   "key": "O Vinho da Madeira é fortificado e aquecido de propósito, imitando as viagens dos navios pelos trópicos.",
+   "body": "Na estufagem o vinho fica meses aquecido; no canteiro, anos nos sótãos quentes. Calor e oxigênio fazem dele um vinho quase indestrutível, que aguenta meses aberto.\n\nAs castas nobres vão do seco ao doce: Sercial, Verdelho, Boal e Malvasia. A Tinta Negra é a mais plantada.",
+   "remember": "Sercial › Verdelho › Boal › Malvasia.\nEstufagem ou canteiro.",
+   "secs": 80
+  },
+  {
+   "id": "pt_guide_pt_ilhas_terroir",
+   "region": "pt_ilhas",
+   "concept": null,
+   "unit": null,
+   "section": "terroir",
+   "title": "Pico: vinhas de lava",
+   "key": "Na ilha do Pico, nos Açores, as videiras crescem entre muros de basalto chamados currais.",
+   "body": "Os muros protegem as plantas do vento e do sal do mar e guardam o calor do dia. As raízes buscam água nas fendas da lava.\n\nA paisagem é Patrimônio Mundial da UNESCO desde 2004. Os brancos, de Verdelho e Arinto dos Açores, são secos e salinos.",
+   "remember": "Currais de basalto.\nUNESCO em 2004.\nBrancos salinos.",
+   "secs": 60
+  }
+ ],
+ "marks": [
+  {
+   "id": "stamp_pt",
+   "kind": "stamp",
+   "country": "pt",
+   "region": null,
+   "name": "Carimbo de Portugal",
+   "unit": null
+  },
+  {
+   "id": "ptvv_visa_pt_vinho_verde",
+   "kind": "visa",
+   "country": "pt",
+   "region": "pt_vinho_verde",
+   "name": "Visto do Vinho Verde",
+   "unit": "ptvv_unit_vinho_verde"
+  },
+  {
+   "id": "ptdo_visa_pt_douro",
+   "kind": "visa",
+   "country": "pt",
+   "region": "pt_douro",
+   "name": "Visto do Douro",
+   "unit": "ptdo_unit_douro_porto"
+  },
+  {
+   "id": "ptce_visa_pt_centro",
+   "kind": "visa",
+   "country": "pt",
+   "region": "pt_centro",
+   "name": "Visto do Dão e Bairrada",
+   "unit": "ptce_unit_dao_bairrada"
+  },
+  {
+   "id": "ptal_visa_pt_alentejo",
+   "kind": "visa",
+   "country": "pt",
+   "region": "pt_alentejo",
+   "name": "Visto do Alentejo",
+   "unit": "ptal_unit_alentejo"
+  },
+  {
+   "id": "ptil_visa_pt_ilhas",
+   "kind": "visa",
+   "country": "pt",
+   "region": "pt_ilhas",
+   "name": "Visto das Ilhas",
+   "unit": "ptil_unit_madeira_acores"
+  }
+ ],
+ "badges": [
+  {
+   "id": "badge_country_pt_stamp",
+   "cat": "country",
+   "rarity": "rare",
+   "name": "Carimbo Lusitano",
+   "desc": "Ganhe o carimbo de Portugal no passaporte.",
+   "rule": {
+    "op": ">=",
+    "value": 1,
+    "filter": {
+     "slug": "stamp_pt"
+    },
+    "metric": "passport_mark_earned"
+   },
+   "xp": 30,
+   "hidden": false,
+   "target": "pt"
+  },
+  {
+   "id": "badge_country_pt_explorer",
+   "cat": "country",
+   "rarity": "rare",
+   "name": "Explorador de Portugal",
+   "desc": "Complete todas as lições de Portugal.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "country": "pt"
+    },
+    "value": 100,
+    "metric": "lesson_completion_pct"
+   },
+   "xp": 40,
+   "hidden": false,
+   "target": "pt"
+  },
+  {
+   "id": "badge_country_pt_master",
+   "cat": "country",
+   "rarity": "epic",
+   "name": "Mestre de Portugal",
+   "desc": "Domine 80% dos temas de Portugal (força ≥ 0,8).",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "country": "pt"
+    },
+    "value": 80,
+    "metric": "entities_mastered_pct",
+    "threshold": 0.8
+   },
+   "xp": 120,
+   "hidden": false,
+   "target": "pt"
+  },
+  {
+   "id": "badge_country_pt_complete",
+   "cat": "country",
+   "rarity": "epic",
+   "name": "Portugal completo",
+   "desc": "Ganhe os 5 vistos portugueses: Vinho Verde, Douro, Dão e Bairrada, Alentejo e Ilhas.",
+   "rule": {
+    "all": [
+     {
+      "op": ">=",
+      "value": 1,
+      "filter": {
+       "region": "pt_vinho_verde",
+       "country": "pt"
+      },
+      "metric": "visas_earned"
+     },
+     {
+      "op": ">=",
+      "value": 1,
+      "filter": {
+       "region": "pt_douro",
+       "country": "pt"
+      },
+      "metric": "visas_earned"
+     },
+     {
+      "op": ">=",
+      "value": 1,
+      "filter": {
+       "region": "pt_centro",
+       "country": "pt"
+      },
+      "metric": "visas_earned"
+     },
+     {
+      "op": ">=",
+      "value": 1,
+      "filter": {
+       "region": "pt_alentejo",
+       "country": "pt"
+      },
+      "metric": "visas_earned"
+     },
+     {
+      "op": ">=",
+      "value": 1,
+      "filter": {
+       "region": "pt_ilhas",
+       "country": "pt"
+      },
+      "metric": "visas_earned"
+     }
+    ]
+   },
+   "xp": 60,
+   "hidden": false,
+   "target": "pt"
+  },
+  {
+   "id": "ptvv_badge_region_explorer",
+   "cat": "region",
+   "rarity": "common",
+   "name": "Explorador: Vinho Verde",
+   "desc": "Complete todas as lições de Vinho Verde.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_vinho_verde",
+     "include_descendants": true
+    },
+    "value": 100,
+    "metric": "lesson_completion_pct"
+   },
+   "xp": 20,
+   "hidden": false,
+   "target": "pt_vinho_verde"
+  },
+  {
+   "id": "ptvv_badge_region_master",
+   "cat": "region",
+   "rarity": "epic",
+   "name": "Mestre: Vinho Verde",
+   "desc": "Domine 80% dos temas de Vinho Verde (força ≥ 0,8).",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_vinho_verde",
+     "include_descendants": true
+    },
+    "value": 80,
+    "metric": "entities_mastered_pct",
+    "threshold": 0.8
+   },
+   "xp": 100,
+   "hidden": false,
+   "target": "pt_vinho_verde"
+  },
+  {
+   "id": "ptvv_badge_skill_perfect_unit",
+   "cat": "skill",
+   "rarity": "epic",
+   "name": "Sem tropeço: Vinho Verde",
+   "desc": "Termine as 3 lições da unidade Vinho Verde sem errar.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "unit": "ptvv_unit_vinho_verde"
+    },
+    "value": 3,
+    "metric": "perfect_lessons"
+   },
+   "xp": 30,
+   "hidden": true,
+   "target": "ptvv_unit_vinho_verde"
+  },
+  {
+   "id": "ptdo_badge_region_explorer",
+   "cat": "region",
+   "rarity": "common",
+   "name": "Explorador: Douro",
+   "desc": "Complete todas as lições de Douro.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_douro",
+     "include_descendants": true
+    },
+    "value": 100,
+    "metric": "lesson_completion_pct"
+   },
+   "xp": 20,
+   "hidden": false,
+   "target": "pt_douro"
+  },
+  {
+   "id": "ptdo_badge_region_master",
+   "cat": "region",
+   "rarity": "epic",
+   "name": "Mestre: Douro",
+   "desc": "Domine 80% dos temas de Douro (força ≥ 0,8).",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_douro",
+     "include_descendants": true
+    },
+    "value": 80,
+    "metric": "entities_mastered_pct",
+    "threshold": 0.8
+   },
+   "xp": 100,
+   "hidden": false,
+   "target": "pt_douro"
+  },
+  {
+   "id": "ptdo_badge_skill_perfect_unit",
+   "cat": "skill",
+   "rarity": "epic",
+   "name": "Sem tropeço: Douro",
+   "desc": "Termine as 3 lições da unidade Douro sem errar.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "unit": "ptdo_unit_douro_porto"
+    },
+    "value": 3,
+    "metric": "perfect_lessons"
+   },
+   "xp": 30,
+   "hidden": true,
+   "target": "ptdo_unit_douro_porto"
+  },
+  {
+   "id": "ptce_badge_region_explorer",
+   "cat": "region",
+   "rarity": "common",
+   "name": "Explorador: Dão e Bairrada",
+   "desc": "Complete todas as lições de Dão e Bairrada.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_centro",
+     "include_descendants": true
+    },
+    "value": 100,
+    "metric": "lesson_completion_pct"
+   },
+   "xp": 20,
+   "hidden": false,
+   "target": "pt_centro"
+  },
+  {
+   "id": "ptce_badge_region_master",
+   "cat": "region",
+   "rarity": "epic",
+   "name": "Mestre: Dão e Bairrada",
+   "desc": "Domine 80% dos temas de Dão e Bairrada (força ≥ 0,8).",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_centro",
+     "include_descendants": true
+    },
+    "value": 80,
+    "metric": "entities_mastered_pct",
+    "threshold": 0.8
+   },
+   "xp": 100,
+   "hidden": false,
+   "target": "pt_centro"
+  },
+  {
+   "id": "ptce_badge_skill_perfect_unit",
+   "cat": "skill",
+   "rarity": "epic",
+   "name": "Sem tropeço: Dão e Bairrada",
+   "desc": "Termine as 3 lições da unidade Dão e Bairrada sem errar.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "unit": "ptce_unit_dao_bairrada"
+    },
+    "value": 3,
+    "metric": "perfect_lessons"
+   },
+   "xp": 30,
+   "hidden": true,
+   "target": "ptce_unit_dao_bairrada"
+  },
+  {
+   "id": "ptal_badge_region_explorer",
+   "cat": "region",
+   "rarity": "common",
+   "name": "Explorador: Alentejo",
+   "desc": "Complete todas as lições de Alentejo.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_alentejo",
+     "include_descendants": true
+    },
+    "value": 100,
+    "metric": "lesson_completion_pct"
+   },
+   "xp": 20,
+   "hidden": false,
+   "target": "pt_alentejo"
+  },
+  {
+   "id": "ptal_badge_region_master",
+   "cat": "region",
+   "rarity": "epic",
+   "name": "Mestre: Alentejo",
+   "desc": "Domine 80% dos temas de Alentejo (força ≥ 0,8).",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_alentejo",
+     "include_descendants": true
+    },
+    "value": 80,
+    "metric": "entities_mastered_pct",
+    "threshold": 0.8
+   },
+   "xp": 100,
+   "hidden": false,
+   "target": "pt_alentejo"
+  },
+  {
+   "id": "ptal_badge_skill_perfect_unit",
+   "cat": "skill",
+   "rarity": "epic",
+   "name": "Sem tropeço: Alentejo",
+   "desc": "Termine as 3 lições da unidade Alentejo sem errar.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "unit": "ptal_unit_alentejo"
+    },
+    "value": 3,
+    "metric": "perfect_lessons"
+   },
+   "xp": 30,
+   "hidden": true,
+   "target": "ptal_unit_alentejo"
+  },
+  {
+   "id": "ptil_badge_region_explorer",
+   "cat": "region",
+   "rarity": "common",
+   "name": "Explorador: Madeira e Açores",
+   "desc": "Complete todas as lições de Madeira e Açores.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_ilhas",
+     "include_descendants": true
+    },
+    "value": 100,
+    "metric": "lesson_completion_pct"
+   },
+   "xp": 20,
+   "hidden": false,
+   "target": "pt_ilhas"
+  },
+  {
+   "id": "ptil_badge_region_master",
+   "cat": "region",
+   "rarity": "epic",
+   "name": "Mestre: Madeira e Açores",
+   "desc": "Domine 80% dos temas de Madeira e Açores (força ≥ 0,8).",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "region": "pt_ilhas",
+     "include_descendants": true
+    },
+    "value": 80,
+    "metric": "entities_mastered_pct",
+    "threshold": 0.8
+   },
+   "xp": 100,
+   "hidden": false,
+   "target": "pt_ilhas"
+  },
+  {
+   "id": "ptil_badge_skill_perfect_unit",
+   "cat": "skill",
+   "rarity": "epic",
+   "name": "Sem tropeço: Madeira e Açores",
+   "desc": "Termine as 3 lições da unidade Madeira e Açores sem errar.",
+   "rule": {
+    "op": ">=",
+    "scope": {
+     "unit": "ptil_unit_madeira_acores"
+    },
+    "value": 3,
+    "metric": "perfect_lessons"
+   },
+   "xp": 30,
+   "hidden": true,
+   "target": "ptil_unit_madeira_acores"
+  }
+ ],
+ "names": {
+  "pt_vinho_verde": "Vinho Verde",
+  "ptvv_moncao_melgaco": "Monção e Melgaço",
+  "ptvv_lima": "Lima",
+  "pt_douro": "Douro",
+  "ptdo_baixo_corgo": "Baixo Corgo",
+  "ptdo_cima_corgo": "Cima Corgo",
+  "ptdo_douro_superior": "Douro Superior",
+  "pt_centro": "Dão e Bairrada",
+  "pt_dao": "Dão",
+  "pt_bairrada": "Bairrada",
+  "pt_alentejo": "Alentejo",
+  "ptal_reguengos": "Reguengos",
+  "ptal_vidigueira": "Vidigueira",
+  "pt_ilhas": "Madeira e Açores",
+  "pt_madeira": "Madeira",
+  "ptac_pico": "Ilha do Pico (Açores)",
+  "pt_setubal": "Península de Setúbal",
+  "touriga_nacional": "Touriga Nacional",
+  "touriga_franca": "Touriga Franca",
+  "tinta_roriz": "Tinta Roriz (Aragonez)",
+  "alvarinho": "Alvarinho",
+  "loureiro": "Loureiro",
+  "arinto": "Arinto",
+  "baga": "Baga",
+  "encruzado": "Encruzado",
+  "alicante_bouschet": "Alicante Bouschet",
+  "antao_vaz": "Antão Vaz",
+  "verdelho": "Verdelho",
+  "concept_demarcated_region": "Região demarcada",
+  "concept_native_grapes": "Castas autóctones",
+  "concept_port_styles": "Estilos de Vinho do Porto"
+ }
+}
