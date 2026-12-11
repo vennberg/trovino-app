@@ -3,7 +3,8 @@ import Slide from '../components/Slide';
 import { useEffect, useState } from 'react';
 import { isAdmin } from '../game/wine.js';
 import Counter from '../bits/Counter.jsx';
-import { PREVIEW, currentUser, isGuest } from '../game/auth.js';
+import { PREVIEW, currentUser, isGuest, linkWith, linkedProviders, providerLabel, takeAuthError, takeLinking, unlinkProvider } from '../game/auth.js';
+import { ProviderLogo } from '../ui/providers.jsx';
 import { game, img } from '../game/content.js';
 import { TITLES, levelProgress, markEarned, titleOf, totals } from '../game/rules.js';
 import { actions, useGame } from '../game/store.js';
@@ -29,6 +30,8 @@ export default function Profile({ nav }) {
   const [ai, setAi] = useState(aiConsent());
   const [rem, setRem] = useState(reminder());
   const [del, setDel] = useState(false);
+  const [prov, setProv] = useState(null); // formas de entrar ligadas à conta
+  const [linking, setLinking] = useState(null);
   const legal = useLegal();
   const toast = useToast();
   const native = isNative();
@@ -44,6 +47,30 @@ export default function Profile({ nav }) {
     catch (e) { setDel(false); toast({ kicker: 'Apagar conta', text: e.message }); sfx('no'); }
   };
   useEffect(() => { isAdmin().then(setAdmin); }, []);
+  // formas de entrar + resultado de um vínculo que voltou do Google/Apple (web)
+  useEffect(() => {
+    if (PREVIEW || isGuest() || !currentUser()) return;
+    const back = takeLinking(), err = takeAuthError();
+    linkedProviders().then(list => {
+      setProv(list);
+      if (err) toast({ kicker: 'Vincular conta', text: err });
+      else if (back && list.includes(back)) toast({ kicker: 'Conta vinculada', text: `Agora você também entra com ${providerLabel(back)}. O progresso é o mesmo.` });
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const link = async p => {
+    if (linking) return;
+    setLinking(p); sfx('tap');
+    try { const list = await linkWith(p); setProv(list); sfx('ok'); toast({ kicker: 'Conta vinculada', text: `Agora você também entra com ${providerLabel(p)}. O progresso é o mesmo.` }); }
+    catch (e) { if (e.message !== 'Login cancelado.') { toast({ kicker: 'Vincular conta', text: e.message }); sfx('no'); } }
+    setLinking(null);
+  };
+  const unlink = async p => {
+    if (linking || !window.confirm(`Desligar o ${providerLabel(p)} desta conta? Você continua entrando pelas outras formas.`)) return;
+    setLinking(p);
+    try { setProv(await unlinkProvider(p)); sfx('tap'); }
+    catch (e) { toast({ kicker: 'Desvincular', text: e.message }); sfx('no'); }
+    setLinking(null);
+  };
   const gala = s.profile.gala || g;
   const acc = s.stats.total ? Math.round((100 * s.stats.correct) / s.stats.total) : 0;
   const user = currentUser();
@@ -120,7 +147,19 @@ export default function Profile({ nav }) {
               <I.scan size={22} /><span className="grow"><b>Leitura de rótulos por IA</b><span className="small muted">{ai ? 'Autorizada: a foto do rótulo vai para a Anthropic ler o texto' : 'Desligada: o app pede autorização antes de ler um rótulo'}</span></span><span className={'switch' + (ai ? ' on' : '')}><i /></span>
             </button>
             <div className="pref"><I.shield size={22} /><span className="grow"><b>Maior de 18 anos</b><span className="small muted">Declarado ao abrir o app</span></span><span className="chip line"><I.check /> Sim</span></div>
-            <div className="pref"><I.person size={22} /><span className="grow"><b>Conta</b><span className="small muted">{PREVIEW ? 'Prévia sem login: o progresso fica neste navegador' : isGuest() ? 'Convidado: o progresso fica neste aparelho' : user}</span></span></div>
+            <div className="pref"><I.person size={22} /><span className="grow"><b>Conta</b><span className="small muted">{PREVIEW ? 'Prévia sem login: o progresso fica neste navegador' : isGuest() ? 'Convidado: o progresso fica neste aparelho' : prov?.includes('email') ? `Usuário: ${user}` : user}</span></span></div>
+            {prov && ['apple', 'google'].map(p => {
+              const on = prov.includes(p), only = on && prov.length < 2;
+              return (
+                <div key={p} className="pref">
+                  <span className="plogo"><ProviderLogo p={p} size={20} /></span>
+                  <span className="grow"><b>{providerLabel(p)}</b><span className="small muted">{on ? 'Conectado: você entra com ele também' : 'Vincule para entrar sem senha, com o mesmo progresso'}</span></span>
+                  {linking === p ? <span className="dots"><i /><i /><i /></span>
+                    : on ? (only ? <span className="chip line"><I.check /> Ativo</span> : <button className="chip line" onClick={() => unlink(p)}>Desligar</button>)
+                    : <button className="chip wine" onClick={() => link(p)}>Vincular</button>}
+                </div>
+              );
+            })}
           </div>
         </section>
 

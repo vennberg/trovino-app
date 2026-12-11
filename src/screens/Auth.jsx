@@ -1,7 +1,8 @@
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import RotatingText from '../bits/RotatingText.jsx';
-import { enterAsGuest, signIn, signUp, validUser } from '../game/auth.js';
+import { enterAsGuest, signIn, signInWith, signUp, takeAuthError, validUser } from '../game/auth.js';
+import { ProviderButtons } from '../ui/providers.jsx';
 import { img } from '../game/content.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, sfx } from '../ui/kit.jsx';
@@ -17,8 +18,27 @@ export default function Auth({ onDone }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [shake, setShake] = useState(0);
+  const [oauth, setOauth] = useState(null); // 'apple' | 'google' enquanto abre
+
+  // erro na volta do Google/Apple (web)
+  useEffect(() => { const e = takeAuthError(); if (e) { setErr(e); setShake(n => n + 1); } }, []);
 
   const fail = msg => { setErr(msg); setShake(n => n + 1); sfx('no'); setBusy(false); };
+  const withProvider = async p => {
+    if (busy || oauth) return;
+    sfx('tap');
+    setOauth(p);
+    setErr('');
+    try {
+      const r = await signInWith(p);
+      sfx('ok');
+      onDone(r);
+    } catch (ex) {
+      setOauth(null);
+      if (ex.message === 'Login cancelado.') return;
+      fail(ex.message);
+    }
+  };
   const submit = async e => {
     e.preventDefault();
     if (busy) return;
@@ -84,8 +104,10 @@ export default function Auth({ onDone }) {
 
           <p className={'auth-err' + (err ? ' show' : '')} role="alert">{err || ' '}</p>
 
-          <button className="btn" disabled={busy}>{busy ? <span className="dots"><i /><i /><i /></span> : <>{mode === 'in' ? 'Começar expedição' : 'Emitir meu caderno'} <I.arrow /></>}</button>
+          <button className="btn" disabled={busy || !!oauth}>{busy ? <span className="dots"><i /><i /><i /></span> : <>{mode === 'in' ? 'Começar expedição' : 'Emitir meu caderno'} <I.arrow /></>}</button>
           <div className="or"><span>ou</span></div>
+          <ProviderButtons onPick={withProvider} busy={oauth} />
+          <p className="oauth-note">Ao continuar com Apple ou Google você declara ter <b>18 anos ou mais</b> e aceita os Termos e a Política de privacidade. Já tem conta com usuário e senha? Entre com ela e vincule a Apple ou o Google em <b>Perfil</b>, para manter o progresso.</p>
           <button type="button" className="btn ghost" onClick={() => { sfx('tap'); onDone(enterAsGuest()); }}><I.compass /> Explorar como convidado</button>
         </motion.form>
 
