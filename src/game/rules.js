@@ -164,9 +164,12 @@ export const newlyEarnedMarks = s => game.marks.filter(m => !s.marks[m.id] && ma
 
 /* ---------- baús ---------- */
 const RARITY_W = [['common', 46], ['rare', 34], ['epic', 15], ['legendary', 5]];
-export const rollChest = (s, rnd = Math.random) => {
+const RANK = ['common', 'rare', 'epic', 'legendary'];
+/** floor: raridade mínima (baú de missão rara nunca dá carta comum) */
+export const rollChest = (s, rnd = Math.random, floor = 'common') => {
   let t = rnd() * 100, rarity = 'common';
   for (const [r, w] of RARITY_W) { if (t < w) { rarity = r; break; } t -= w; }
+  if (RANK.indexOf(rarity) < RANK.indexOf(floor)) rarity = floor;
   const unlockedCountries = CHAIN.filter(c => countryUnlocked(s, c));
   const inScope = w => unlockedCountries.includes(regionBySlug[w.region]?.country);
   let pool = game.wines.filter(w => w.rarity === rarity && inScope(w));
