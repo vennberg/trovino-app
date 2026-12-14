@@ -19,7 +19,9 @@ const setStatus = s => { status = { ...status, ...(s || {}), known: true }; emit
 window.__trovinoPremium = s => setStatus(s);
 
 /** a assinatura existe neste app? (app nativo com loja) */
-export const storeAvailable = () => isNative() && !!window.__trovinoNative?.store;
+// Interruptor da loja: false = app grátis, sem paywall (até ter CNPJ). Igual ao build 1.2 (9).
+export const STORE_ENABLED = false;
+export const storeAvailable = () => STORE_ENABLED && isNative() && !!window.__trovinoNative?.store;
 /** Conta de administrador (tabela app_admins no Supabase): Premium liberado sem compra.
     Quem decide é o servidor (função trovino_is_admin); o app só pergunta. */
 async function checkAdmin() {
