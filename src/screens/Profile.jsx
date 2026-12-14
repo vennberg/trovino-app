@@ -91,7 +91,7 @@ export default function Profile({ nav }) {
               <div className="grow">
                 <span className="eyebrow row" style={{ gap: 4 }}><I.seal size={15} /> {t.title[g]} · Grau {ROMAN[t.index]}</span>
                 <b className="h1" style={{ display: 'block' }}>{s.profile.name}</b>
-                {prem.active && storeAvailable() && <span className="chip gold-premium" style={{ marginTop: 4 }}><I.premium size={14} /> Grand Cru Premium</span>}
+                {(prem.active || prem.admin) && storeAvailable() && <span className="chip gold-premium" style={{ marginTop: 4 }}><I.premium size={14} /> {prem.admin && !prem.active ? 'Premium · administrador' : 'Grand Cru Premium'}</span>}
                 <span className="small muted">{t.title.line}</span>
               </div>
             </div>
@@ -151,7 +151,7 @@ export default function Profile({ nav }) {
             </button>
             {storeAvailable() && (
               <button className="pref linkish" onClick={e => { sfx('tap'); nav.push('premium', {}, { kind: 'iris', event: e }); }}>
-                <I.premium size={22} style={{ color: 'var(--gold)' }} /><span className="grow"><b>Trovino Premium</b><span className="small muted">{prem.active ? (prem.trial ? 'Teste grátis ativo · gerenciar assinatura' : 'Assinatura ativa · gerenciar') : 'Países, rótulos ilimitados e selo Grand Cru'}</span></span>{prem.active ? <span className="chip gold-premium"><I.check /> Ativo</span> : <I.chevron size={20} />}
+                <I.premium size={22} style={{ color: 'var(--gold)' }} /><span className="grow"><b>Trovino Premium</b><span className="small muted">{prem.admin && !prem.active ? 'Liberado para administrador' : prem.active ? (prem.trial ? 'Teste grátis ativo · gerenciar assinatura' : 'Assinatura ativa · gerenciar') : 'Países, rótulos ilimitados e selo Grand Cru'}</span></span>{prem.active ? <span className="chip gold-premium"><I.check /> Ativo</span> : <I.chevron size={20} />}
               </button>
             )}
             <div className="pref"><I.shield size={22} /><span className="grow"><b>Maior de 18 anos</b><span className="small muted">Declarado ao abrir o app</span></span><span className="chip line"><I.check /> Sim</span></div>
