@@ -66,7 +66,7 @@
      Se não der, oferece o e-mail já preenchido. */
   const SB = 'https://yhdrhezjhuvpgdxettyv.supabase.co';
   const KEY = 'sb_publishable_utQOrmbL57vNag92NTDiNg_wBBb33Cm';
-  const MAIL = 'vennberg+trovino@gmail.com';
+  const MAIL = 'suporte@trovino.io';
   const status = $('.form-status', form);
   const rules = [
     ['#f-nome', '#e-nome', v => v.trim().length >= 2 || 'Diga como podemos te chamar.'],

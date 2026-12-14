@@ -10,8 +10,9 @@ const waiting = {};
 // o Swift responde chamando window.__trovinoNativeReply(id, result)
 window.__trovinoNativeReply = (id, result) => { const w = waiting[id]; if (w) { delete waiting[id]; w(result); } };
 
-/** Envia uma ação ao app nativo. Com `reply`, devolve uma Promise com a resposta (ou null fora do app). */
-export function post(action, data = {}, reply = false) {
+/** Envia uma ação ao app nativo. Com `reply`, devolve uma Promise com a resposta (ou null fora do app).
+    `ms`: quanto esperar a resposta (o login com Apple/Google espera a pessoa, então usa mais). */
+export function post(action, data = {}, reply = false, ms = 20000) {
   const h = handler();
   if (!h || !window.__trovinoNative) return reply ? Promise.resolve(null) : undefined;
   if (!reply) { try { h.postMessage({ action, ...data }); } catch {} return undefined; }
@@ -19,7 +20,7 @@ export function post(action, data = {}, reply = false) {
     const id = ++seq;
     waiting[id] = ok;
     try { h.postMessage({ action, id, ...data }); } catch { delete waiting[id]; ok(null); }
-    setTimeout(() => { if (waiting[id]) { delete waiting[id]; ok(null); } }, 20000);
+    setTimeout(() => { if (waiting[id]) { delete waiting[id]; ok(null); } }, ms);
   });
 }
 

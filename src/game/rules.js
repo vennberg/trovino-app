@@ -48,10 +48,16 @@ export const countryProgress = (s, c) => {
   const done = ls.filter(l => lessonDone(s, l.id)).length;
   return { done, total: ls.length, pct: ls.length ? done / ls.length : 0, complete: ls.length > 0 && done === ls.length, units: us.filter(u => unitProgress(s, u).complete).length, unitTotal: us.length };
 };
-// Trilhas: a Escola do Vinho vem primeiro; os países abrem todos juntos quando a unidade 1 da escola termina.
+// Trilhas: a Escola do Vinho vem primeiro; os países abrem todos juntos quando a pessoa passa na prova do básico
+// (school.gate). Sem gate, vale o antigo: terminar a unidade 1 da escola.
 export const CHAIN = ['ar', 'br', 'cl'];
 export const TRACKS = [SCHOOL, ...CHAIN];
-export const atlasOpen = s => { const u = unitsOf(SCHOOL)[0]; return !u || unitProgress(s, u).complete; };
+export const atlasOpen = s => {
+  const gate = game.school?.gate;
+  if (gate?.lesson) return (s.lessons[gate.lesson]?.best || 0) >= (gate.passThreshold || PASS);
+  const u = unitsOf(SCHOOL)[0];
+  return !u || unitProgress(s, u).complete;
+};
 export const countryUnlocked = (s, c) => (c === SCHOOL ? true : CHAIN.includes(c) && atlasOpen(s));
 export const unitUnlocked = (s, u) => {
   if (!countryUnlocked(s, u.country)) return false;

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Página não encontrada · Trovino</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#FBF7F1" />
+<!-- Servida pela Hostinger em qualquer endereço que não existe (ErrorDocument no .htaccess):
+     por isso todos os caminhos começam com "/". -->
+<link rel="icon" type="image/svg+xml" href="/img/logo-mark.svg" />
+<link rel="stylesheet" href="/fonts/fonts.css" />
+<link rel="stylesheet" href="/site.css" />
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  .nf-nav { padding: 18px 0; }
+  .nf-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .nf-nav .logo img { height: 40px; width: auto; }
+  main { flex: 1; display: flex; align-items: center; padding: clamp(40px, 7vw, 72px) 0 72px; }
+  .nf { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+  .nf-num { display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, 1.5vw, 14px); font: 800 clamp(120px, 24vw, 280px)/0.8 var(--font); letter-spacing: -0.06em; color: var(--wine); position: relative; }
+  .nf-num > span { display: block; }
+  .nf-num .nf-zero { position: relative; width: clamp(108px, 20vw, 232px); align-self: flex-end; }
+  .nf-barrel { width: 100%; animation: roll 5s var(--ease) infinite; transform-origin: 50% 85%; }
+  @keyframes roll { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-9deg); } 86% { transform: rotate(7deg); } 93% { transform: rotate(-3deg); } }
+  .nf-peek { position: absolute; width: clamp(64px, 10vw, 118px); }
+  .nf-peek.taca { left: clamp(-56px, -6vw, -30px); bottom: 0; animation: peek 4s ease-in-out infinite; }
+  .nf-peek.rolha { right: clamp(-40px, -4vw, -20px); top: clamp(-70px, -7vw, -40px); width: clamp(56px, 8vw, 96px); animation: hop 2.6s var(--bounce) infinite; }
+  @keyframes peek { 0%, 100% { transform: translateX(0) rotate(-4deg); } 50% { transform: translateX(-8px) rotate(3deg); } }
+  @keyframes hop { 0%, 60%, 100% { transform: translateY(0) rotate(8deg); } 30% { transform: translateY(-22px) rotate(-6deg); } }
+  .nf h1 { font-size: clamp(40px, 6vw, 72px); max-width: 15ch; }
+  .nf h1 span { color: var(--wine-2); }
+  .nf .nf-lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); max-width: 36ch; }
+  .nf .nf-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 6px; }
+  .nf-gang { display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 3vw, 36px); margin-top: 64px; }
+  .nf-gang { position: relative; }
+  .nf-gang button { background: none; border: 0; padding: 0; cursor: pointer; }
+  .nf-gang img { transition: transform .25s var(--bounce); }
+  .nf-gang button:hover img { transform: translateY(-6px) rotate(-3deg); }
+  .nf-gang button:active img { transform: scale(.94); }
+  .nf-gang img { height: clamp(70px, 11vw, 120px); width: auto; }
+  .nf-gang .bubble { font-size: 22px; bottom: calc(100% + 6px); width: max-content; max-width: min(92vw, 520px); white-space: normal; }
+  .nf-hint { font: 700 24px/1 var(--hand); color: var(--teal); }
+  .foot { padding: 40px 0 36px; }
+  @media (max-width: 640px) {
+    .nf-nav .btn-sm { display: none; }
+    .nf-gang .bubble { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-barrel, .nf-peek { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nf-nav">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Trovino, início">
+      <img src="/img/logo.svg" alt="Trovino" width="975" height="252" />
+    </a>
+    <a class="btn btn-ink btn-sm" href="/">Voltar ao início</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap nf">
+    <p class="nf-num" aria-label="Erro 404">
+      <span aria-hidden="true">4</span>
+      <span class="nf-zero" aria-hidden="true">
+        <img class="nf-barrel" src="/img/barril.webp" alt="" width="690" height="760" />
+        <img class="nf-peek taca" src="/img/mascots/taca-think.webp" alt="" width="300" height="440" />
+      </span>
+      <span aria-hidden="true">4</span>
+      <img class="nf-peek rolha" src="/img/mascots/rolha-jump.webp" alt="" width="440" height="427" aria-hidden="true" />
+    </p>
+
+    <h1>Essa página <span>evaporou.</span></h1>
+    <p class="nf-lead">A turma procurou na adega inteira, de barril em barril, e nada. Acho que a parte dos anjos levou.</p>
+
+    <div class="nf-acts">
+      <a class="btn btn-wine btn-lg" href="/">Voltar ao início <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost btn-lg" href="/suporte.html">Falar com o suporte</a>
+    </div>
+
+    <div class="nf-gang" aria-label="Os mascotes do Trovino">
+      <button type="button" data-lines="Zzz… essa página? Nunca vi.|Me acorda quando ela voltar.|Eu era só um suco e já sabia que esse link não existia.">
+        <img src="/img/mascots/uva-sleep.webp" alt="Uvinha, dormindo" width="440" height="321" /><span class="bubble" role="status"></span>
+      </button>
+      <button type="button" data-lines="Hmm… pelo aroma, esse link passou do ponto.|Notas de nada, com final de coisa nenhuma.|Vou anotar no caderno de erros.">
+        <img src="/img/mascots/taca-hello.webp" alt="Tacinha, acenando" width="372" height="440" /><span class="bubble" role="status"></span>
+      </button>
+      <button type="button" data-lines="Eu só pulei fora por um segundo!|Pop! Não fui eu, juro.|Tampei tudo, menos essa página.">
+        <img src="/img/mascots/rolha-hello.webp" alt="Rolhinha, acenando" width="395" height="440" /><span class="bubble" role="status"></span>
+      </button>
+      <button type="button" data-lines="Já procurei em todas as prateleiras.|Vazia. Igual eu depois do jantar.|Bora voltar pro início? Eu vou na frente.">
+        <img src="/img/mascots/garrafa-walk.webp" alt="Garrafinha, andando" width="356" height="440" /><span class="bubble" role="status"></span>
+      </button>
+    </div>
+    <p class="nf-hint">toque na turma</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span>
+  <div class="wrap foot-in">
+    <nav aria-label="Rodapé">
+      <a href="/">Início</a>
+      <a href="/#contato">Contato</a>
+      <a href="/suporte.html">Suporte</a>
+      <a href="/privacidade.html">Privacidade</a>
+      <a href="/termos.html">Termos</a>
+    </nav>
+    <p class="legal">Conteúdo para maiores de 18 anos. Aprecie com moderação. © 2026 Trovino.</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.nf-gang button').forEach(function (b) {
+    var lines = b.dataset.lines.split('|'), i = Math.floor(Math.random() * lines.length), t;
+    b.addEventListener('click', function () {
+      var bub = b.querySelector('.bubble');
+      document.querySelectorAll('.nf-gang .bubble.on').forEach(function (o) { if (o !== bub) o.classList.remove('on'); });
+      bub.textContent = lines[i++ % lines.length];
+      bub.classList.add('on');
+      clearTimeout(t); t = setTimeout(function () { bub.classList.remove('on'); }, 3200);
+    });
+  });
+</script>
+</body>
+</html>

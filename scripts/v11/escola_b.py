@@ -1,0 +1,207 @@
+# Escola do Vinho v1.1, parte B: defeitos, mitos e harmonização à brasileira.
+from lib import mc, tf, mp, fb, od, pc, aw, lesson, unit, C
+
+# =====================================================================
+# Quando o vinho dá defeito
+# =====================================================================
+u_faults = unit('ev_u13', 'Quando o vinho dá defeito',
+    'Cheiro de rolha, vinho oxidado, vinho "cozido" no calor e o famoso cheiro de ovo. Como reconhecer, o que é só susto e o que fazer no restaurante e em casa.',
+    'taca', [
+  lesson('ev_u13_l1', 'Cheiro de rolha',
+    'Você vai reconhecer o defeito de rolha (TCA) e separar defeito de coisas que só parecem defeito.', [
+    mc('ev_u13_l1_e1', 'Um vinho "com defeito de rolha" costuma cheirar a...',
+       ['Papelão molhado, porão úmido ou mofo', 'Morango fresco', 'Baunilha e coco', 'Flor de laranjeira'],
+       exp='O culpado é uma substância chamada TCA, que pode vir da cortiça. Ela apaga a fruta e deixa cheiro de pano úmido esquecido. Não faz mal à saúde, mas estraga o vinho.', refs=C('cork_taint')),
+    tf('ev_u13_l1_e2', 'um pedacinho de rolha boiando na taça significa que o vinho tem defeito de rolha.', False,
+       'Falso. Farelo de cortiça é só falta de jeito na hora de abrir. Tire com uma colher e siga a vida. Defeito de rolha se reconhece pelo cheiro.', C('cork_taint')),
+    tf('ev_u13_l1_e3', 'cristais transparentes no fundo da garrafa ou na rolha são um defeito grave.', False,
+       'Falso. São cristais de tartarato, sais naturais da uva que se formam no frio. São inofensivos e há quem os chame de "diamantes do vinho".', C('wine_faults')),
+    mc('ev_u13_l1_e4', 'Por que vinhos com tampa de rosca quase nunca têm defeito de rolha?',
+       ['Porque o TCA costuma vir da cortiça, e a tampa de rosca não tem cortiça', 'Porque são vinhos mais baratos', 'Porque são abertos mais rápido', 'Porque o vinho é pasteurizado'],
+       exp='Esse foi um dos motivos de países como Nova Zelândia e Austrália adotarem a rosca em massa. Ainda assim, o TCA às vezes vem da própria adega.', refs=C('cork_taint', 'cork_vs_screwcap')),
+    fb('ev_u13_l1_e5', 'A substância responsável pelo cheiro de rolha tem a sigla ___.', ['TCA', 'tca'], ['TCA', 'CO2', 'DNA', 'pH'],
+       'TCA é o apelido do 2,4,6-tricloroanisol. O nariz humano percebe quantidades minúsculas dele.', C('cork_taint')),
+    mc('ev_u13_l1_e6', 'No restaurante, o vinho servido cheira a papelão molhado. O que fazer?',
+       ['Avisar com calma e pedir outra garrafa', 'Beber em silêncio', 'Colocar gelo para disfarçar', 'Jogar o vinho no vaso da planta'],
+       exp='Garrafa com defeito se troca. Se ficar na dúvida, peça para o garçom ou o sommelier cheirar com você.', refs=C('cork_taint', 'bottle_ritual')),
+  ], 'Fun fact triste: às vezes eu chego com cheiro de porão. Não é culpa minha, é da rolha!', 'Nariz treinado! Agora nenhum vinho bichado te engana.', host='taca'),
+  lesson('ev_u13_l2', 'Oxigênio e calor',
+    'Você vai reconhecer um vinho oxidado e um vinho "cozido" pelo calor, e saber como evitar os dois em casa.', [
+    mc('ev_u13_l2_e1', 'Um branco jovem ficou cor de chá e cheira a maçã passada e nozes. O que provavelmente aconteceu?',
+       ['Oxidação: entrou oxigênio demais', 'Ficou gelado demais', 'Recebeu açúcar', 'É um espumante que perdeu a bolha'],
+       exp='O oxigênio escurece o vinho, como a maçã cortada que fica marrom. A fruta fresca some e aparece cheiro de fruta passada e castanha.', refs=C('oxidation', 'opened_bottle')),
+    mp('ev_u13_l2_e2', 'Ligue o problema à pista mais comum.', [
+       ('Oxidação', 'Cor amarronzada e cheiro de maçã passada'), ('Calor ("vinho cozido")', 'Rolha empurrada para fora e cheiro de geleia ou fruta cozida'),
+       ('Defeito de rolha', 'Cheiro de papelão molhado'), ('Acidez volátil alta', 'Cheiro de vinagre ou de esmalte de unha')],
+       'Cada defeito deixa uma "digital". O nariz é o seu detector.', C('wine_faults', 'oxidation', 'cork_taint')),
+    tf('ev_u13_l2_e3', 'deixar a garrafa no porta-malas do carro num dia de verão pode estragar o vinho.', True,
+       'Verdadeiro. Num carro fechado a temperatura passa fácil dos 40 °C. O vinho "cozinha", perde frescor e a rolha pode até ser empurrada para fora.', C('wine_faults')),
+    mc('ev_u13_l2_e4', 'Qual é o melhor lugar da casa para guardar vinho por alguns meses?',
+       ['Lugar fresco, escuro e sem grandes variações de temperatura', 'Em cima da geladeira, onde é quentinho', 'Na janela, para pegar sol', 'Perto do fogão'],
+       exp='O vinho gosta de temperatura estável, por volta de 12 a 16 °C, e de pouca luz. Em cima da geladeira é um dos piores lugares: calor e vibração.', refs=C('wine_faults', 'bottle_aging')),
+    tf('ev_u13_l2_e5', 'garrafas com rolha de cortiça guardadas por muito tempo devem ficar deitadas.', True,
+       'Verdadeiro. Deitada, a rolha fica úmida e vedando bem. Em pé por anos, ela pode ressecar e deixar entrar ar. Para poucos dias, tanto faz.', C('cork_vs_screwcap', 'oxygen_in_aging')),
+    od('ev_u13_l2_e6', 'Ordene do lugar MAIS seguro ao MENOS seguro para guardar vinho em casa.',
+       ['Adega climatizada', 'Armário fechado num cômodo fresco', 'Prateleira da cozinha', 'Em cima da geladeira'],
+       'Quanto mais estável e fresco, melhor. A cozinha esquenta e o topo da geladeira é quente e vibra.', C('wine_faults')),
+  ], 'Oxigênio é meu amigo em dose pequena e meu vilão em dose grande. Vamos entender?', 'Agora seu vinho dorme no lugar certo. Boa noite, garrafinhas!', host='garrafa'),
+  lesson('ev_u13_l3', 'Redução e o que fazer',
+    'Você vai reconhecer o cheiro de redução, saber quando arejar resolve e o que é ou não é defeito.', [
+    mc('ev_u13_l3_e1', 'Abriu o vinho e sentiu cheiro de ovo, fósforo riscado ou borracha. Isso costuma ser...',
+       ['Redução: compostos de enxofre que aparecem quando o vinho ficou sem ar', 'Oxidação', 'Defeito de rolha', 'Sinal de vinho doce'],
+       exp='É o contrário da oxidação: falta de oxigênio. Muitas vezes é passageiro e some depois de arejar.', refs=C('reduction')),
+    mc('ev_u13_l3_e2', 'O que costuma ajudar um vinho com cheiro leve de redução?',
+       ['Arejar: girar na taça ou passar para um decanter', 'Colocar no freezer', 'Adicionar açúcar', 'Fechar e esperar um ano'],
+       exp='O oxigênio "limpa" o cheiro. Se depois de uns minutos ainda estiver forte, aí é defeito mesmo.', refs=C('reduction', 'oxygen_in_aging')),
+    tf('ev_u13_l3_e3', 'todo cheiro diferente que você não reconhece é defeito.', False,
+       'Falso. Couro, terra, cogumelo e tabaco podem ser aromas de evolução num tinto mais velho. Defeito é quando o cheiro ruim domina e apaga a fruta.', C('wine_faults', 'aroma_families')),
+    mp('ev_u13_l3_e4', 'Defeito ou não? Ligue a situação ao veredito.', [
+       ('Cheiro de papelão molhado', 'Defeito: troque a garrafa'), ('Cristais no fundo', 'Normal: são sais da uva'),
+       ('Cheiro de ovo que some ao arejar', 'Redução passageira: arejar resolve'), ('Depósito escuro num tinto velho', 'Normal: decante e sirva')],
+       'Nem todo susto é defeito. Depósito em tinto velho é sinal de idade; decantar separa a borra.', C('wine_faults', 'reduction', 'cork_taint')),
+    tf('ev_u13_l3_e5', 'um vinho com defeito de rolha faz mal à saúde.', False,
+       'Falso. Ele só fica sem graça e com cheiro ruim. Não é perigoso, mas você tem direito a trocar.', C('cork_taint')),
+    fb('ev_u13_l3_e6', 'Passar o vinho para um recipiente de vidro para arejar e separar a borra chama-se ___.', ['decantar', 'decantação', 'decantacao'], ['decantar', 'fermentar', 'engarrafar', 'macerar'],
+       'O decanter ajuda vinhos jovens fechados a se abrirem e separa o depósito dos vinhos mais velhos.', C('reduction')),
+  ], 'Hora do teste de nariz! Tem cheiro que é defeito, tem cheiro que é charme.', 'Agora você sabe quando reclamar e quando só arejar. Respeito!', host='taca'),
+])
+
+# =====================================================================
+# Mitos do vinho
+# =====================================================================
+u_myths = unit('ev_u14', 'Mitos do vinho',
+    'Sulfito dá dor de cabeça? Vinho caro é sempre melhor? Tinto é "temperatura ambiente"? Lágrima na taça é sinal de qualidade? Os mascotes desmentem um por um.',
+    'rolha', [
+  lesson('ev_u14_l1', 'Sulfito e dor de cabeça',
+    'Você vai entender o que são os sulfitos e por que eles raramente são os culpados da dor de cabeça.', [
+    mc('ev_u14_l1_e1', 'Para que os produtores usam sulfitos (dióxido de enxofre) no vinho?',
+       ['Para proteger o vinho de oxidação e de micróbios', 'Para dar cor ao tinto', 'Para deixar o vinho mais doce', 'Para fazer bolhas'],
+       exp='O enxofre é usado em vinho há séculos como conservante. As próprias leveduras também produzem um pouquinho durante a fermentação.', refs=C('sulfites')),
+    tf('ev_u14_l1_e2', 'existe vinho totalmente livre de sulfito.', False,
+       'Falso. A fermentação produz um pouco de sulfito naturalmente. Vinhos "sem sulfito adicionado" existem, mas zero absoluto é muito raro.', C('sulfites', 'fermentation')),
+    mc('ev_u14_l1_e3', 'Qual destes costuma ter MUITO mais sulfito que uma taça de vinho?',
+       ['Damasco seco e outras frutas secas', 'Água mineral', 'Leite', 'Pão francês'],
+       exp='Frutas secas e alguns alimentos industrializados podem ter bem mais sulfito que o vinho. Se o damasco seco não te dá dor de cabeça, o sulfito do vinho dificilmente é o culpado.', refs=C('sulfites')),
+    mc('ev_u14_l1_e4', 'Então, qual é a causa mais comum da dor de cabeça depois do vinho?',
+       ['Álcool demais e pouca água', 'Os sulfitos', 'A rolha', 'A cor da taça'],
+       exp='Álcool desidrata. Beber água entre as taças e comer junto ajuda muito. Algumas pessoas também são sensíveis a outros compostos, como histaminas, mas o álcool é o suspeito número um.', refs=C('sulfites', 'sugar_and_alcohol')),
+    tf('ev_u14_l1_e5', 'em geral, vinhos tintos secos levam menos sulfito adicionado que brancos e vinhos doces.', True,
+       'Verdadeiro. O tanino do tinto já protege o vinho; brancos e doces precisam de mais ajuda. Ou seja: quem culpa só o tinto pelo sulfito está trocando o suspeito.', C('sulfites', 'tannin')),
+    fb('ev_u14_l1_e6', 'Beber um copo de ___ entre as taças de vinho é a dica mais simples contra a dor de cabeça.', ['água', 'agua'], ['água', 'café', 'refrigerante', 'cachaça'],
+       'Água e comida. Simples, barato e funciona.', C('sulfites')),
+  ], 'Mito número um na mesa: o sulfito! Prepara que eu vou desmentir.', 'Sulfito absolvido! O culpado era o álcool o tempo todo.', host='rolha'),
+  lesson('ev_u14_l2', 'Caro, velho e "temperatura ambiente"',
+    'Você vai desmontar três mitos: preço é qualidade, todo vinho melhora com o tempo e tinto se serve em temperatura ambiente.', [
+    tf('ev_u14_l2_e1', 'todo vinho melhora se você guardar por muitos anos.', False,
+       'Falso. A grande maioria dos vinhos é feita para beber nos primeiros anos. Só alguns, com muita acidez, tanino ou açúcar, ganham com a guarda.', C('bottle_aging', 'wine_myths')),
+    mc('ev_u14_l2_e2', 'A regra "tinto em temperatura ambiente" nasceu na Europa, onde os cômodos eram frios. No verão brasileiro, um tinto a 30 °C fica...',
+       ['Com cheiro forte de álcool e sem frescor', 'Mais frutado e equilibrado', 'Igualzinho', 'Mais doce e mais ácido'],
+       exp='Calor realça o álcool e "achata" a fruta. Tintos ficam melhores entre 14 e 18 °C. Dez a quinze minutos na geladeira resolvem.', refs=C('serving_temperature', 'wine_myths')),
+    mp('ev_u14_l2_e3', 'Ligue o vinho à faixa de temperatura de serviço.', [
+       ('Espumante', '6 a 8 °C'), ('Branco e rosé', '8 a 12 °C'), ('Tinto leve', '12 a 14 °C'), ('Tinto encorpado', '16 a 18 °C')],
+       'Mais leve, mais frio. Na dúvida, sirva um pouco mais frio: na taça o vinho esquenta rápido.', C('serving_temperature')),
+    tf('ev_u14_l2_e4', 'em degustações às cegas, é comum as pessoas preferirem vinhos mais baratos aos mais caros.', True,
+       'Verdadeiro. Sem ver o rótulo e o preço, o gosto de cada um fala mais alto. Preço reflete raridade, fama e custo, não se você vai gostar.', C('wine_myths')),
+    mc('ev_u14_l2_e5', 'Qual é o melhor critério para dizer que um vinho é "bom para você"?',
+       ['Você gostou e ele combinou com o momento', 'Custou caro', 'Tem nota alta de algum crítico', 'Tem garrafa pesada'],
+       exp='Nota e preço ajudam a filtrar, mas o seu paladar manda. O Trovino serve para você entender POR QUE gostou e achar outros parecidos.', refs=C('wine_myths')),
+    tf('ev_u14_l2_e6', 'garrafa pesada e com o fundo bem fundo garante um vinho melhor.', False,
+       'Falso. É escolha de embalagem e marketing. Hoje muitos produtores preferem garrafas mais leves para reduzir o impacto ambiental do transporte.', C('wine_myths')),
+  ], 'Hoje eu caço mitos. Tem uns que até sommelier de churrasco repete!', 'Três mitos a menos. Você já pode corrigir o tio no almoço de domingo.', host='garrafa'),
+  lesson('ev_u14_l3', 'Lágrimas, rosca e pedra',
+    'Você vai entender o que as "lágrimas" na taça indicam, por que a tampa de rosca não é sinal de vinho ruim e o que é (e não é) a mineralidade.', [
+    mc('ev_u14_l3_e1', 'Aquelas gotas que escorrem na parede da taça (as "lágrimas" ou "pernas") indicam...',
+       ['Mais álcool (e às vezes açúcar), não qualidade', 'Que o vinho é de alta qualidade', 'Que a taça está suja', 'Que o vinho é velho'],
+       exp='É física: o álcool evapora mais rápido que a água e cria essas gotas. Vinho mais alcoólico ou mais doce faz mais lágrimas. Bonito, mas não é nota.', refs=C('legs', 'sugar_and_alcohol')),
+    tf('ev_u14_l3_e2', 'tampa de rosca é sinal de vinho barato.', False,
+       'Falso. Muitos vinhos ótimos, inclusive caros, usam rosca, que mantém a fruta fresca e evita defeito de rolha. Na Nova Zelândia, a maioria dos vinhos vem com rosca.', C('cork_vs_screwcap', 'wine_myths')),
+    tf('ev_u14_l3_e3', 'quando dizem que um vinho é "mineral", é porque as raízes chuparam minerais das pedras e eles foram para a taça.', False,
+       'Falso. A videira absorve nutrientes, mas em quantidades que a gente não sente no gosto. "Mineral" é uma forma de descrever sensações como pedra molhada e salinidade, que vêm sobretudo da acidez e de compostos da fermentação.', C('minerality_myth')),
+    mc('ev_u14_l3_e4', 'Rosé de mesa costuma ser feito...',
+       ['Com uvas tintas que ficam pouco tempo em contato com as cascas', 'Misturando metade tinto e metade branco', 'Com uvas rosas especiais', 'Com corante'],
+       exp='A cor vem de poucas horas com a casca. A mistura de tinto com branco é rara e, na Europa, quase só permitida em espumantes rosés.', refs=C('wine_colors', 'maceration', 'wine_myths')),
+    tf('ev_u14_l3_e5', 'vinho tinto nunca combina com peixe.', False,
+       'Falso. Tintos leves, com pouco tanino, como um Pinot Noir, vão bem com salmão e atum. O que briga com peixe é tanino alto, que pode deixar gosto metálico.', ['pinot_noir', 'grilled_trout_salmon'] + C('pairing_rules', 'wine_myths')),
+    mp('ev_u14_l3_e6', 'Mito ou verdade? Ligue cada frase ao veredito.', [
+       ('Lágrima na taça é qualidade', 'Mito: indica álcool'), ('Rosca evita defeito de rolha', 'Verdade'),
+       ('Todo vinho melhora com o tempo', 'Mito: a maioria é para beber jovem'), ('Rosé de mesa vem de pouco contato com casca', 'Verdade')],
+       'Agora você tem munição para qualquer conversa de mesa.', C('wine_myths', 'legs', 'cork_vs_screwcap')),
+  ], 'Última rodada de mitos! Lágrimas, rosca e pedra. Bora?', 'Caça-mitos oficial do Trovino. Pode botar no currículo!', host='rolha'),
+])
+
+# =====================================================================
+# Harmonização à brasileira
+# =====================================================================
+u_br_pair = unit('ev_u15', 'Harmonização à brasileira',
+    'As regras de harmonização aplicadas na nossa mesa: churrasco, feijoada, moqueca, comida japonesa, pizza de domingo e os doces da festa junina.',
+    'uva', [
+  lesson('ev_u15_l1', 'Churrasco e feijoada',
+    'Você vai escolher vinhos para o churrasco e para a feijoada usando as regras de peso, gordura e tanino.', [
+    pc('ev_u15_l1_e1', 'Picanha com a capa de gordura no ponto. Qual vinho?', 'grilled_red_meat',
+       ['Tinto encorpado e com tanino, como Malbec, Cabernet ou Tannat', 'Espumante doce', 'Branco leve e cítrico'], 'a',
+       'Tanino e gordura se equilibram: a gordura amacia o tanino e o tanino limpa a gordura. É o casamento clássico do churrasco.', ['grilled_red_meat', 'malbec', 'tannat'] + C('pairing_rules', 'tannin')),
+    mc('ev_u15_l1_e2', 'E para a feijoada, que é gordurosa, salgada e intensa, uma escolha que costuma funcionar é...',
+       ['Espumante brut, que limpa a boca com bolha e acidez', 'Vinho doce de sobremesa', 'Um branco muito delicado e caro', 'Nenhum vinho combina'],
+       exp='Bolha e acidez cortam gordura e sal como uma esponja. Um tinto com boa acidez e tanino moderado também vai bem. Tinto muito tânico e alcoólico pode pesar.', refs=['sparkling_traditional'] + C('pairing_rules', 'acidity')),
+    tf('ev_u15_l1_e3', 'para a linguiça e o frango do churrasco, um tinto mais leve ou um rosé encorpado funcionam bem.', True,
+       'Verdadeiro. Carnes mais leves pedem vinhos de peso médio. Assim você não precisa de um vinho só para o churrasco inteiro.', C('pairing_rules', 'body')),
+    mp('ev_u15_l1_e4', 'Ligue o corte do churrasco a um bom parceiro.', [
+       ('Picanha e costela', 'Tinto encorpado (Malbec, Tannat)'), ('Linguiça', 'Tinto médio e frutado (Merlot)'),
+       ('Coração de frango', 'Rosé ou tinto leve'), ('Queijo coalho', 'Espumante brut')],
+       'Peso com peso: carne mais gorda e intensa, vinho mais encorpado. O sal do queijo adora bolhas.', ['grilled_red_meat', 'malbec', 'merlot'] + C('pairing_rules')),
+    tf('ev_u15_l1_e5', 'molho de pimenta forte combina melhor com vinhos de álcool alto.', False,
+       'Falso. Álcool alto deixa a ardência da pimenta ainda mais forte. Com pimenta, prefira vinhos mais leves, frescos ou com um toque de doçura.', C('pairing_rules', 'sugar_and_alcohol')),
+    fb('ev_u15_l1_e6', 'Na harmonização, a gordura da carne deixa o ___ do tinto mais macio.', ['tanino'], ['tanino', 'açúcar', 'gás', 'aroma'],
+       'É por isso que um tinto que parece duro sozinho fica gostoso com a picanha.', C('tannin', 'pairing_rules')),
+  ], 'Brasa acesa! Hoje o assunto é churrasco e feijoada. Eu levo a farofa, você escolhe o vinho.', 'Churrasco harmonizado com louvor. Chama a família!', host='uva'),
+  lesson('ev_u15_l2', 'Moqueca e comida japonesa',
+    'Você vai harmonizar pratos de peixe e frutos do mar da nossa mesa, do dendê ao shoyu.', [
+    pc('ev_u15_l2_e1', 'Moqueca baiana, com dendê e leite de coco. Qual vinho tem mais chance de brilhar?', 'seafood',
+       ['Um branco encorpado ou um rosé com boa acidez', 'Um tinto muito tânico', 'Um vinho do Porto'], 'a',
+       'O prato é cremoso e perfumado: pede vinho com corpo para acompanhar e acidez para limpar. Tinto tânico com peixe pode deixar gosto metálico.', ['seafood', 'chardonnay'] + C('pairing_rules')),
+    mc('ev_u15_l2_e2', 'Para um combinado de sushi e sashimi, a escolha mais segura é...',
+       ['Espumante brut ou um branco leve e fresco, como Sauvignon Blanc', 'Um Tannat potente', 'Um vinho doce de sobremesa', 'Um fortificado'],
+       exp='Peixe cru é delicado; vinho leve e ácido não atropela. As bolhas ainda limpam o arroz e o shoyu.', refs=['sauvignon_blanc', 'sparkling_traditional', 'seafood'] + C('pairing_rules')),
+    tf('ev_u15_l2_e3', 'tanino alto com peixe pode deixar um gosto metálico na boca.', True,
+       'Verdadeiro. É um dos poucos "choques" clássicos da harmonização. Se quiser tinto com peixe, vá de um tinto leve e pouco tânico.', C('tannin', 'pairing_rules')),
+    mp('ev_u15_l2_e4', 'Ligue o prato de peixe ao vinho.', [
+       ('Moqueca capixaba (sem dendê)', 'Branco fresco e mineral'), ('Salmão grelhado', 'Pinot Noir ou rosé'),
+       ('Temaki de salmão com cream cheese', 'Espumante brut'), ('Bobó de camarão', 'Branco encorpado, como Chardonnay')],
+       'Prato mais leve, vinho mais leve; prato cremoso, vinho com mais corpo.', ['pinot_noir', 'chardonnay', 'grilled_trout_salmon', 'seafood'] + C('pairing_rules')),
+    tf('ev_u15_l2_e5', 'a acidez do vinho ajuda a "cortar" pratos cremosos, como os feitos com leite de coco.', True,
+       'Verdadeiro. A acidez funciona como uma gota de limão: limpa a boca e deixa a próxima garfada mais gostosa.', C('acidity', 'pairing_rules')),
+    fb('ev_u15_l2_e6', 'Com peixe cru e delicado, o vinho deve ser leve e ter boa ___.', ['acidez'], ['acidez', 'madeira', 'doçura', 'tanino'],
+       'Leve e ácido: é a fórmula para não atropelar o peixe.', C('acidity', 'pairing_rules')),
+  ], 'Cheiro de moqueca no ar! E depois tem sushi. Hoje a gente come bem.', 'Do dendê ao shoyu, você mandou bem. Arigatô, meu rei!', host='taca'),
+  lesson('ev_u15_l3', 'Pizza de domingo e festa junina',
+    'Você vai escolher vinhos para a pizza e para os doces da festa junina usando as regras de acidez e de doçura.', [
+    pc('ev_u15_l3_e1', 'Pizza margherita, com molho de tomate. Qual tinto acompanha melhor?', 'concept_pairing_rules',
+       ['Tinto leve ou médio com boa acidez', 'Tinto doce', 'Tinto muito encorpado e alcoólico'], 'a',
+       'O tomate é ácido. Um vinho com pouca acidez parece "chocho" ao lado dele; um tinto com acidez acompanha o molho.', C('acidity', 'pairing_rules')),
+    mp('ev_u15_l3_e2', 'Ligue a pizza ao vinho.', [
+       ('Margherita', 'Tinto leve com acidez'), ('Calabresa', 'Tinto médio e frutado'),
+       ('Quatro queijos', 'Branco encorpado ou espumante'), ('Chocolate com morango', 'Espumante Moscatel')],
+       'Pizza de doce também tem par: Moscatel espumante é doce, leve e combina com frutas.', ['sparkling_moscatel'] + C('pairing_rules')),
+    tf('ev_u15_l3_e3', 'com sobremesa, o vinho deve ser pelo menos tão doce quanto o doce.', True,
+       'Verdadeiro. Se o doce for mais doce que o vinho, o vinho parece azedo e amargo. É a regra que salva qualquer festa.', C('pairing_rules', 'late_harvest')),
+    pc('ev_u15_l3_e4', 'Paçoca e pé de moleque, com amendoim e açúcar. Qual vinho?', 'concept_fortified_wine',
+       ['Um vinho do Porto', 'Um espumante nature (bem seco)', 'Um Sauvignon Blanc'], 'a',
+       'Porto é doce e tem notas de frutas secas e caramelo, que conversam com o amendoim. Um espumante muito seco ficaria amargo ao lado.', C('fortified_wine', 'pairing_rules')),
+    mc('ev_u15_l3_e5', 'Canjica e arroz-doce, cremosos e com canela, pedem...',
+       ['Um vinho doce de colheita tardia ou um Moscatel', 'Um tinto tânico', 'Um espumante brut nature', 'Nenhuma bebida'],
+       exp='Doce com doce, e a acidez do vinho de colheita tardia limpa a cremosidade. O Moscatel ainda traz aroma floral que vai bem com a canela.', refs=['sparkling_moscatel'] + C('late_harvest', 'pairing_rules')),
+    tf('ev_u15_l3_e6', 'o vinho quente da festa junina é feito com vinho tinto aquecido com especiarias e açúcar.', True,
+       'Verdadeiro. Canela, cravo, gengibre e às vezes frutas. Aqui não tem regra de harmonização: tem regra de esquentar as mãos.', C('wine_myths')),
+  ], 'Domingo é dia de pizza e junho é dia de quentão! Hoje a aula é com a boca cheia.', 'Arraiá harmonizado! Você é o sommelier oficial da quadrilha.', host='uva'),
+])
+
+NEW_CONCEPTS_B = [
+  ('cork_taint', 'ev_u13', 'Defeito de rolha (TCA)', 'Defeito causado por uma substância chamada TCA, geralmente vinda da cortiça. Deixa cheiro de papelão molhado e mofo e apaga a fruta.', 'Como uma toalha que secou dentro da máquina: o cheiro gruda.', 'O vinho fica sem graça e cheirando a porão. Não faz mal à saúde, mas a garrafa deve ser trocada.', 'Achar que farelo de rolha na taça é defeito de rolha.'),
+  ('wine_faults', 'ev_u13', 'Defeitos do vinho', 'Problemas que estragam o vinho: defeito de rolha, oxidação, calor, redução forte e acidez volátil (cheiro de vinagre).', 'Como comida que passou do ponto: tem cheiro que avisa.', 'Saber reconhecer ajuda a trocar a garrafa no restaurante e a guardar melhor em casa.', 'Achar que cristais no fundo ou depósito em tinto velho são defeito.'),
+  ('oxidation', 'ev_u13', 'Oxidação', 'Quando o vinho recebe oxigênio demais, escurece e perde a fruta fresca, ganhando cheiro de maçã passada e nozes.', 'Como a maçã cortada que fica marrom.', 'Brancos ficam cor de chá; tintos jovens ficam cor de tijolo e sem vida.', 'Achar que todo vinho escuro está oxidado: alguns estilos, como certos Jerez, são oxidativos de propósito.'),
+  ('reduction', 'ev_u13', 'Redução', 'Cheiro de ovo, fósforo riscado ou borracha causado por compostos de enxofre quando o vinho ficou sem ar.', 'Como um quarto fechado: abriu a janela, o cheiro vai embora.', 'Muitas vezes some ao arejar ou decantar. Se não sumir, é defeito.', 'Devolver o vinho sem dar alguns minutos para ele respirar.'),
+  ('sulfites', 'ev_u14', 'Sulfitos', 'Compostos de enxofre usados como conservante do vinho. As leveduras também produzem um pouco na fermentação.', 'Como o conservante da fruta seca, só que em dose bem menor.', 'Protegem o vinho de oxidação e micróbios. Raramente são a causa da dor de cabeça.', 'Culpar o sulfito pela dor de cabeça que veio do álcool.'),
+  ('wine_myths', 'ev_u14', 'Mitos do vinho', 'Crenças comuns que não se sustentam: preço é qualidade, todo vinho melhora com o tempo, tinto é "temperatura ambiente", rosca é vinho ruim.', 'Como "manga com leite faz mal": todo mundo repete, ninguém confere.', 'Desfazer os mitos ajuda a escolher e servir melhor, gastando menos.', 'Confiar no preço ou no peso da garrafa em vez do próprio gosto.'),
+  ('legs', 'ev_u14', 'Lágrimas (pernas) do vinho', 'Gotas que escorrem na parede da taça depois de girar o vinho. Indicam teor de álcool e açúcar.', 'Como a cortina de água que escorre no vidro do carro.', 'Vinhos mais alcoólicos ou doces fazem mais lágrimas.', 'Achar que muitas lágrimas significam vinho de qualidade.'),
+]
+UNITS_B = {'faults': u_faults, 'myths': u_myths, 'brpair': u_br_pair}
