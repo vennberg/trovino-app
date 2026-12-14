@@ -4,7 +4,9 @@ import { levelProgress, nextLesson, titleName, titleOf, today, totals, unitProgr
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
-import { EASE, Img, sfx, useToast } from '../ui/kit.jsx';
+import { EASE, Img, sfx } from '../ui/kit.jsx';
+import { chestsWaiting, fmtProg, leftText, rollQuests } from '../game/missions.js';
+import Crate from '../ui/Crate.jsx';
 
 export const faceOf = s => { const t = titleOf(s.xp); return img.face(t.stage === 6 ? s.profile.gala || s.profile.g : s.profile.g, t.stage); };
 const fmt = n => n.toLocaleString('pt-BR');
@@ -12,14 +14,14 @@ const fmt = n => n.toLocaleString('pt-BR');
 /* barra de topo das telas internas: voltar (ou marca), título, nível, baú e avatar */
 export function TabBar({ nav, kicker, title }) {
   const s = useGame();
-  const toast = useToast();
+  const waiting = chestsWaiting(s);
   return (
     <header className="appbar">
       {nav.sub ? <button className="iconbtn back" onClick={() => nav.pop()} aria-label="Voltar"><I.back /></button> : <span className="appmark"><Mark size={34} /></span>}
       <div className="ttl"><small>{kicker}</small><b>{title}</b></div>
-      <button className="iconbtn" onClick={e => (s.chests > 0 ? nav.push('chest', {}, { kind: 'iris', event: e }) : toast({ kicker: 'Baú', text: 'Complete uma unidade ou jogue amanhã para ganhar outro.' }))} aria-label={`${s.chests} baús para abrir`}>
+      <button className="iconbtn" onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }} aria-label={waiting ? `${waiting} baús para abrir` : 'Missões e baús'}>
         <I.chest size={22} />
-        {s.chests > 0 && <i className="ping" />}
+        {waiting > 0 && <i className="ping" />}
       </button>
       <button className="avatar" onClick={() => nav.push('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
     </header>
@@ -29,7 +31,7 @@ export function TabBar({ nav, kicker, title }) {
 /* saudação das abas principais */
 export function Greeting({ nav, line }) {
   const s = useGame();
-  const toast = useToast();
+  const waiting = chestsWaiting(s);
   const lv = levelProgress(s.xp).level;
   return (
     <header className="pz-hello">
@@ -38,8 +40,8 @@ export function Greeting({ nav, line }) {
         <b className="ell">Olá, {s.profile.name || 'viajante'}</b>
         <span><I.sparkle size={14} fill /> {line || `Nível ${lv} · ${titleName(s.xp, s.profile.g)}`}</span>
       </div>
-      <button className="pz-round" onClick={e => (s.chests > 0 ? nav.push('chest', {}, { kind: 'iris', event: e }) : toast({ kicker: 'Baú', text: 'Complete uma unidade ou jogue amanhã para ganhar outro.' }))} aria-label={`${s.chests} baús para abrir`}>
-        <I.chest size={22} />{s.chests > 0 && <i className="pz-dot" />}
+      <button className="pz-round" onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }} aria-label={waiting ? `${waiting} baús para abrir` : 'Missões e baús'}>
+        <I.chest size={22} />{waiting > 0 && <i className="pz-dot" />}
       </button>
     </header>
   );
@@ -56,6 +58,9 @@ export default function Home({ nav }) {
   const doneUnits = us.filter(u => unitProgress(s, u).complete).length;
   const streakOn = s.streak.last && Date.now() - Date.parse(s.streak.last) < 1728e5;
   const dailyDone = s.daily === today();
+  const { q } = rollQuests(s);
+  const waiting = chestsWaiting(s);
+  const quest = q.list.find(x => (q.prog[x.id] || 0) < x.goal);
   const week = xpSince(s, weekStart());
   // janela de 3 unidades em volta da atual
   const from = Math.max(0, Math.min(ui - 1, us.length - 3)), win = us.slice(from, from + 3);
@@ -103,12 +108,14 @@ export default function Home({ nav }) {
           <div className="pz-stat mint"><span className="pz-ico teal"><I.bolt size={18} /></span><small>XP na semana</small><b className="num">{fmt(week)}</b></div>
         </motion.div>
 
-        <motion.button className="pz-dark" onClick={e => (s.wrong.length ? nav.push('caderno', {}, { kind: 'iris', event: e }) : play())} {...rise(4)}>
+        <motion.button className="pz-dark pz-quest" onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }} {...rise(4)}>
           <span className="grow">
-            <small>{dailyDone ? 'BAÚ DO DIA GARANTIDO' : 'DESAFIO DO DIA'}</small>
-            <b>{s.wrong.length ? `Revisar ${s.wrong.length} ${s.wrong.length === 1 ? 'questão errada' : 'questões erradas'}` : dailyDone ? 'Mais uma lição para subir no ranking' : 'Faça 1 lição hoje e ganhe um baú'}</b>
+            <small>{waiting ? `${waiting} ${waiting === 1 ? 'BAÚ PRONTO' : 'BAÚS PRONTOS'} PARA ABRIR` : 'MISSÕES DO DIA'}</small>
+            <b>{waiting ? 'Abrir baú' : quest ? quest.title : 'Missões completas! Volte amanhã'}</b>
+            {quest && !waiting && <span className="pz-qbar"><i style={{ width: `${Math.min(100, (100 * (q.prog[quest.id] || 0)) / quest.goal)}%` }} /><em className="num">{fmtProg(quest, q.prog[quest.id] || 0)}</em></span>}
+            {quest && !waiting && <span className="pz-qleft">{leftText(quest, q.prog[quest.id] || 0)} pro baú</span>}
           </span>
-          <span className="pz-go line"><I.arrow size={20} /></span>
+          <Crate rarity={quest?.tier || 'rare'} size={70} open={!quest && !waiting} />
         </motion.button>
 
         <motion.button className="pz-scan" onClick={e => { sfx('tap'); nav.push('scan', {}, { kind: 'iris', event: e }); }} {...rise(5)}>

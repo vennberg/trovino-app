@@ -13,6 +13,7 @@ import Lesson from './screens/Lesson.jsx';
 import Reward from './screens/Reward.jsx';
 import Reader from './screens/Reader.jsx';
 import Chest from './screens/Chest.jsx';
+import Missions from './screens/Missions.jsx';
 import Scan from './screens/Scan.jsx';
 import Splash from './screens/Splash.jsx';
 import HeroPanel from './screens/HeroPanel.jsx';
@@ -31,7 +32,7 @@ import './styles/compliance.css';
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
 const SUB = { caderno: sub(Notebook), passaporte: sub(Passport), adega: sub(Cellar), perfil: sub(Profile) };
 
-const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan, offers: Offers, ...SUB };
+const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, missoes: Missions, scan: Scan, offers: Offers, ...SUB };
 
 /* Variantes de transição entre telas.
    push/pop: profundidade (escala + desfoque), como se a câmera entrasse na cena.
