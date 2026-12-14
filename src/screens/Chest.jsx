@@ -68,7 +68,7 @@ export default function Chest({ nav, src: given }) {
     sfx('chest');
     buzz([20, 40, 90]);
     setTimeout(() => setBoom(b => b + 1), 200);
-    setTimeout(() => setStage('loot'), 1100);
+    setTimeout(() => setStage('loot'), 1600);
   };
   const more = nextChest(getState());
   const next = () => {
@@ -95,12 +95,7 @@ export default function Chest({ nav, src: given }) {
             <motion.div className="c2-crate" initial={{ y: -220, opacity: 0 }} animate={stage === 'armed' ? { y: 0, opacity: 1, rotate: [0, -6, 6, -4, 4, 0], scale: 1.06 } : { y: 0, opacity: 1, scale: stage === 'open' ? 1.1 : 1 }}
               transition={stage === 'armed' ? { duration: 0.5 } : { type: 'spring', stiffness: 220, damping: 13 }}>
               {stage === 'open' && <span className="c2-rays" />}
-              <Crate rarity={r} open={stage === 'open'} glow size={260} />
-              {stage === 'open' && (
-                <motion.span className="c2-pop" initial={{ y: 40, scale: 0.4, opacity: 0 }} animate={{ y: -120, scale: 1, opacity: 1 }} transition={{ delay: 0.15, duration: 0.7, ease: BOUNCE }}>
-                  <Bottle />
-                </motion.span>
-              )}
+              <Crate rarity={r} open={stage === 'open'} pop glow size={260} />
             </motion.div>
             <motion.span key={stage} className="c2-hint" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
               {stage === 'closed' ? 'Toque pra abrir!' : stage === 'armed' ? 'Toque de novo pra abrir!' : 'Abrindo…'}
