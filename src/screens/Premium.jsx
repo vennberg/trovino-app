@@ -55,6 +55,22 @@ export default function Premium({ nav, reason }) {
     if (s.active) setTimeout(() => nav.pop(), 900);
   };
 
+  if (st.admin && !st.active) {
+    return (
+      <div className="screen premium">
+        <div className="paper" />
+        <header className="appbar centered">
+          <button className="iconbtn" onClick={() => nav.pop()} aria-label="Fechar"><I.close /></button>
+          <div className="ttl"><small>Trovino</small><b>Premium</b></div><span style={{ width: 44 }} />
+        </header>
+        <div className="scroll gut pm-body">
+          <div className="pm-hero on"><I.premium size={46} /><b className="h1">Premium liberado</b>
+            <p className="muted">Conta de administrador: todos os países e o leitor de rótulos sem limite, sem assinatura. Para testar a compra, use uma conta de teste (Sandbox) no TestFlight.</p></div>
+        </div>
+      </div>
+    );
+  }
+
   if (st.active) {
     const until = st.expires ? new Date(st.expires).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
     return (
