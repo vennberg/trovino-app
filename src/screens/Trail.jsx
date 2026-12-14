@@ -8,6 +8,7 @@ import { Mark } from '../ui/brand.jsx';
 import { EASE, Img, Sheet, Tube, sfx, useToast } from '../ui/kit.jsx';
 
 import { TabBar } from './Home.jsx';
+import GlobeAtlas, { GLOBE_TOTAL } from './GlobeAtlas.jsx';
 
 const OFF = [0, -70, 70, -70, 70, 0, -70];
 const STEP = 154;
@@ -144,28 +145,13 @@ export default function Trail({ nav }) {
         <section style={{ marginTop: 26, scrollMarginTop: 70 }} ref={atlasRef}>
           <div className="gut sechead">
             <span className="row" style={{ gap: 8 }}><I.globe size={20} style={{ color: 'var(--gold)' }} /><h3 className="h2">Atlas do vinho</h3></span>
-            <span className="label" style={{ color: 'var(--outline)' }}>{countries.filter(c => countryProgress(s, c.slug).complete).length} de 11 países</span>
+            <span className="label" style={{ color: 'var(--outline)' }}>{countries.filter(c => countryProgress(s, c.slug).complete).length} de {GLOBE_TOTAL} destinos</span>
           </div>
-          <motion.div className="atlas" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, ease: EASE }}>
-            <Img className="atlas-map" src={img.map('world')} alt="Mapa-múndi ilustrado do vinho" />
-            <span className="atlas-banner">Atlas do Vinho</span>
-            {game.soon.map(c => (
-              <button key={c.slug} className="soon" style={{ left: `${c.x}%`, top: `${c.y}%` }} onClick={() => toast({ kicker: 'Em breve', text: `${SOON_NAMES[c.slug]} entra em uma próxima safra.` })} aria-label={`${SOON_NAMES[c.slug]}, em breve`}><i /></button>
-            ))}
-            {game.world.spots.map(c => {
-              const open = countryUnlocked(s, c.slug), p = countryProgress(s, c.slug), cc = countryBySlug[c.slug];
-              return (
-                <button key={c.slug} className={'spot' + (open ? '' : ' locked') + (p.complete ? ' done' : '')} style={{ left: `${c.x}%`, top: `${c.y}%` }}
-                  onClick={e => { if (open) { sfx('tap'); nav.push('country', { slug: c.slug }, { kind: 'iris', event: e }); } else toast({ icon: <I.lock size={18} />, kicker: cc.name, text: LOCKED }); }}
-                  aria-label={`${cc.name}${open ? '' : ', bloqueado'}`}>
-                  {open && !p.complete && <i className="halo" />}
-                  <span className="core">{open ? (p.complete ? <I.check size={18} /> : <I.nav size={16} />) : <I.lock size={15} />}</span>
-                  <span className={'tag' + (c.slug === 'cl' ? ' left' : '')}>{cc.name}</span>
-                </button>
-              );
-            })}
-          </motion.div>
-          <p className="small muted gut" style={{ marginTop: 10 }}>{atlas ? 'Toque num país para conhecer suas regiões, uvas e vinícolas. Cada país tem a sua trilha e o seu carimbo.' : LOCKED}</p>
+          <GlobeAtlas s={s}
+            onOpen={(slug, e) => { sfx('tap'); nav.push('country', { slug }, { kind: 'iris', event: e }); }}
+            onLocked={name => toast({ icon: <I.lock size={18} />, kicker: name, text: LOCKED })}
+            onSoon={name => toast({ kicker: 'Em breve', text: `${name} entra em uma próxima safra.` })} />
+          <p className="small muted gut" style={{ marginTop: 10 }}>{atlas ? 'Gire o globo e toque num país para conhecer suas regiões, uvas e vinícolas. Os que estão sob nuvem chegam nas próximas safras.' : LOCKED}</p>
         </section>
         <p className="moderation">Aprecie com moderação</p>
 

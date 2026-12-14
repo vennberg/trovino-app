@@ -531,3 +531,41 @@ button.pref { cursor: pointer; }
 .oauth-note { font: 400 13px/1.35 var(--body); color: var(--ink-2); text-align: center; margin: 2px 4px 0; }
 .oauth-note b { color: var(--ink); }
 .pref .plogo { width: 22px; display: inline-flex; justify-content: center; }
+
+/* ============ atlas em globo (2.5D low-poly) ============ */
+.globe-card { position: relative; margin: 0 var(--gut); padding: 18px 0 14px; border-radius: 26px; overflow: hidden; background: radial-gradient(120% 70% at 50% 38%, #fffbe9 0%, #fbf6d9 45%, #efe2f3 100%); box-shadow: var(--sh-2); }
+.gl-stage { position: relative; display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 4px; padding: 26px 6px 6px; }
+.gl-ball { position: relative; aspect-ratio: 1; border-radius: 50%; touch-action: pan-y; cursor: grab; animation: gl-float 6s ease-in-out infinite; filter: drop-shadow(0 18px 18px rgba(91, 46, 55, 0.18)); }
+.gl-ball:active { cursor: grabbing; }
+.gl-face { position: absolute; inset: 0; }
+.gl-img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none; }
+.gl-shine { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(60% 60% at 32% 26%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%); }
+.gl-face .spot { z-index: 2; width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+.gl-face .spot .core { width: 30px; height: 30px; }
+.gl-face .spot .tag { left: calc(50% + 18px); }
+.gl-face .spot .tag.west { left: auto; right: calc(50% + 18px); }
+.gl-face .spot .tag.left { left: 50%; top: calc(100% - 6px); transform: translateX(-50%); }
+.gl-face .spot .tag { font-size: 9.5px; padding: 4px 8px; }
+.gl-reveal { position: absolute; left: 50%; top: 50%; width: 84px; translate: -50% -50%; pointer-events: none; z-index: 3; }
+.gl-soon { appearance: none; border: 0; background: none; cursor: pointer; position: absolute; width: 46px; margin: -14px 0 0 -23px; padding: 0; z-index: 1; }
+.gl-soon img { width: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(80, 70, 110, 0.25)); animation: gl-puff 4s ease-in-out infinite; }
+.gl-soon .tag { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 1px; padding: 3px 7px; border-radius: 99px; white-space: nowrap; font: 700 8.5px/1 var(--label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); background: rgba(253, 249, 240, 0.88); opacity: 0.9; }
+.gl-boat { position: absolute; width: 15%; translate: -50% -50%; pointer-events: none; animation: gl-bob 2.8s ease-in-out infinite; }
+.gl-arrow { appearance: none; border: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--wine); background: rgba(255, 255, 255, 0.8); box-shadow: var(--sh-1); z-index: 3; }
+.gl-cloud { position: absolute; width: 30%; opacity: 0.9; pointer-events: none; z-index: 2; }
+.gl-cloud.c1 { top: 8%; left: -12%; animation: gl-drift 26s linear infinite; }
+.gl-cloud.c2 { top: 58%; right: -14%; width: 24%; animation: gl-drift 32s linear infinite reverse; }
+.gl-plane { appearance: none; border: 0; background: none; padding: 0; position: absolute; top: 2%; width: 24%; z-index: 4; cursor: pointer; animation: gl-fly 16s linear infinite; }
+.gl-plane img { width: 100%; display: block; animation: gl-bob 1.6s ease-in-out infinite; }
+.gl-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 12px 14px 2px; scrollbar-width: none; }
+.gl-tabs::-webkit-scrollbar { display: none; }
+.gl-tab { appearance: none; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 99px; cursor: pointer; font: 700 12px/1 var(--label); color: var(--ink-2); background: rgba(255, 255, 255, 0.7); }
+.gl-tab small { display: inline-flex; align-items: center; font: 700 10px/1 var(--label); color: var(--outline); }
+.gl-tab.on { color: #fff; background: var(--wine); }
+.gl-tab.on small { color: rgba(255, 255, 255, 0.8); }
+@keyframes gl-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+@keyframes gl-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes gl-puff { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06) translateY(-2px); } }
+@keyframes gl-drift { from { transform: translateX(0); } to { transform: translateX(150%); } }
+@keyframes gl-fly { 0% { left: 105%; transform: translateY(10px); } 50% { transform: translateY(-6px); } 100% { left: -30%; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .gl-ball, .gl-boat, .gl-cloud, .gl-plane, .gl-plane img, .gl-soon img { animation: none; } .gl-plane { left: 70%; } }
