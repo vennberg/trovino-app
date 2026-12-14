@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef } from 'react';
 import { useGame } from '../game/store.js';
+import { chestsWaiting } from '../game/missions.js';
 import { statusOf } from '../game/cellar.js';
 
 /* ponto na Adega quando alguma garrafa está na última chamada ou passou do ponto */
@@ -56,6 +57,7 @@ export default function Shell({ nav, tab }) {
               {on && <motion.span layoutId="dockpill" className="pz-dock-pill" transition={{ type: 'spring', stiffness: 460, damping: 32 }} />}
               <t.icon size={24} fill={on || t.scan} />
               {t.id === 'adega' && cellarAlert(s) && <i className="dot" />}
+              {t.id === 'jornada' && (s.wrong.length > 0 || chestsWaiting(s) > 0) && <i className="dot" />}
             </motion.button>
           );
         })}

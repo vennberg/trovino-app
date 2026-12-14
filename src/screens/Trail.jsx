@@ -1,3 +1,4 @@
+import { chestsWaiting } from '../game/missions.js';
 import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { FLAG, SCHOOL, SOON_NAMES, countries, countryBySlug, game, img, school, unitsOf } from '../game/content.js';
@@ -25,7 +26,7 @@ export default function Trail({ nav }) {
   const us = unitsOf(unit.country), ui = us.indexOf(unit), up = unitProgress(s, unit), co = countryBySlug[unit.country];
   const visa = game.marks.find(m => m.kind === 'visa' && m.unit === unit.code);
   const earned = game.marks.filter(m => markEarned(s, m)).length;
-  const dailyDone = s.daily === today();
+  const waiting = chestsWaiting(s);
   const heroStage = titleOf(s.xp).stage, heroG = heroStage === 6 ? s.profile.gala || s.profile.g : s.profile.g;
 
   // nós da trilha: lições da unidade + baú + visto/prova
@@ -62,7 +63,7 @@ export default function Trail({ nav }) {
           <div className="card flat streakrow">
             <span className="token"><I.flame size={24} /></span>
             <span className="grow"><b className="label" style={{ color: 'var(--ink)' }}>Chama do Sommelier</b><span className="small muted" style={{ display: 'block' }}>{s.streak.count > 1 ? `${s.streak.count} dias de exploração contínua` : s.streak.count === 1 ? 'Primeiro dia de exploração' : 'Jogue hoje para acender a chama'}</span></span>
-            <span className={'chip line streakchip' + (dailyDone ? ' won' : '')}>{dailyDone ? <I.gift size={14} /> : <I.lock size={14} />}{dailyDone ? 'Baú ganho' : '1 lição p/ baú'}</span>
+            <button className={'chip line streakchip' + (waiting ? ' won' : '')} onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }}><I.chest size={14} />{waiting ? `${waiting} ${waiting === 1 ? 'baú' : 'baús'}` : 'Missões'}</button>
           </div>
         </section>
 
@@ -115,7 +116,7 @@ export default function Trail({ nav }) {
               }
               if (n.k === 'chest') return (
                 <motion.button key="chest" className={'tnode chest' + (up.complete ? ' done' : '')} style={style} {...anim}
-                  onClick={e => (s.chests > 0 ? nav.push('chest', {}, { kind: 'iris', event: e }) : toast({ kicker: 'Baú da unidade', text: up.complete ? 'Este baú já foi para a sua adega.' : 'Conclua as lições desta unidade para ganhar o baú.' }))}>
+                  onClick={e => (s.chests > 0 ? nav.push('chest', { src: { kind: 'stash' } }, { kind: 'iris', event: e }) : toast({ kicker: 'Baú da unidade', text: up.complete ? 'Este baú já foi para a sua adega.' : 'Conclua as lições desta unidade para ganhar o baú.' }))}>
                   <span className="tnode-tok"><I.gift size={30} fill />{s.chests > 0 && <i className="ping" />}</span>
                   <b>Baú da unidade</b><small>Carta de vinho</small>
                 </motion.button>
