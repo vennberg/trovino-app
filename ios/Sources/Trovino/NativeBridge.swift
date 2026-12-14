@@ -18,7 +18,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
     /// Script injetado antes do jogo carregar: avisa que está dentro do app.
     static var userScript: WKUserScript {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-        let js = "window.__trovinoNative = { platform: 'ios', version: '\(version)' };"
+        let js = "window.__trovinoNative = { platform: 'ios', version: '\(version)', store: true };"
         return WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: false)
     }
 
@@ -48,6 +48,18 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
             Reminders.cancel()
         case "age-range":
             Task { reply(id, await ageRange()) }
+        // Trovino Premium (Store.swift)
+        case "iap-products":
+            Task { reply(id, await Store.shared.catalog()) }
+        case "iap-status":
+            Task { reply(id, await Store.shared.status()) }
+        case "iap-buy":
+            let product = body["product"] as? String ?? ""
+            Task { reply(id, ["result": await Store.shared.buy(product)]) }
+        case "iap-restore":
+            Task { await Store.shared.restore(); reply(id, await Store.shared.status()) }
+        case "iap-manage":
+            Task { await Store.shared.manage() }
         case "apple-signin":
             // nonce cru vindo do JS; a Apple recebe o SHA-256 e o Supabase confere com o cru
             let raw = body["nonce"] as? String ?? ""
@@ -67,13 +79,24 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
     /// Devolve um valor ao JavaScript (String, Bool, Int, dicionário ou nulo), sempre como JSON válido.
     private func reply(_ id: Int?, _ value: Any) {
         guard let id, let webView else { return }
-        var json = "null"
-        if !(value is NSNull), JSONSerialization.isValidJSONObject([value]),
-           let data = try? JSONSerialization.data(withJSONObject: [value]),
-           let arr = String(data: data, encoding: .utf8) {
-            json = String(arr.dropFirst().dropLast()) // tira os colchetes: [valor] -> valor
+        webView.evaluateJavaScript("window.__trovinoNativeReply && window.__trovinoNativeReply(\(id), \(Self.json(value)))")
+    }
+
+    /// Converte para JSON válido (String, Bool, número, dicionário, lista ou nulo).
+    static func json(_ value: Any) -> String {
+        guard !(value is NSNull), JSONSerialization.isValidJSONObject([value]),
+              let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let arr = String(data: data, encoding: .utf8) else { return "null" }
+        return String(arr.dropFirst().dropLast()) // tira os colchetes: [valor] -> valor
+    }
+
+    /// Liga o aviso de mudança da assinatura (chamado quando a WebView é criada).
+    func startStore() {
+        Store.shared.onChange = { [weak self] status in
+            guard let web = self?.webView else { return }
+            web.evaluateJavaScript("window.__trovinoPremium && window.__trovinoPremium(\(NativeBridge.json(status)))")
         }
-        webView.evaluateJavaScript("window.__trovinoNativeReply && window.__trovinoNativeReply(\(id), \(json))")
+        Store.shared.start()
     }
 
     // MARK: vibração (Taptic Engine)
