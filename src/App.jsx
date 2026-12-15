@@ -20,18 +20,23 @@ import Notebook from './screens/Notebook.jsx';
 import Passport from './screens/Passport.jsx';
 import Cellar from './screens/Cellar.jsx';
 import Profile from './screens/Profile.jsx';
+import Progress from './screens/Progress.jsx';
+import Ranking from './screens/Ranking.jsx';
 import Offers from './screens/Offers.jsx';
+import Premium from './screens/Premium.jsx';
+import { lessonNeedsPremium } from './game/premium.js';
 import Buddy from './mascots/Buddy.jsx';
 import AgeGate from './screens/AgeGate.jsx';
 import { LegalHost } from './screens/Legal.jsx';
 import { ageStatus, syncReminder } from './game/compliance.js';
+import { syncCellarAlerts } from './game/cellar.js';
 import './styles/compliance.css';
 
-/* seções que saíram da barra de abas e abrem a partir do Progresso, com botão de voltar */
+/* seções fora da barra de abas: abrem por cima, com botão de voltar */
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
-const SUB = { caderno: sub(Notebook), passaporte: sub(Passport), adega: sub(Cellar), perfil: sub(Profile) };
+const SUB = { caderno: sub(Notebook), passaporte: sub(Passport), progresso: sub(Progress), ranking: sub(Ranking) };
 
-const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan, offers: Offers, ...SUB };
+const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, scan: Scan, offers: Offers, premium: Premium, ...SUB, adega: sub(Cellar), perfil: sub(Profile) };
 
 /* Variantes de transição entre telas.
    push/pop: profundidade (escala + desfoque), como se a câmera entrasse na cena.
@@ -75,7 +80,11 @@ function Navigator() {
   };
 
   const nav = useMemo(() => {
-    const entry = (name, params) => ({ name, params: params || {}, key: `${name}-${++seq.current}` });
+    // lição de país sem Premium (só no app do iPhone) vira a tela da assinatura
+    const entry = (name, params) => {
+      if (name === 'lesson' && params?.lessonId && lessonNeedsPremium(params.lessonId)) { name = 'premium'; params = { reason: 'country', lessonId: params.lessonId }; }
+      return { name, params: params || {}, key: `${name}-${++seq.current}` };
+    };
     const apply = (fn, opts = {}) => {
       const kind = opts.kind || 'push';
       if (kind === 'pour') return pour(() => { setTrans({ kind: 'none', origin: { x: 0, y: 0 } }); setStack(fn); }, opts.tint);
@@ -114,7 +123,7 @@ function Navigator() {
           <Screen nav={nav} tab={tab} {...top.params} />
         </motion.div>
       </AnimatePresence>
-      <Buddy screen={top.name} tab={tab} params={top.params} />
+      {top.name !== 'premium' && <Buddy screen={top.name} tab={tab} params={top.params} />}
     </div>
   );
 }
@@ -126,6 +135,9 @@ export default function App() {
   const [age, setAgeOk] = useState(ageStatus); // 'ok' | 'minor' | null
 
   // lembrete diário da sequência: reagenda a cada mudança da chama
+  // avisos da adega: reagenda ao abrir o app e quando a adega muda (o iOS só guarda os próximos)
+  const cellarSig = JSON.stringify(Object.values(game.cellar || {}).map(b => [b.key, b.qty, b.from, b.to, b.notify]));
+  useEffect(() => { if (game.profile) syncCellarAlerts(game.cellar); }, [game.profile, cellarSig]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (game.profile) syncReminder(game.streak); }, [game.profile, game.streak?.count, game.streak?.last]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

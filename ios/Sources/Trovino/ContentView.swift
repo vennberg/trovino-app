@@ -63,11 +63,12 @@ struct ContentView: View {
 /// Pasta `web` dentro do app. O SwiftPM a coloca no bundle de recursos do módulo;
 /// se o empacotamento a deixar no bundle principal, também é encontrada.
 func webRoot() -> URL? {
-    let candidates = [
-        Bundle.module.resourceURL?.appendingPathComponent("web"),
-        Bundle.main.resourceURL?.appendingPathComponent("web"),
-        Bundle.main.resourceURL?.appendingPathComponent("Trovino_Trovino.bundle/web"),
-    ]
+    var candidates: [URL?] = []
+    #if SWIFT_PACKAGE
+    candidates.append(Bundle.module.resourceURL?.appendingPathComponent("web"))
+    #endif
+    candidates.append(Bundle.main.resourceURL?.appendingPathComponent("web"))
+    candidates.append(Bundle.main.resourceURL?.appendingPathComponent("Trovino_Trovino.bundle/web"))
     for c in candidates {
         if let c, FileManager.default.fileExists(atPath: c.appendingPathComponent("index.html").path) {
             return c
@@ -156,6 +157,7 @@ struct TrovinoWebView: UIViewRepresentable {
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator.bridge
         context.coordinator.bridge.webView = web
+        context.coordinator.bridge.startStore()
         web.load(URLRequest(url: trovinoURL))
         context.coordinator.lastToken = reloadToken
         return web

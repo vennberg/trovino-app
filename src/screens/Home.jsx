@@ -21,7 +21,7 @@ export function TabBar({ nav, kicker, title }) {
         <I.chest size={22} />
         {s.chests > 0 && <i className="ping" />}
       </button>
-      <button className="avatar" onClick={() => nav.push('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
+      <button className="avatar" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
     </header>
   );
 }
@@ -33,7 +33,9 @@ export function Greeting({ nav, line }) {
   const lv = levelProgress(s.xp).level;
   return (
     <header className="pz-hello">
-      <button className="pz-face" onClick={() => nav.push('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
+      {nav.sub
+        ? <button className="pz-round" onClick={() => nav.pop()} aria-label="Voltar"><I.back size={22} /></button>
+        : <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>}
       <div className="grow" style={{ minWidth: 0 }}>
         <b className="ell">Olá, {s.profile.name || 'viajante'}</b>
         <span><I.sparkle size={14} fill /> {line || `Nível ${lv} · ${titleName(s.xp, s.profile.g)}`}</span>
@@ -79,7 +81,7 @@ export default function Home({ nav }) {
 
         <motion.div className="pz-grid2" {...rise(1)}>
           <div className="pz-stat peach"><span className="pz-ico orange"><I.book size={18} /></span><small>Lições feitas</small><b className="num">{tot.lessons}</b></div>
-          <div className="pz-stat lilac"><span className="pz-ico violet"><I.sparkle size={18} fill /></span><small>XP total</small><b className="num">{fmt(s.xp)}</b></div>
+          <button type="button" className="pz-stat lilac pz-link" onClick={e => nav.push('progresso', {}, { kind: 'iris', event: e })}><span className="pz-ico violet"><I.sparkle size={18} fill /></span><small>Progresso <I.chevron size={16} /></small><b className="num">{fmt(s.xp)}<em> XP</em></b></button>
         </motion.div>
 
         <motion.div className="pz-card line" {...rise(2)}>
@@ -100,7 +102,7 @@ export default function Home({ nav }) {
 
         <motion.div className="pz-grid2" {...rise(3)}>
           <div className={'pz-stat ' + (streakOn ? 'rose' : 'cream')}><span className="pz-ico pink"><I.flame size={18} /></span><small>Sequência</small><b className="num">{streakOn ? s.streak.count : 0}<em> {s.streak.count === 1 ? 'dia' : 'dias'}</em></b></div>
-          <div className="pz-stat mint"><span className="pz-ico teal"><I.bolt size={18} /></span><small>XP na semana</small><b className="num">{fmt(week)}</b></div>
+          <button type="button" className="pz-stat mint pz-link" onClick={e => nav.push('ranking', {}, { kind: 'iris', event: e })}><span className="pz-ico teal"><I.medal size={18} /></span><small>Ranking <I.chevron size={16} /></small><b className="num">{fmt(week)}<em> XP</em></b></button>
         </motion.div>
 
         <motion.button className="pz-dark" onClick={e => (s.wrong.length ? nav.push('caderno', {}, { kind: 'iris', event: e }) : play())} {...rise(4)}>

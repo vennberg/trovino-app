@@ -9,6 +9,7 @@ import { game, img } from '../game/content.js';
 import { TITLES, levelProgress, markEarned, titleOf, totals } from '../game/rules.js';
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
+import { storeAvailable, usePremium } from '../game/premium.js';
 import { EASE, Img, Sheet, Tube, isMuted, setMuted, sfx, useToast } from '../ui/kit.jsx';
 import { TabBar } from './Home.jsx';
 import { useLegal } from './Legal.jsx';
@@ -22,6 +23,7 @@ const OUTFIT = ['Mochila, boné e caderno de campo.', 'Camisa de linho e bolsa t
 
 export default function Profile({ nav }) {
   const s = useGame();
+  const prem = usePremium();
   const g = s.profile.g, t = titleOf(s.xp), lv = levelProgress(s.xp), tot = totals(s);
   const [mute, setMute] = useState(isMuted());
   const [edit, setEdit] = useState(false);
@@ -89,6 +91,7 @@ export default function Profile({ nav }) {
               <div className="grow">
                 <span className="eyebrow row" style={{ gap: 4 }}><I.seal size={15} /> {t.title[g]} · Grau {ROMAN[t.index]}</span>
                 <b className="h1" style={{ display: 'block' }}>{s.profile.name}</b>
+                {prem.active && storeAvailable() && <span className="chip gold-premium" style={{ marginTop: 4 }}><I.premium size={14} /> Grand Cru Premium</span>}
                 <span className="small muted">{t.title.line}</span>
               </div>
             </div>
@@ -98,6 +101,10 @@ export default function Profile({ nav }) {
               <span className="small muted row" style={{ gap: 6, marginTop: 8 }}><I.hourglass size={16} /> {t.next ? <span>Faltam <b>{(t.next.xp - s.xp).toLocaleString('pt-BR')} XP</b> para o grau <i>{t.next[g]}</i></span> : 'Topo da adega: Grand Cru.'}</span>
             </div>
           </motion.div>
+          <div className="pz-grid2" style={{ marginTop: 12 }}>
+            <button type="button" className="pz-stat lilac pz-link" onClick={e => nav.push('progresso', {}, { kind: 'iris', event: e })}><span className="pz-ico violet"><I.layers size={18} /></span><small>Progresso <I.chevron size={16} /></small><b className="num">{tot.lessons}<em> lições</em></b></button>
+            <button type="button" className="pz-stat mint pz-link" onClick={e => nav.push('ranking', {}, { kind: 'iris', event: e })}><span className="pz-ico teal"><I.medal size={18} /></span><small>Ranking <I.chevron size={16} /></small><b className="num">Liga</b></button>
+          </div>
         </section>
 
         <section style={{ marginTop: 24 }}>
@@ -146,6 +153,11 @@ export default function Profile({ nav }) {
             <button className="pref" onClick={() => { const v = !ai; setAiConsent(v); setAi(v); sfx('tap'); }} role="switch" aria-checked={ai}>
               <I.scan size={22} /><span className="grow"><b>Leitura de rótulos por IA</b><span className="small muted">{ai ? 'Autorizada: a foto do rótulo vai para a Anthropic ler o texto' : 'Desligada: o app pede autorização antes de ler um rótulo'}</span></span><span className={'switch' + (ai ? ' on' : '')}><i /></span>
             </button>
+            {storeAvailable() && (
+              <button className="pref linkish" onClick={e => { sfx('tap'); nav.push('premium', {}, { kind: 'iris', event: e }); }}>
+                <I.premium size={22} style={{ color: 'var(--gold)' }} /><span className="grow"><b>Trovino Premium</b><span className="small muted">{prem.active ? (prem.trial ? 'Teste grátis ativo · gerenciar assinatura' : 'Assinatura ativa · gerenciar') : 'Países, rótulos ilimitados e selo Grand Cru'}</span></span>{prem.active ? <span className="chip gold-premium"><I.check /> Ativo</span> : <I.chevron size={20} />}
+              </button>
+            )}
             <div className="pref"><I.shield size={22} /><span className="grow"><b>Maior de 18 anos</b><span className="small muted">Declarado ao abrir o app</span></span><span className="chip line"><I.check /> Sim</span></div>
             <div className="pref"><I.person size={22} /><span className="grow"><b>Conta</b><span className="small muted">{PREVIEW ? 'Prévia sem login: o progresso fica neste navegador' : isGuest() ? 'Convidado: o progresso fica neste aparelho' : prov?.includes('email') ? `Usuário: ${user}` : user}</span></span></div>
             {prov && ['apple', 'google'].map(p => {

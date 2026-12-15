@@ -1,20 +1,26 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useRef } from 'react';
 import { useGame } from '../game/store.js';
+import { statusOf } from '../game/cellar.js';
+
+/* ponto na Adega quando alguma garrafa está na última chamada ou passou do ponto */
+const cellarAlert = s => Object.values(s.cellar || {}).some(b => b.qty > 0 && ['last', 'past'].includes(statusOf(b).k));
 import { I } from '../ui/icons.jsx';
 import { EASE, buzz, sfx } from '../ui/kit.jsx';
 import Home from './Home.jsx';
-import Progress from './Progress.jsx';
-import Ranking from './Ranking.jsx';
 import Trail from './Trail.jsx';
+import Cellar from './Cellar.jsx';
+import Profile from './Profile.jsx';
 
 const TABS = [
   { id: 'jornada', label: 'Jornada', icon: I.compass, C: Home },
-  { id: 'progresso', label: 'Progresso', icon: I.layers, C: Progress },
+  { id: 'trilha', label: 'Trilha', icon: I.map, C: Trail },
   { id: 'rotulo', label: 'Rótulo', icon: I.camera, scan: true },
-  { id: 'ranking', label: 'Ranking', icon: I.medal, C: Ranking },
-  { id: 'trilha', label: 'Trilha', icon: I.map, C: Trail }
+  { id: 'adega', label: 'Adega', icon: I.cellar, C: Cellar },
+  { id: 'perfil', label: 'Perfil e configurações', icon: I.tune, C: Profile }
 ];
+/** abas da barra de baixo (o resto abre por cima, com botão de voltar) */
+export const TAB_IDS = TABS.filter(t => !t.scan).map(t => t.id);
 const VIEW = TABS.filter(t => !t.scan);
 
 const pane = {
@@ -49,7 +55,7 @@ export default function Shell({ nav, tab }) {
               }}>
               {on && <motion.span layoutId="dockpill" className="pz-dock-pill" transition={{ type: 'spring', stiffness: 460, damping: 32 }} />}
               <t.icon size={24} fill={on || t.scan} />
-              {t.id === 'progresso' && (s.wrong.length > 0 || s.chests > 0) && <i className="dot" />}
+              {t.id === 'adega' && cellarAlert(s) && <i className="dot" />}
             </motion.button>
           );
         })}

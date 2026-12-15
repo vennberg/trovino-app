@@ -19,6 +19,7 @@ const fresh = () => ({
   chests: 0,
   daily: null, // data do último baú diário
   read: {}, // páginas do caderno lidas
+  cellar: {}, // adega real: `${vinho}@${safra}` -> { key, wineKey, name, producer, vintage, qty, from, to, style, notify, addedAt, opened[] }
   scans: [], // rótulos escaneados: { id, scan, name, producer, type, grapes, country, region, vintage, rating, at }
   stats: { correct: 0, total: 0 },
   xplog: {}, // 'AAAA-MM-DD' -> XP ganho no dia (gráfico e ranking)
@@ -181,6 +182,38 @@ export const actions = {
     else s.favs[entry.id] = { ...entry, favAt: Date.now() };
     set(s);
     return !!s.favs[entry.id];
+  },
+  /** Adega: guarda (ou soma) garrafas de um vinho numa safra. entry = { key, wineKey, vintage, qty, from, to, ...ficha }. */
+  cellarAdd(entry) {
+    const s = structuredClone(state);
+    s.cellar ||= {};
+    const had = s.cellar[entry.key];
+    s.cellar[entry.key] = had
+      ? { ...had, ...entry, qty: (had.qty || 0) + entry.qty, addedAt: had.addedAt }
+      : { ...entry, addedAt: Date.now(), opened: [] };
+    set(s);
+    return s.cellar[entry.key];
+  },
+  cellarSetQty(key, qty) {
+    const s = structuredClone(state);
+    if (!s.cellar?.[key]) return;
+    s.cellar[key].qty = Math.max(0, qty);
+    set(s);
+  },
+  /** Abri uma garrafa: a quantidade cai e a abertura fica registrada (a degustação guiada vem na fatia 3). */
+  cellarOpen(key) {
+    const s = structuredClone(state);
+    const b = s.cellar?.[key];
+    if (!b || b.qty <= 0) return null;
+    b.qty -= 1;
+    b.opened = [...(b.opened || []), Date.now()].slice(-20);
+    set(s);
+    return b;
+  },
+  cellarRemove(key) {
+    const s = structuredClone(state);
+    if (s.cellar) delete s.cellar[key];
+    set(s);
   },
   /** escolhe a trilha ativa (escola ou um país) para a Trilha e o Início */
   setTrack(track) {
