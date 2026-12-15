@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PREVIEW, pendingLink, restore, signOut } from './game/auth.js';
+import { DEMO, PREVIEW, pendingLink, restore, signOut } from './game/auth.js';
 import { flushRemote, useGame } from './game/store.js';
 import { Defs } from './ui/icons.jsx';
 import { EASE, PourHost, ToastHost, sfx, usePour } from './ui/kit.jsx';
@@ -157,7 +157,7 @@ export default function App() {
 
   const onAuthed = useCallback(r => { setWho(r); setBoot('ready'); }, []);
   useEffect(() => {
-    window.__trovinoLogout = async () => { try { await flushRemote(); } catch {} await signOut(); setWho(PREVIEW ? { user: null, guest: true } : null); setBoot(PREVIEW ? 'ready' : 'auth'); };
+    window.__trovinoLogout = async () => { try { await flushRemote(); } catch {} await signOut(); setWho(PREVIEW || DEMO ? { user: null, guest: true } : null); setBoot(PREVIEW || DEMO ? 'ready' : 'auth'); };
   }, []);
 
   let view, key;

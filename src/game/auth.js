@@ -17,6 +17,8 @@ const ls = {
   del: k => { try { localStorage.removeItem(k); } catch {} }
 };
 export const PREVIEW = import.meta.env.VITE_PREVIEW === '1';
+/** Demo para investidores no navegador (VITE_DEMO=1): entra direto como convidado, com scanner e dados reais. */
+export const DEMO = import.meta.env.VITE_DEMO === '1';
 
 // PKCE: o Google/Apple devolvem ?code=... e o supabase-js troca pela sessão (web e app).
 export const sb = createClient(SB_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, flowType: 'pkce', detectSessionInUrl: true } });
@@ -57,12 +59,12 @@ const adopt = async s => {
   return { user: usernameOf(s), guest: false };
 };
 
-export const isGuest = () => !session && (PREVIEW || ls.get(GUEST) === '1');
+export const isGuest = () => !session && (PREVIEW || DEMO || ls.get(GUEST) === '1');
 export const currentUser = () => (session ? usernameOf(session) : null);
 
 /** Retorna { user, guest } se já há sessão (ou modo convidado), senão null. */
 export async function restore() {
-  if (PREVIEW || ls.get(GUEST) === '1') return { user: null, guest: true };
+  if (PREVIEW || DEMO || ls.get(GUEST) === '1') return { user: null, guest: true };
   try {
     const { data } = await withTimeout(sb.auth.getSession(), 9000);
     cleanUrl();
