@@ -59,6 +59,7 @@ const variants = {
 };
 
 function Navigator() {
+  const { profile } = useGame();
   const [stack, setStack] = useState([{ name: 'main', params: {}, key: 'main' }]);
   const [tab, setTab] = useState('jornada');
   const [trans, setTrans] = useState({ kind: 'push', origin: { x: 200, y: 400 } });
@@ -105,6 +106,9 @@ function Navigator() {
   useEffect(() => { window.__trovinoNav = nav; }, [nav]);
   // voltou do Google/Apple depois de vincular a conta (web): reabre o Perfil para mostrar o resultado
   useEffect(() => { if (pendingLink()) nav.home('perfil', { silent: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // ao sair da conta o progresso local é zerado enquanto o jogo ainda está em cena (animação de saída):
+  // sem perfil, nenhuma tela do jogo é desenhada, para não quebrar o app e deixar a tela vazia
+  if (!profile) return <div className="screen" ref={appRef} />;
   const top = stack[stack.length - 1];
   const Screen = SCREENS[top.name];
   return (
