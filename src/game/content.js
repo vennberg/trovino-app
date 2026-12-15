@@ -1,5 +1,18 @@
 import G from '../data/game.json';
 
+// Países novos ficam num arquivo cada (src/data/paises/<slug>.json, gerado por scripts/paises/<slug>.py)
+// e entram aqui no jogo. Assim cada país é produzido e revisado à parte, sem mexer no game.json.
+const PACKS = import.meta.glob('../data/paises/*.json', { eager: true, import: 'default' });
+for (const pack of Object.values(PACKS)) {
+  for (const k of ['countries', 'units', 'regions', 'grapes', 'concepts', 'pages', 'marks', 'badges', 'wineries', 'wines'])
+    if (pack[k]) G[k].push(...pack[k]);
+  Object.assign(G.names, pack.names || {});
+  for (const c of pack.countries || []) {
+    if (c.world && !G.world.spots.some(s => s.slug === c.slug)) G.world.spots.push({ slug: c.slug, ...c.world });
+    G.soon = G.soon.filter(s => s.slug !== c.slug);
+  }
+}
+
 export const game = G;
 export const countries = G.countries;
 export const units = G.units;
@@ -34,9 +47,9 @@ export const img = {
 };
 const SEAL_ROW = { country: 1, region: 2, designation: 2, winery: 3, grape: 4, style: 5, tasting: 5, terroir: 6, concept: 6, pairing: 7, skill: 1 };
 
-export const FLAG = { escola: '🍇', ar: '🇦🇷', br: '🇧🇷', cl: '🇨🇱' };
+export const FLAG = { escola: '🍇', ar: '🇦🇷', br: '🇧🇷', cl: '🇨🇱', ...Object.fromEntries(countries.filter(c => c.flag).map(c => [c.slug, c.flag])) };
 /** nome curto da trilha com o artigo certo: "da Escola do Vinho", "do Brasil", "da Argentina" */
-export const trackOf = slug => { const c = countryBySlug[slug]; return { name: c?.name || '', de: (slug === 'br' ? 'do ' : 'da ') + (c?.name || '') }; };
+export const trackOf = slug => { const c = countryBySlug[slug]; return { name: c?.name || '', de: (c?.article ? c.article + ' ' : slug === 'br' ? 'do ' : 'da ') + (c?.name || '') }; };
 export const SOON_NAMES = { uy: 'Uruguai', us: 'Estados Unidos', fr: 'França', es: 'Espanha', pt: 'Portugal', it: 'Itália', za: 'África do Sul', au: 'Austrália' };
 export const RARITY_PT = { common: 'Comum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário' };
 export const CAT_PT = { country: 'Países', region: 'Regiões', designation: 'Denominações', winery: 'Vinícolas', grape: 'Uvas', style: 'Estilos', terroir: 'Terroir', pairing: 'Harmonização', skill: 'Habilidade', concept: 'Fundamentos', tasting: 'Degustação' };
