@@ -5,6 +5,7 @@ import { statusOf } from '../game/cellar.js';
 
 /* ponto na Adega quando alguma garrafa está na última chamada ou passou do ponto */
 const cellarAlert = s => Object.values(s.cellar || {}).some(b => b.qty > 0 && ['last', 'past'].includes(statusOf(b).k));
+import { chestsWaiting } from '../game/missions.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, buzz, sfx } from '../ui/kit.jsx';
 import Home from './Home.jsx';
@@ -56,6 +57,7 @@ export default function Shell({ nav, tab }) {
               {on && <motion.span layoutId="dockpill" className="pz-dock-pill" transition={{ type: 'spring', stiffness: 460, damping: 32 }} />}
               <t.icon size={24} fill={on || t.scan} />
               {t.id === 'adega' && cellarAlert(s) && <i className="dot" />}
+              {t.id === 'progresso' && (s.wrong.length > 0 || chestsWaiting(s) > 0) && <i className="dot" />}
             </motion.button>
           );
         })}

@@ -38,6 +38,7 @@ export default function Lesson({ nav, lessonId, review }) {
   const [xp, setXp] = useState(0);
   const [quit, setQuit] = useState(false);
   const [intro, setIntro] = useState(true);
+  const t0 = useRef(Date.now()); // minutos de estudo contam nas missões
   const [flash, setFlash] = useState(null); // { k, ok }
   const [flare, setFlare] = useState(null); // { k, n }
   const [flies, setFlies] = useState([]);
@@ -102,7 +103,7 @@ export default function Lesson({ nav, lessonId, review }) {
       sfx('swish');
       return;
     }
-    const summary = actions.completeLesson(lessonId || 'review', results.current, { review: !!review });
+    const summary = actions.completeLesson(lessonId || 'review', results.current, { review: !!review, secs: Math.min(1200, (Date.now() - t0.current) / 1000) });
     say('end', host, lineOf(host, 'end', info?.lesson), { passed: summary.passed, pct: summary.pct });
     sfx(summary.passed ? 'win' : 'fail');
     nav.replace('reward', { summary }, { kind: 'pour', tint: 'gold' });
