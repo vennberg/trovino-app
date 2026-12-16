@@ -439,3 +439,7 @@ button.wsheet-photo { appearance: none; border: 0; padding: 0; cursor: zoom-in; 
 @media (prefers-reduced-motion: reduce) { .rd-it, .rdock.open .rd-it { transition: opacity .2s ease; transform: none; filter: none; } }
 .rdock.open { z-index: 50; }
 html.rdock-open .buddy { opacity: 0; transition: opacity .15s; }
+/* ícone da aba ativa sempre escuro sobre a pílula rosa (a camada de cima precisa ficar acima dos ícones base) */
+.rdock-icons.base button .mi { z-index: auto; }
+.rdock-icons.top { z-index: 2; }
+.rdock-icons.base button[aria-selected='true'] { color: var(--ink); }
