@@ -16,6 +16,7 @@ import { amazonSearch, knownProductPhoto, matchesFor, offersFor, productPhoto, t
 import { I } from '../ui/icons.jsx';
 import { BarricaFacts, InCellar, KeepSheet } from './CellarKit.jsx';
 import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx, useToast } from '../ui/kit.jsx';
+import { cutoutUrl } from '../game/cutout.js';
 
 const TYPE_COLOR = { tinto: '#5b132b', branco: '#c9a23a', 'rosé': '#d8778d', espumante: '#c9a23a', fortificado: '#6f2c1a', sobremesa: '#b7791f' };
 const TYPE_HERO = { tinto: '#F7A8B8', branco: '#FBF6D9', 'rosé': '#FBD3DB', espumante: '#FFE3C7', fortificado: '#FFE3C7', sobremesa: '#FFD36E' };
@@ -63,7 +64,11 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   // foto de produto (cadastrada com o link de compra) tem prioridade; senão a foto do scan
   const [webPhoto, setWebPhoto] = useState(null);
   useEffect(() => { let on = true; setWebPhoto(null); webProductPhoto(wine.id).then(u => on && setWebPhoto(u)); return () => { on = false; }; }, [wine.id]);
-  const product = offers.image || webPhoto;
+  const rawProduct = offers.image || webPhoto;
+  // foto de produto sem o fundo (mesmo recorte da Adega); enquanto recorta, ou se não der, a original
+  const [cut, setCut] = useState(null);
+  useEffect(() => { let on = true; setCut(null); cutoutUrl(rawProduct).then(u => on && setCut(u)); return () => { on = false; }; }, [rawProduct]);
+  const product = cut || rawProduct;
   const prices = offers.map(o => o.price).filter(v => v != null);
   const price = prices.length ? Math.min(...prices) : null;
   const shown = product || photo || catalogPhoto;
@@ -248,7 +253,9 @@ function Matches({ nav, wine, price, title = 'Dão match com este' }) {
 function RowPhoto({ w }) {
   const [prod, setProd] = useState(null);
   useEffect(() => { let on = true; productPhoto(w).then(u => u || knownProductPhoto(w.id)).then(u => on && setProd(u)); return () => { on = false; }; }, [w.id, w.name, w.producer]); // eslint-disable-line react-hooks/exhaustive-deps
-  const src = prod || w.photo;
+  const [cutProd, setCutProd] = useState(null);
+  useEffect(() => { let on = true; setCutProd(null); cutoutUrl(prod).then(u => on && setCutProd(u)); return () => { on = false; }; }, [prod]);
+  const src = cutProd || prod || w.photo;
   return src
     ? <span className={'scanrow-dot photo' + (prod ? ' product' : '')}><img src={src} alt="" loading="lazy" /></span>
     : <span className="scanrow-dot" style={{ background: TYPE_COLOR[w.wine_type] || '#5b132b' }}><I.wine size={18} /></span>;
