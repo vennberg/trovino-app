@@ -191,7 +191,7 @@ export function Bottles({ nav }) {
     </div>
   );
   return (
-    <div style={{ display: 'grid', gap: 8 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
       <div className="cl-sum">
         <div className="s-ready"><b className="num">{count('ready')}</b><small>no ponto</small></div>
         <div className="s-last"><b className="num">{count('last') + count('past')}</b><small>{count('past') ? 'beba logo' : 'última chamada'}</small></div>
@@ -200,7 +200,7 @@ export function Bottles({ nav }) {
       {groups.map(g => (
         <section key={g.k}>
           <h3 className="cl-sec">{STATUS_PT[g.k]}</h3>
-          <div style={{ display: 'grid', gap: 8 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
             {g.items.map(({ b }) => <BottleRow key={b.key} b={b} onOpen={() => openBottle(b)} />)}
           </div>
         </section>

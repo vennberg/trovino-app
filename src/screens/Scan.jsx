@@ -599,7 +599,7 @@ export default function Scan({ nav, open }) {
                     ))}
                   </div>
                   {tab === 'fav' && favList.length === 0 && <p className="small muted" style={{ textAlign: 'center', padding: '14px 0' }}>Gostou de um vinho na casa de alguém? Escaneie e toque em “Lista de desejos” na ficha para comprar depois.</p>}
-                  <div style={{ display: 'grid', gap: 8 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>
                     {(tab === 'fav' ? favList : scans).slice(0, 60).map(w => (
                       <button key={w.scan || w.id} className="card white scanrow" onClick={() => { sfx('tap'); nav.push('scan', { open: w }, { kind: 'push' }); }}>
                         <RowPhoto w={w} />
