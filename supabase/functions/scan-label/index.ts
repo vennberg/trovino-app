@@ -17,7 +17,7 @@ const json = (body: unknown, status = 200) =>
 const MODEL = Deno.env.get("SCAN_MODEL") ?? "claude-haiku-4-5";
 const MAX_IMAGE_B64 = 2_800_000; // ~2 MB de imagem
 // lote: rótulos pequenos numa foto grande pedem um modelo de visão mais forte (uma chamada só por foto)
-const BATCH_MODEL = Deno.env.get("SCAN_BATCH_MODEL") ?? "claude-sonnet-4-5";
+const BATCH_MODEL = Deno.env.get("SCAN_BATCH_MODEL") ?? "claude-sonnet-5-5";
 
 const BATCH_PROMPT = `Você conta e identifica garrafas de vinho numa foto para cadastrar numa adega. Responda APENAS com um objeto JSON, sem texto em volta.
 {
@@ -204,19 +204,22 @@ Deno.serve(async (req: Request) => {
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   if (!apiKey) return json({ error: "Leitor de rótulos ainda não configurado (falta a chave do modelo de visão)." }, 503);
 
+  const ask = (model: string) => fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model, max_tokens: batch ? 4000 : 900,
+      messages: [{ role: "user", content: [
+        { type: "image", source: { type: "base64", media_type: mime, data: image } },
+        { type: "text", text: batch ? BATCH_PROMPT : PROMPT },
+      ] }],
+    }),
+  });
   let ai: Response;
   try {
-    ai = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: batch ? BATCH_MODEL : MODEL, max_tokens: batch ? 4000 : 900,
-        messages: [{ role: "user", content: [
-          { type: "image", source: { type: "base64", media_type: mime, data: image } },
-          { type: "text", text: batch ? BATCH_PROMPT : PROMPT },
-        ] }],
-      }),
-    });
+    ai = await ask(batch ? BATCH_MODEL : MODEL);
+    // lote: se o modelo do lote não existir nesta conta, cai para o modelo da leitura de um rótulo
+    if (batch && ai.status === 404 && BATCH_MODEL !== MODEL) { console.error("batch model not found", BATCH_MODEL); ai = await ask(MODEL); }
   } catch { return json({ error: "Não consegui falar com o leitor de rótulos. Tente de novo." }, 502); }
   if (!ai.ok) {
     const detail = (await ai.text()).slice(0, 400);
