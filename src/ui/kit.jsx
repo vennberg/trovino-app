@@ -163,6 +163,14 @@ export const Tube = ({ pct, gold, style }) => (
 /* ---------- folha inferior (panel reveal) ---------- */
 export function Sheet({ open, onClose, children }) {
   useEffect(() => { if (open) sfx('sheet'); }, [open]);
+  // folha aberta: a barra de baixo e o mascote saem da frente (senão cobrem o fim da folha)
+  useEffect(() => {
+    if (!open) return;
+    const h = document.documentElement;
+    h.dataset.sheets = String((+h.dataset.sheets || 0) + 1);
+    h.classList.add('sheet-open');
+    return () => { const n = (+h.dataset.sheets || 1) - 1; h.dataset.sheets = String(n); if (!n) h.classList.remove('sheet-open'); };
+  }, [open]);
   return (
     <AnimatePresence>
       {open && (
