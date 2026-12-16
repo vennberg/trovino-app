@@ -175,3 +175,8 @@
 .cl-hist { display: grid; gap: 6px; padding: 12px 14px; border-radius: 20px; background: #fff; }
 .cl-hist div { display: flex; justify-content: space-between; font-size: 14px; }
 .cl-hist small { color: var(--outline); }
+
+/* cartas de vinho com foto da garrafa */
+.wcard-pic.photo { align-items: end; padding: 10px 0 6px; overflow: hidden; }
+.wcard-pic.photo img { height: 104px; width: auto; max-width: 90%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(37, 29, 26, 0.3)); }
+.wcard.big .wcard-pic.photo img { height: 130px; }

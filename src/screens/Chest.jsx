@@ -7,6 +7,7 @@ import { src as mascotSrc } from '../mascots/cast.js';
 import Crate, { CRATE } from '../ui/Crate.jsx';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, buzz, sfx } from '../ui/kit.jsx';
+import PHOTOS from '../data/wine-photos.json';
 
 export const Bottle = ({ className }) => (
   <svg className={className} viewBox="0 0 60 150" aria-hidden="true">
@@ -19,13 +20,16 @@ export const Bottle = ({ className }) => (
 );
 
 /* carta de vinho em formato de ficha: usada no baú e na Adega */
+// cartas com foto de verdade da garrafa (recortada por scripts/cut-wine-photos.mjs)
+const HAS_PHOTO = new Set(PHOTOS);
+
 export function WineCard({ slug, count, onClick, big }) {
   const w = wineBySlug[slug];
   if (!w) return null;
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag className={`card white wcard rar-${w.rarity}` + (big ? ' big' : '')} onClick={onClick}>
-      <span className="wcard-pic"><Bottle /></span>
+      <span className={'wcard-pic' + (HAS_PHOTO.has(slug) ? ' photo' : '')}>{HAS_PHOTO.has(slug) ? <img src={`img/wines/${slug}.webp`} alt="" draggable={false} /> : <Bottle />}</span>
       <span className="grow wcard-body">
         <span className="row" style={{ justifyContent: 'space-between' }}><span className="chip rarchip"><I.premium /> {RARITY_PT[w.rarity]}</span>{count > 1 && <span className="label num" style={{ color: 'var(--outline)' }}>×{count}</span>}</span>
         <b className="h2">{w.name}</b>
