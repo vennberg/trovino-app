@@ -165,3 +165,54 @@ export async function uploadProductPhoto(file) {
   if (error) throw new Error(/mime|type|size|large/i.test(error.message) ? 'Use PNG, JPEG ou WebP de até 2 MB (e rode o offers-image.sql).' : 'Não consegui enviar a foto.');
   return photoUrl(path);
 }
+
+/* ---------- vinhos que dão match com o escaneado ---------- */
+const W_COLS = 'id, producer, name, wine_type, grapes, country, region, appellation, alcohol, description, pairings, status, rating_sum, rating_count, photo_path, product_photo_path';
+const grapeSet = w => new Set((w.grapes || []).map(norm).filter(Boolean));
+/** Pontos do match: mesma uva 40, mesma região 25 (ou mesmo país 12), mesmo estilo 20, preço parecido 15. */
+export function matchScore(a, b) {
+  let s = 0; const why = [];
+  const ga = grapeSet(a), gb = grapeSet(b);
+  if (ga.size && [...gb].some(g => ga.has(g))) { s += 40; why.push('Mesma uva'); }
+  if (a.region && norm(a.region) === norm(b.region)) { s += 25; why.push('Mesma região'); }
+  else if (a.country && norm(a.country) === norm(b.country)) { s += 12; why.push('Mesmo país'); }
+  if (a.wine_type && a.wine_type === b.wine_type) { s += 20; if (!why.length) why.push('Mesmo estilo'); }
+  if (a.price && b.price) {
+    const d = Math.abs(a.price - b.price) / a.price;
+    if (d < 0.25) { s += 15; if (!why.length) why.push('Preço parecido'); } else if (d < 0.5) s += 7;
+  }
+  return { score: Math.min(99, s), why: why[0] || 'Mesmo estilo' };
+}
+const cheapest = async w => { const o = await offersFor(w); const p = o.map(x => x.price).filter(x => x != null); return p.length ? Math.min(...p) : null; };
+/** Menor preço entre as ofertas cadastradas do vinho, ou null. */
+export const lowestPrice = cheapest;
+/** Até `max` vinhos do catálogo parecidos com `wine`, do maior match para o menor (com preço e foto quando houver). */
+export async function matchesFor(wine, max = 8) {
+  if (!wine?.name) return [];
+  const key = String(wine.id || wine.wine_id || '');
+  let list;
+  if (PREVIEW) list = window.__trovinoCatalog || [];
+  else {
+    const q = v => `"${String(v).replace(/["\\,()]/g, ' ')}"`;
+    const ors = [wine.country && `country.eq.${q(wine.country)}`, wine.wine_type && `wine_type.eq.${q(wine.wine_type)}`].filter(Boolean);
+    if (!ors.length) return [];
+    const { data, error } = await sb.from('label_wines').select(W_COLS).or(ors.join(',')).order('scans_count', { ascending: false }).limit(150);
+    if (error) { console.warn('Trovino: match indisponível', error.message); return []; }
+    list = data || [];
+  }
+  list = list.filter(w => String(w.id) !== key && norm(`${w.producer} ${w.name}`) !== norm(`${wine.producer} ${wine.name}`));
+  const base = { ...wine, price: wine.price ?? await cheapest(wine) };
+  const withPrice = await Promise.all(list.map(async w => ({
+    ...w,
+    rating_avg: Number(w.rating_count) > 0 ? Math.round((Number(w.rating_sum) / Number(w.rating_count)) * 10) / 10 : null,
+    price: await cheapest(w),
+    photo: photoUrl(w.product_photo_path) || photoUrl(w.photo_path) || null,
+    product: !!w.product_photo_path
+  })));
+  return withPrice
+    .map(w => ({ ...w, ...matchScore(base, w) }))
+    .filter(w => w.score >= 30)
+    // a mesma pontuação: primeiro quem tem link de compra
+    .sort((a, b) => b.score - a.score || (b.price != null) - (a.price != null))
+    .slice(0, max);
+}
