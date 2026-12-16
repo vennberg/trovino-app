@@ -21,7 +21,12 @@ fs.mkdirSync(path.join(out, 'img', 'maps'), { recursive: true });
 fs.copyFileSync(path.join(pub, 'img', 'maps', 'world.webp'), path.join(out, 'img', 'maps', 'world.webp'));
 
 // confere que todo arquivo local citado na página existe
-const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
-const missing = [...html.matchAll(/(?:src|href)="\.\/([^"#?]+)"/g)].map(m => m[1]).filter(f => !fs.existsSync(path.join(out, f)));
+const missing = [];
+for (const page of ['index.html', 'pitch/index.html']) {
+  const dir = path.dirname(path.join(out, page));
+  const html = fs.readFileSync(path.join(out, page), 'utf8');
+  for (const m of html.matchAll(/(?:src|href)="(\.\.?\/[^"#?]+)"/g))
+    if (!fs.existsSync(path.join(dir, m[1]))) missing.push(page + ' → ' + m[1]);
+}
 if (missing.length) throw new Error('Arquivos faltando no site: ' + missing.join(', '));
 console.log('[trovino] site montado em dist/ (apresentação + documentos legais)');

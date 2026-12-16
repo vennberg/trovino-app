@@ -475,3 +475,33 @@ button.wsheet-photo { appearance: none; border: 0; padding: 0; cursor: zoom-in; 
 .c2-count { font: 600 13px var(--label); color: var(--ink-2); }
 .chest2 .footbar { background: transparent; box-shadow: none; }
 .chest2 .btn.tonal { background: rgba(255, 255, 255, 0.6); }
+
+/* ===== Rubber Dock: pílula elástica + barra que vira cartão (src/components/RubberDock.jsx) ===== */
+.pz-dock.rdock { display: block; padding: 0; overflow: hidden; will-change: height; touch-action: pan-y; }
+.rdock-row { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; touch-action: none; cursor: grab; }
+.rdock-row.dragging { cursor: grabbing; }
+.rdock-icons { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; }
+.rdock-icons.base button { background: none; color: #B9AFB3; }
+.rdock-icons.base button.scan { background: none; color: #fff; }
+.rdock-icons.top { pointer-events: none; color: var(--ink); }
+.rdock-icons.top > span { width: 52px; height: 52px; display: grid; place-items: center; flex: none; }
+.rdock-icons .mi { display: block; will-change: transform; }
+.rdock-ind, .rdock-scanbg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.rdock-ind { width: 52px; height: 52px; border-radius: 26px; background: var(--pz-pink); will-change: transform, width, height; }
+.rdock-scanbg { width: 52px; height: 52px; border-radius: 50%; background: #3A3337; }
+.rdock-panel { position: absolute; left: 0; right: 0; top: 0; height: 214px; padding: 18px 14px 0; pointer-events: none; }
+.rdock.open .rdock-panel { pointer-events: auto; }
+.rdock-head { display: flex; justify-content: space-between; align-items: baseline; color: #fff; margin: 0 4px 12px; }
+.rdock-head b { font: 800 17px/1 var(--head); letter-spacing: -0.01em; }
+.rdock-head small { font: 500 12px var(--label); color: #B9AFB3; }
+.rdock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pz-dock .rdock-tile { width: auto; height: auto; place-items: initial; appearance: none; border: 0; cursor: pointer; text-align: left; background: var(--c); color: var(--ink); border-radius: 18px; padding: 11px 12px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 9px; align-items: center; min-height: 72px; }
+.rdock-tile .rdock-ic { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); display: grid; place-items: center; }
+.rdock-tile b { font: 800 14px/1.1 var(--head); }
+.rdock-tile small { font: 500 11.5px/1.2 var(--label); color: rgba(30, 26, 29, 0.68); }
+.rd-it { opacity: 0; filter: blur(5px); transform: translate3d(0, 12px, 0) scale(0.98); transition: opacity .16s ease, transform .28s ease, filter .16s ease; }
+.rdock.open .rd-it { opacity: 1; filter: none; transform: none;
+  transition: opacity .4s ease calc(var(--i, 0) * 45ms + 70ms), transform .7s cubic-bezier(.16, 1, .3, 1) calc(var(--i, 0) * 45ms + 70ms), filter .4s ease calc(var(--i, 0) * 45ms + 70ms); }
+@media (prefers-reduced-motion: reduce) { .rd-it, .rdock.open .rd-it { transition: opacity .2s ease; transform: none; filter: none; } }
+.rdock.open { z-index: 50; }
+html.rdock-open .buddy { opacity: 0; transition: opacity .15s; }
