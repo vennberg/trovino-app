@@ -8,6 +8,7 @@ import { EASE, Img, Sheet, Tube, sfx } from '../ui/kit.jsx';
 import { WineCard } from './Chest.jsx';
 import { TabBar } from './Home.jsx';
 import { BottleSheet, Bottles, openFicha } from './CellarKit.jsx';
+import { BatchSheet } from './CellarBatch.jsx';
 
 const pane = {
   initial: d => ({ opacity: 0, x: d * 8, filter: 'blur(3px)' }),
@@ -23,6 +24,7 @@ export default function Cellar({ nav }) {
   const [badge, setBadge] = useState(null);
   const [wine, setWine] = useState(null);
   const [bottle, setBottle] = useState(null);
+  const [batch, setBatch] = useState(false);
   const groups = useMemo(() => CATS.map(cat => ({ cat, items: game.badges.filter(b => b.cat === cat && (!b.hidden || s.badges[b.id])) })).filter(g => g.items.length), [s.badges]);
   const earned = Object.keys(s.badges).length;
   const bottles = Object.values(s.cellar || {}).reduce((n, b) => n + (b.qty > 0 ? b.qty : 0), 0);
@@ -69,7 +71,7 @@ export default function Cellar({ nav }) {
 
         <AnimatePresence mode="wait" custom={seg ? 1 : -1} initial={false}>
           <motion.div key={seg} className="gut" custom={seg ? 1 : -1} variants={pane} initial="initial" animate="animate" exit="exit" style={{ marginTop: 8 }}>
-            {seg === 0 && <Bottles nav={nav} onOpen={setBottle} />}
+            {seg === 0 && <Bottles nav={nav} onOpen={setBottle} onBatch={() => setBatch(true)} />}
             {seg === 1 && (
               <div style={{ display: 'grid', gap: 12 }}>
                 {owned.map(w => <WineCard key={w.slug} slug={w.slug} count={s.cards[w.slug]} big onClick={() => { setWine(w.slug); sfx('tap'); }} />)}
@@ -124,6 +126,7 @@ export default function Cellar({ nav }) {
       </Sheet>
 
       <BottleSheet b={bottle} onClose={() => setBottle(null)} onFicha={b => { setBottle(null); openFicha(nav, s, b); }} />
+      <BatchSheet open={batch} onClose={() => setBatch(false)} nav={nav} />
 
       <Sheet open={!!W} onClose={() => setWine(null)}>
         {W && (
