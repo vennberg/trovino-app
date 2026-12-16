@@ -180,3 +180,43 @@
 .wcard-pic.photo { align-items: end; padding: 10px 0 6px; overflow: hidden; }
 .wcard-pic.photo img { height: 104px; width: auto; max-width: 90%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(37, 29, 26, 0.3)); }
 .wcard.big .wcard-pic.photo img { height: 130px; }
+
+/* ---------- Adicionar lote (várias garrafas numa foto) ---------- */
+.cl-batch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 20px; background: var(--cl-lilac, #E7DDF7); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.cl-batch .ico { width: 40px; height: 40px; border-radius: 14px; background: #fff; display: grid; place-items: center; flex: none; }
+.cl-batch b { display: block; font-size: 15px; }
+.cl-batch small { display: block; font-size: 12.5px; color: var(--ink); opacity: 0.7; }
+.bt .btn[disabled] { opacity: 0.45; }
+.bt-warn { display: grid; gap: 6px; padding: 12px 14px; border-radius: 18px; background: #FFF1D6; color: var(--ink); }
+.bt-warn > b { display: flex; align-items: center; gap: 6px; font-size: 14.5px; }
+.bt-warn ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; line-height: 1.35; }
+.bt-warn small, .bt-warn span { font-size: 13px; line-height: 1.35; }
+.bt-warn small { opacity: 0.75; }
+.bt-warn.soft { background: #FFF6E5; }
+.bt-consent { margin: 0; font-size: 12px; line-height: 1.4; color: var(--outline); }
+.bt-photo { position: relative; border-radius: 18px; overflow: hidden; max-height: 180px; background: #0001; }
+.bt-photo img { display: block; width: 100%; height: 180px; object-fit: cover; }
+.bt-photo.reading { max-height: 260px; }
+.bt-photo.reading img { height: 260px; filter: saturate(0.8); }
+.bt-photo.reading i { position: absolute; left: 0; right: 0; top: 0; height: 30%; background: linear-gradient(180deg, transparent, #ffffff88, transparent); animation: bt-sweep 1.6s ease-in-out infinite; }
+@keyframes bt-sweep { from { transform: translateY(-100%); } to { transform: translateY(340%); } }
+.bt-list { display: grid; gap: 8px; }
+.bt-row { display: grid; grid-template-columns: 28px 44px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; border-radius: 18px; background: #fff; transition: opacity 0.2s; }
+.bt-row.off { opacity: 0.45; }
+.bt-check { width: 28px; height: 28px; margin-top: 2px; border-radius: 9px; border: 2px solid var(--cl-teal, #59B8A8); background: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; color: #fff; }
+.bt-check[aria-pressed='true'] { background: var(--cl-teal, #59B8A8); }
+.bt-pic { display: flex; justify-content: center; align-items: flex-end; height: 64px; }
+.bt-pic .cl-pic { max-width: 44px; object-fit: contain; }
+.bt-info { display: grid; gap: 3px; min-width: 0; }
+.bt-info > b { font-size: 15px; }
+.bt-info > small { font-size: 12.5px; color: var(--outline); }
+.bt-low { justify-self: start; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #FFE1D2; color: #9A3B12; }
+.bt-ctl { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.bt-lbl { font-size: 13px; color: var(--outline); }
+.bt-nv { font-size: 12px; }
+.cl-step.sm { gap: 6px; }
+.cl-step.sm b { min-width: 30px; font-size: 17px; }
+.cl-step.sm.wide b { min-width: 48px; }
+.cl-step.sm button { width: 32px; height: 32px; font-size: 18px; }
+.chip.sm { font-size: 12.5px; padding: 4px 10px; }
+.cl-keep.bt { padding-bottom: 92px; } /* o menu de baixo fica por cima da folha na Adega */

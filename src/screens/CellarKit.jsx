@@ -312,7 +312,7 @@ export function BottleSheet({ b, onClose, onFicha }) {
 const VIEW_KEY = 'trovino-cellar-view';
 
 /** Aba Garrafas: destaque do dia, resumo, filtros e estante (ou lista) por urgência. */
-export function Bottles({ nav, onOpen }) {
+export function Bottles({ nav, onOpen, onBatch }) {
   const s = useGame();
   const toast = useToast();
   const [filter, setFilter] = useState('all');
@@ -332,6 +332,8 @@ export function Bottles({ nav, onOpen }) {
       <b className="h2">Nenhuma garrafa guardada</b>
       <p className="small muted">Escaneie o rótulo de um vinho que você tem em casa e toque em "Guardar na adega". Eu calculo a melhor época para abrir e aviso você.</p>
       <button className="btn" style={{ marginTop: 6 }} onClick={() => nav.push('scan', {}, { kind: 'push' })}><I.camera /> Ler um rótulo</button>
+      <button className="btn tonal" onClick={() => { sfx('tap'); onBatch?.(); }}><I.inventory /> Adicionar lote</button>
+      <small className="muted">Lote: várias garrafas numa foto só.</small>
     </div>
   );
   const openToday = () => {
@@ -356,6 +358,11 @@ export function Bottles({ nav, onOpen }) {
           <button type="button" className="cl-today-pic" onClick={() => openBottle(today.b)} aria-label="Ver a garrafa"><span /><BottlePic b={today.b} h={200} /></button>
         </motion.div>
       )}
+      <button type="button" className="cl-batch" onClick={() => { sfx('tap'); onBatch?.(); }}>
+        <span className="ico"><I.inventory size={22} /></span>
+        <span className="grow"><b>Adicionar lote</b><small>Várias garrafas numa foto só</small></span>
+        <I.chevron size={20} />
+      </button>
       <div className="cl-sum four">
         <div className="s-all"><b className="num">{total}</b><small>{total === 1 ? 'garrafa' : 'garrafas'}</small></div>
         <div className="s-ready"><b className="num">{count('ready')}</b><small>no ponto</small></div>
