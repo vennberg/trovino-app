@@ -628,3 +628,5 @@ html.rdock-open .buddy { opacity: 0; transition: opacity .15s; }
 .wsh-act b { font: 800 15px/1.15 var(--head); }
 .wsh-act small { font-size: 12px; opacity: .8; }
 .wsh-act:disabled { opacity: .6; }
+/* folha aberta por cima de uma aba: barra de baixo e mascote saem da frente */
+html.sheet-open .pz-dock, html.sheet-open .buddy { opacity: 0; pointer-events: none; transition: opacity .15s; }
