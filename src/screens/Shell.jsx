@@ -7,6 +7,7 @@ import Home from './Home.jsx';
 import Progress from './Progress.jsx';
 import Ranking from './Ranking.jsx';
 import Trail from './Trail.jsx';
+import RubberDock from '../components/RubberDock.jsx';
 
 const TABS = [
   { id: 'jornada', label: 'Jornada', icon: I.compass, C: Home },
@@ -14,6 +15,13 @@ const TABS = [
   { id: 'rotulo', label: 'Rótulo', icon: I.camera, scan: true },
   { id: 'ranking', label: 'Ranking', icon: I.medal, C: Ranking },
   { id: 'trilha', label: 'Trilha', icon: I.map, C: Trail }
+];
+// cartão que abre ao tocar de novo na aba ativa (cores das áreas do Progresso)
+const SHORTCUTS = [
+  { id: 'caderno', to: 'caderno', label: 'Caderno', icon: I.book, color: '#F7A8B8', note: s => (s.wrong.length ? `${s.wrong.length} para revisar` : 'Suas lições') },
+  { id: 'passaporte', to: 'passaporte', label: 'Passaporte', icon: I.passport, color: '#FFD36E', note: () => 'Vistos e carimbos' },
+  { id: 'adega', to: 'adega', label: 'Adega', icon: I.cellar, color: '#A9A3F2', note: () => 'Vinhos e selos' },
+  { id: 'perfil', to: 'perfil', label: 'Perfil', icon: I.user, color: '#8FD3C1', note: () => 'Conta e países' }
 ];
 const VIEW = TABS.filter(t => !t.scan);
 
@@ -38,22 +46,12 @@ export default function Shell({ nav, tab }) {
           <T.C nav={nav} />
         </motion.div>
       </AnimatePresence>
-      <nav className="pz-dock" role="tablist" aria-label="Seções">
-        {TABS.map(t => {
-          const on = t.id === T.id;
-          return (
-            <motion.button key={t.id} role={t.scan ? undefined : 'tab'} aria-selected={t.scan ? undefined : on} aria-label={t.label} className={(on ? 'on' : '') + (t.scan ? ' scan' : '')} whileTap={{ scale: 0.88 }}
-              onClick={e => {
-                if (t.scan) { sfx('tap'); buzz(10); return nav.push('scan', {}, { kind: 'iris', event: e }); }
-                if (!on) { sfx('swish'); buzz(8); nav.setTab(t.id); }
-              }}>
-              {on && <motion.span layoutId="dockpill" className="pz-dock-pill" transition={{ type: 'spring', stiffness: 460, damping: 32 }} />}
-              <t.icon size={24} fill={on || t.scan} />
-              {t.id === 'progresso' && (s.wrong.length > 0 || s.chests > 0) && <i className="dot" />}
-            </motion.button>
-          );
-        })}
-      </nav>
+      <RubberDock tabs={TABS} active={T.id}
+        badge={{ progresso: s.wrong.length > 0 || s.chests > 0 }}
+        shortcuts={SHORTCUTS.map(x => ({ ...x, note: x.note?.(s) }))}
+        onSelect={id => nav.setTab(id)}
+        onScan={e => { sfx('tap'); buzz(10); nav.push('scan', {}, { kind: 'iris', event: e }); }}
+        onShortcut={(x, e) => { sfx('tap'); nav.push(x.to, {}, { kind: 'iris', event: e }); }} />
     </>
   );
 }
