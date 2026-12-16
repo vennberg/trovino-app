@@ -28,8 +28,16 @@ export function post(action, data = {}, reply = false, ms = 20000) {
 export const haptic = kind => post('haptic', { kind });
 
 /** Compartilhar pela folha nativa do iOS (ou Web Share / área de transferência fora do app). */
-export async function share({ text, url }) {
-  if (isNative()) return post('share', { text, url });
+export async function share({ text, url, image }) {
+  // image: data URL PNG (cartão do vinho). No app vai como foto; no navegador, como arquivo se der.
+  if (isNative()) return post('share', { text, url, image: image ? image.split(',')[1] : undefined });
+  if (image && navigator.canShare) {
+    try {
+      const blob = await (await fetch(image)).blob();
+      const file = new File([blob], 'trovino-vinho.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text: [text, url].filter(Boolean).join('\n') });
+    } catch (e) { if (e?.name === 'AbortError') return; }
+  }
   try { if (navigator.share) return await navigator.share({ text, url }); } catch { return; }
   try { await navigator.clipboard.writeText([text, url].filter(Boolean).join(' ')); return 'copied'; } catch {}
 }

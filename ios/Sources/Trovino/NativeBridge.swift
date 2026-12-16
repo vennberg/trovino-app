@@ -31,7 +31,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
         case "haptic":
             haptic(body["kind"] as? String ?? "light")
         case "share":
-            share(text: body["text"] as? String, url: body["url"] as? String)
+            share(text: body["text"] as? String, url: body["url"] as? String, image: body["image"] as? String)
         case "open":
             if let s = body["url"] as? String, let url = URL(string: s) { UIApplication.shared.open(url) }
         case "notify-permission":
@@ -127,8 +127,10 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
 
     // MARK: compartilhar
 
-    private func share(text: String?, url: String?) {
+    private func share(text: String?, url: String?, image: String? = nil) {
         var items: [Any] = []
+        // imagem do cartão do vinho (PNG em base64), vai primeiro: no WhatsApp vira foto com legenda
+        if let image, let data = Data(base64Encoded: image), let img = UIImage(data: data) { items.append(img) }
         if let text, !text.isEmpty { items.append(text) }
         if let url, let u = URL(string: url) { items.append(u) }
         guard !items.isEmpty, let top = Self.topController() else { return }
@@ -182,6 +184,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
     }
 
     // MARK: alert/confirm do JavaScript (sem isto, window.confirm sempre responde "não" no WKWebView)
+
+    /// Câmera ao vivo no leitor de rótulos: libera a câmera sem perguntar de novo a cada abertura
+    /// (o iOS ainda pede a permissão de câmera do app uma vez). Microfone nunca.
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
+                 type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
+        decisionHandler(type == .camera ? .grant : .deny)
+    }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor () -> Void) {
