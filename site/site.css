@@ -151,6 +151,32 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
 .phone img { border-radius: 31px 31px 0 0; aspect-ratio: 600 / 1000; object-fit: cover; object-position: top; width: 100%; }
 .step:hover .phone { transform: translateY(0); }
 
+/* 3b. adega */
+.cellar { overflow: hidden; }
+.cellar-in { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.cellar h2 { margin-top: 18px; max-width: 13ch; }
+.cellar-lead { margin-top: 22px; font-size: 19px; color: var(--ink-2); max-width: 46ch; }
+.cellar-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 12px; }
+.cellar-list li { display: flex; gap: 16px; align-items: flex-start; border-radius: var(--r-md); padding: 18px 20px; transition: transform .25s var(--ease); }
+.cellar-list li:hover { transform: translateX(4px); }
+.cellar-list b { font-size: 19px; letter-spacing: -0.01em; }
+.cellar-list p { margin-top: 4px; font-size: 16px; color: rgba(30, 26, 29, .78); }
+.cf-ico { flex: none; width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .7); display: grid; place-items: center; font-size: 24px; }
+.cf-orange { background: var(--peach); } .cf-mint { background: #DDEFE9; } .cf-lilac { background: var(--lilac-pale); } .cf-pink { background: var(--rose-pale); }
+.cellar-show { position: relative; }
+.cellar-phones { position: relative; display: flex; justify-content: center; align-items: flex-end; padding: 10px 0 0; }
+.cellar-phones .phone { margin: 0; transform: none; border-radius: 40px; padding: 10px; flex: none; box-shadow: 0 30px 60px -30px rgba(30, 26, 29, .55); }
+.cellar-phones .phone img { border-radius: 31px; aspect-ratio: 600 / 1298; }
+.cp-c { position: relative; z-index: 2; width: 46%; max-width: 280px; }
+.cp-l, .cp-r { width: 38%; max-width: 232px; opacity: .97; transition: transform .4s var(--bounce); }
+.cp-l { margin-right: -12% !important; transform: rotate(-6deg) translateY(18px) !important; }
+.cp-r { margin-left: -12% !important; transform: rotate(6deg) translateY(18px) !important; }
+.cellar-phones:hover .cp-l { transform: rotate(-9deg) translate(-14px, 12px) !important; }
+.cellar-phones:hover .cp-r { transform: rotate(9deg) translate(14px, 12px) !important; }
+.cellar-barrica { position: absolute; z-index: 3; left: -2%; bottom: -10px; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; pointer-events: none; }
+.cellar-barrica img { width: clamp(84px, 9vw, 120px); filter: drop-shadow(0 10px 12px rgba(30, 26, 29, .18)); animation: bob 3.4s ease-in-out infinite; }
+.cellar-barrica p { margin-left: 30px; background: #fff; border: 2.5px solid var(--ink); border-radius: 18px 18px 18px 4px; padding: 8px 14px; font: 700 24px/1.05 var(--hand); color: var(--wine); white-space: nowrap; }
+
 /* 4. atlas */
 .atlas { background: var(--teal); color: var(--cream); border-radius: var(--r-xl); margin: 0 clamp(8px, 1.4vw, 20px); }
 .atlas h2 span { color: var(--yellow); }
@@ -287,7 +313,8 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
   .step { flex-direction: row; gap: 20px; padding-bottom: 0; }
   .step-txt { flex: 1; padding-bottom: 30px; }
   .phone { margin: 0; width: 42%; flex: none; align-self: flex-end; }
-  .atlas-in, .partners-in, .contact-in { grid-template-columns: 1fr; }
+  .atlas-in, .partners-in, .contact-in, .cellar-in { grid-template-columns: 1fr; }
+  .cellar-show { max-width: 640px; margin: 0 auto; width: 100%; }
   .map { max-height: 520px; }
 }
 @media (max-width: 860px) {
@@ -314,6 +341,14 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
   .step { flex-direction: column; }
   .step-txt { padding-bottom: 0; }
   .phone { width: 72%; margin: 22px auto 0; }
+  .cellar-list li { padding: 16px; gap: 14px; }
+  .cf-ico { width: 40px; height: 40px; font-size: 21px; }
+  .cellar-phones .phone { padding: 6px; border-radius: 28px; }
+  .cellar-phones .phone img { border-radius: 23px; }
+  .cp-c { width: 46%; } .cp-l, .cp-r { width: 34%; }
+  .cellar-phones { padding: 10px 4% 0; }
+  .cellar-barrica { left: 0; bottom: -18px; }
+  .cellar-barrica p { font-size: 20px; }
   .row2 { grid-template-columns: 1fr; }
   .form .btn, .close .btn, .close .store { width: 100%; justify-content: center; }
   .hero-cta .store { width: 100%; justify-content: center; }
