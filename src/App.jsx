@@ -31,6 +31,7 @@ import AgeGate from './screens/AgeGate.jsx';
 import { LegalHost } from './screens/Legal.jsx';
 import { ageStatus, syncReminder } from './game/compliance.js';
 import { syncCellarAlerts } from './game/cellar.js';
+import { consumePendingRoute, syncWidgets } from './game/widgets.js';
 import './styles/compliance.css';
 
 /* seções fora da barra de abas: abrem por cima, com botão de voltar */
@@ -113,7 +114,7 @@ function Navigator() {
     };
   }, [pour]);
 
-  useEffect(() => { window.__trovinoNav = nav; }, [nav]);
+  useEffect(() => { window.__trovinoNav = nav; consumePendingRoute(); }, [nav]);
   // voltou do Google/Apple depois de vincular a conta (web): reabre o Perfil para mostrar o resultado
   useEffect(() => { if (pendingLink()) nav.home('perfil', { silent: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // ao sair da conta o progresso local é zerado enquanto o jogo ainda está em cena (animação de saída):
@@ -144,6 +145,13 @@ export default function App() {
   const cellarSig = JSON.stringify(Object.values(game.cellar || {}).map(b => [b.key, b.qty, b.from, b.to, b.notify]));
   useEffect(() => { if (game.profile) syncCellarAlerts(game.cellar); }, [game.profile, cellarSig]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (game.profile) syncReminder(game.streak); }, [game.profile, game.streak?.count, game.streak?.last]); // eslint-disable-line react-hooks/exhaustive-deps
+  // widgets do iPhone: manda o progresso a cada mudança e, ao voltar ao app, busca o XP da Pergunta do dia
+  useEffect(() => { if (game.profile) syncWidgets(); }, [game]);
+  useEffect(() => {
+    const back = () => { if (document.visibilityState === 'visible') syncWidgets(true); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
 
   useEffect(() => {
     let live = true;
