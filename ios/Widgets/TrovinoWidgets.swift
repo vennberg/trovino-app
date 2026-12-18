@@ -271,8 +271,8 @@ struct ContinueView: View {
 // MARK: - 4. Pergunta do dia (médio, interativo: responde sem abrir o app)
 
 struct AnswerQuestionIntent: AppIntent {
-    static var title: LocalizedStringResource = "Responder a pergunta do dia"
-    static var isDiscoverable: Bool = false
+    static let title: LocalizedStringResource = "Responder a pergunta do dia"
+    static let isDiscoverable: Bool = false
 
     @Parameter(title: "Dia") var day: String
     @Parameter(title: "Número do dia") var dayNumber: Int

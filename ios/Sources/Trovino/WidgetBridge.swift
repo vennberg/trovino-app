@@ -12,7 +12,7 @@ enum WidgetBridge {
     static var pendingRoute: String?
 
     /// A Atividade ao Vivo só aparece nas últimas horas do dia, quando falta a lição.
-    static let liveFromHour = 16
+    nonisolated static let liveFromHour = 16
 
     static func sync(_ raw: [String: Any]?) -> [String: Any] {
         if let raw, let data = try? JSONSerialization.data(withJSONObject: raw),
@@ -41,7 +41,7 @@ enum WidgetBridge {
 
     // MARK: Atividade ao Vivo
 
-    static func updateLiveActivity(_ snap: WidgetSnapshot) async {
+    nonisolated static func updateLiveActivity(_ snap: WidgetSnapshot) async {
         let current = Activity<StreakActivityAttributes>.activities
         let deadline = TrovinoShared.endOfDay()
 
