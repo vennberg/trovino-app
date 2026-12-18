@@ -14,6 +14,9 @@ import DeclaredAgeRange
 @MainActor
 final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
     weak var webView: WKWebView?
+    /// Ponte ativa (para abrir a tela pedida por um toque num widget).
+    static weak var current: NativeBridge?
+    override init() { super.init(); NativeBridge.current = self }
 
     /// Script injetado antes do jogo carregar: avisa que está dentro do app.
     static var userScript: WKUserScript {
@@ -46,6 +49,9 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
             Task { await Reminders.schedule(hour: hour, minute: minute, streak: streak, doneToday: doneToday) }
         case "notify-cancel":
             Reminders.cancel()
+        case "widget-sync":
+            // widgets e Atividade ao Vivo (WidgetBridge.swift): grava o retrato do jogo e devolve XP/tela
+            reply(id, WidgetBridge.sync(body["snapshot"] as? [String: Any]))
         case "age-range":
             Task { reply(id, await ageRange()) }
         case "apple-signin":

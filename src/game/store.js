@@ -199,6 +199,16 @@ export const actions = {
     set(s);
   },
 
+  /** XP ganho fora do app (Pergunta do dia respondida no widget do iPhone). */
+  addBonusXp(xp) {
+    if (!(xp > 0)) return;
+    const s = structuredClone(state);
+    s.xp += xp;
+    const badges = newlyEarnedBadges(s);
+    for (const b of badges) s.badges[b.id] = today();
+    set(s);
+  },
+
   openChest() {
     if (state.chests <= 0) return null;
     const loot = rollChest(state);
