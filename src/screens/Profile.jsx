@@ -129,7 +129,7 @@ export default function Profile({ nav }) {
         <section className="gut" style={{ marginTop: 26 }}>
           <div className="sechead"><span className="row" style={{ gap: 8 }}><I.book size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Diário de campo</h2></span><span className="label" style={{ color: 'var(--outline)' }}>Temporada {new Date().getFullYear()}</span></div>
           <div className="stats">
-            <div className="card flat stat"><span className="token"><I.flame size={22} /></span><b className="num">{s.streak.best || 0} {s.streak.best === 1 ? 'dia' : 'dias'}</b><span className="label">Melhor chama</span><span className="small muted">Sequência sem pausas</span></div>
+            <div className="card flat stat"><span className="token"><I.wine size={22} /></span><b className="num">{s.streak.best || 0} {s.streak.best === 1 ? 'dia' : 'dias'}</b><span className="label">Melhor taça cheia</span><span className="small muted">Dias seguidos sem pausa</span></div>
             <div className="card flat stat"><span className="token"><I.target size={22} /></span><b className="num">{acc}%</b><span className="label">Precisão média</span><span className="small muted">Em {s.stats.total} respostas</span></div>
             <div className="card flat stat"><span className="token"><I.cellar size={22} /></span><b className="num">{tot.lessons}</b><span className="label">Lições concluídas</span><span className="small muted">De {tot.lessonTotal} na expedição</span></div>
             <div className="card flat stat"><span className="token"><I.globe size={22} /></span><b className="num">{visas} / {game.marks.length}</b><span className="label">Vistos e carimbos</span><span className="small muted">{Object.keys(s.badges).length} selos na adega</span></div>
@@ -145,7 +145,7 @@ export default function Profile({ nav }) {
             {native && (
               <>
                 <button className="pref" onClick={toggleReminder} role="switch" aria-checked={!!rem?.on}>
-                  <I.clock size={22} /><span className="grow"><b>Lembrete diário</b><span className="small muted">Um aviso para não perder a sua chama</span></span><span className={'switch' + (rem?.on ? ' on' : '')}><i /></span>
+                  <I.clock size={22} /><span className="grow"><b>Lembrete diário</b><span className="small muted">Um aviso para não deixar a taça esvaziar</span></span><span className={'switch' + (rem?.on ? ' on' : '')}><i /></span>
                 </button>
                 {rem?.on && <div className="timechips" style={{ padding: '0 4px 8px' }}>{HOURS.map(([h, l]) => <button key={h} className={'chip ' + (rem.hour === h ? 'wine' : 'line')} onClick={() => pickHour(h)}>{l}</button>)}</div>}
               </>

@@ -33,6 +33,8 @@ import { ageStatus, syncReminder } from './game/compliance.js';
 import { syncCellarAlerts } from './game/cellar.js';
 import { consumePendingRoute, syncWidgets } from './game/widgets.js';
 import './styles/compliance.css';
+import './styles/duo.css';
+import { syncLeague } from './game/ranking.js';
 
 /* seções fora da barra de abas: abrem por cima, com botão de voltar */
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
@@ -67,7 +69,11 @@ const variants = {
 
 function Navigator() {
   const { profile } = useGame();
-  const [stack, setStack] = useState([{ name: 'main', params: {}, key: 'main' }]);
+  // a prova de nivelamento do começo abre direto, por cima da tela principal
+  const [stack, setStack] = useState(() => {
+    const first = window.__trovinoStart; window.__trovinoStart = null;
+    return [{ name: 'main', params: {}, key: 'main' }, ...(first ? [{ ...first, key: 'start' }] : [])];
+  });
   const [tab, setTab] = useState('jornada');
   const [trans, setTrans] = useState({ kind: 'push', origin: { x: 200, y: 400 } });
   const appRef = useRef(null);
@@ -115,6 +121,8 @@ function Navigator() {
   }, [pour]);
 
   useEffect(() => { window.__trovinoNav = nav; consumePendingRoute(); }, [nav]);
+  // virada da semana da liga: sobe ou desce de divisão (silencioso se o SQL da liga não estiver no Supabase)
+  useEffect(() => { syncLeague(); }, []);
   // voltou do Google/Apple depois de vincular a conta (web): reabre o Perfil para mostrar o resultado
   useEffect(() => { if (pendingLink()) nav.home('perfil', { silent: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // ao sair da conta o progresso local é zerado enquanto o jogo ainda está em cena (animação de saída):
@@ -140,7 +148,7 @@ export default function App() {
   const [who, setWho] = useState(null);
   const [age, setAgeOk] = useState(ageStatus); // 'ok' | 'minor' | null
 
-  // lembrete diário da sequência: reagenda a cada mudança da chama
+  // lembrete diário da sequência: reagenda a cada mudança da taça cheia
   // avisos da adega: reagenda ao abrir o app e quando a adega muda (o iOS só guarda os próximos)
   const cellarSig = JSON.stringify(Object.values(game.cellar || {}).map(b => [b.key, b.qty, b.from, b.to, b.notify]));
   useEffect(() => { if (game.profile) syncCellarAlerts(game.cellar); }, [game.profile, cellarSig]); // eslint-disable-line react-hooks/exhaustive-deps

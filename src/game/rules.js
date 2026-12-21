@@ -197,3 +197,55 @@ export const lastDays = (s, n = 7) => {
   for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push({ day: names[d.getDay()], xp: s.xplog?.[iso(d)] || 0, today: i === 0 }); }
   return out;
 };
+
+/* ---------- taça cheia: dias seguidos jogando (a "sequência") ----------
+   As metas seguem os tamanhos de garrafa: cada uma é um degrau de compromisso. */
+export const BOTTLES = [
+  { d: 3, name: 'Taça', line: 'A primeira taça cheia.' },
+  { d: 7, name: 'Garrafa', line: 'Uma semana inteira: a garrafa está completa.' },
+  { d: 14, name: 'Magnum', line: 'Duas garrafas numa só. Duas semanas sem falhar.' },
+  { d: 30, name: 'Jeroboão', line: 'Um mês de taça cheia. Isso já é hábito.' },
+  { d: 60, name: 'Matusalém', line: 'Dois meses. A adega está ficando séria.' },
+  { d: 100, name: 'Nabucodonosor', line: 'Cem dias. Lenda da Sociedade Trovino.' },
+  { d: 365, name: 'Melquior', line: 'Um ano inteiro. Grand Cru da constância.' }
+];
+/** a taça segue cheia se a última lição foi hoje ou ontem */
+export const streakNow = s => (s.streak?.last && daysBetween(s.streak.last, today()) <= 1 ? s.streak.count : 0);
+/** garrafa atual, próxima meta e quanto falta */
+export const bottleOf = n => {
+  let cur = null, next = null;
+  for (const b of BOTTLES) { if (n >= b.d) cur = b; else { next = b; break; } }
+  const from = cur ? cur.d : 0;
+  return { cur, next, left: next ? next.d - n : 0, pct: next ? (n - from) / (next.d - from) : 1, hit: !!cur && cur.d === n };
+};
+/** semana de segunda a domingo: dias com XP ganho */
+export const weekDays = s => {
+  const names = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'], start = new Date(), t = today();
+  start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return names.map((day, i) => { const d = new Date(start); d.setDate(start.getDate() + i); const k = iso(d); return { day, done: (s.xplog?.[k] || 0) > 0, today: k === t, future: k > t }; });
+};
+
+/* ---------- meta diária (escolhida no começo) ---------- */
+export const GOALS = [
+  { min: 3, xp: 20, label: 'Leve' },
+  { min: 5, xp: 30, label: 'Regular' },
+  { min: 10, xp: 50, label: 'Sério' },
+  { min: 15, xp: 80, label: 'Sommelier' }
+];
+export const goalOf = s => GOALS.find(g => g.min === s.profile?.goal) || GOALS[1];
+export const xpToday = s => s.xplog?.[today()] || 0;
+
+/* ---------- liga semanal com divisões ---------- */
+export const LEAGUES = [
+  { name: 'Rosé', color: '#F7A8B8' },
+  { name: 'Branco', color: '#F3E3A4' },
+  { name: 'Tinto', color: '#8E2F45' },
+  { name: 'Reserva', color: '#6C61DA' },
+  { name: 'Gran Reserva', color: '#2F7A72' },
+  { name: 'Grand Cru', color: '#C98A2C' }
+];
+/** quantos sobem e quantos descem num grupo de n pessoas */
+export const leagueZones = (n, div) => ({
+  up: div >= LEAGUES.length - 1 ? 0 : n >= 10 ? 7 : Math.max(1, Math.ceil(n / 3)),
+  down: div > 0 && n >= 10 ? 5 : 0
+});

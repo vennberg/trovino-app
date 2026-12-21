@@ -3,6 +3,7 @@ import WebKit
 import UserNotifications
 import AuthenticationServices
 import CryptoKit
+import StoreKit
 #if canImport(DeclaredAgeRange)
 import DeclaredAgeRange
 #endif
@@ -35,6 +36,11 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
             haptic(body["kind"] as? String ?? "light")
         case "share":
             share(text: body["text"] as? String, url: body["url"] as? String, image: body["image"] as? String)
+        case "review":
+            // pedido de avaliação nativo: o iOS decide se mostra (no máximo 3 vezes por ano)
+            if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+                AppStore.requestReview(in: scene)
+            }
         case "open":
             if let s = body["url"] as? String, let url = URL(string: s) { UIApplication.shared.open(url) }
         case "notify-permission":
@@ -216,7 +222,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandler, WKUIDelegate {
     }
 }
 
-/// Lembrete diário da sequência ("chama"): notificações locais, sem servidor e sem push.
+/// Lembrete diário da sequência ("taça cheia"): notificações locais, sem servidor e sem push.
 enum Reminders {
     static let prefix = "trovino-streak-"
 
@@ -284,11 +290,11 @@ enum Reminders {
             let content = UNMutableNotificationContent()
             let s = streak + (doneToday ? day : max(day - 1, 0))
             if day <= 1 && streak > 0 {
-                content.title = "Sua chama de \(streak) \(streak == 1 ? "dia" : "dias") está acesa 🔥"
+                content.title = "Não deixe sua taça de \(streak) \(streak == 1 ? "dia" : "dias") esvaziar 🍷"
                 content.body = "Uma lição de 5 minutos mantém a sequência viva. A adega te espera."
             } else {
                 content.title = "Hora da sua lição do dia 🍇"
-                content.body = s > 0 ? "Volte para a jornada e reacenda a chama." : "Uma lição rápida sobre vinho, do jeito que você gosta."
+                content.body = s > 0 ? "Uma lição rápida enche a taça de hoje." : "Uma lição rápida sobre vinho, do jeito que você gosta."
             }
             content.sound = .default
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)

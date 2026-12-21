@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import CountUp from '../bits/CountUp.jsx';
 import WineGlass from '../brim/WineGlass.jsx';
 import { RARITY_PT, game, img, lessonIndex, unitsOf } from '../game/content.js';
-import { PASS, TITLES, levelProgress, nextLesson, titleOf } from '../game/rules.js';
+import { BOTTLES, PASS, TITLES, bottleOf, levelProgress, nextLesson, titleOf, totals, weekDays } from '../game/rules.js';
+import { askReview, share } from '../game/native.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, Img, PopNumber, Tube, buzz, sfx } from '../ui/kit.jsx';
@@ -68,8 +69,8 @@ function Score({ sum, profile }) {
 
       <div className="rw-stats">
         <div className="card flat rw-stat"><span className="token"><I.cellar size={22} /></span><b className="num">+<CountUp to={sum.gained} duration={1.2} delay={0.4} trigger="load" /> XP</b><small>Expedição</small></div>
-        <div className="card flat rw-stat"><span className="token"><I.target size={22} /></span><b className="num">{sum.correct} / {sum.total}</b><small>Acertos</small></div>
-        <div className="card flat rw-stat"><span className="token"><I.flame size={22} /></span><b className="num">{sum.bestCombo}</b><small>Em sequência</small></div>
+        <div className="card flat rw-stat"><span className="token"><I.target size={22} /></span><b className="num">{sum.pct}%</b><small>{sum.correct} de {sum.total} certas</small></div>
+        <div className="card flat rw-stat"><span className="token"><I.timer size={22} /></span><b className="num">{clock(sum.ms)}</b><small>Tempo</small></div>
       </div>
 
       <div className="card flat rw-lines">
@@ -90,8 +91,44 @@ function Score({ sum, profile }) {
         {t.next && <p className="note" style={{ marginTop: 12 }}><I.styler size={20} /><span>Faltam <b>{(t.next.xp - sum.after.xp).toLocaleString('pt-BR')} XP</b> para o título <b>{t.next[g]}</b> e um figurino novo.</span></p>}
       </div>
 
-      {sum.streakUp && sum.streak > 0 && (
-        <div className="card wine rw-streak"><span className="token gold"><I.flame size={24} /></span><div className="grow"><span className="row" style={{ gap: 8 }}><b className="label" style={{ color: 'var(--gold-soft)' }}>Chama do Sommelier</b><span className="chip amber">{sum.streak} {sum.streak === 1 ? 'dia' : 'dias'}</span></span><p className="small" style={{ marginTop: 4, opacity: 0.92 }}>{sum.streak === 1 ? 'A chama está acesa. Volte amanhã para mantê-la.' : `${sum.streak} dias seguidos de exploração.`}</p></div></div>
+      {sum.fixed > 0 && <p className="note" style={{ marginTop: 12 }}><I.history size={20} /><span>{sum.fixed === 1 ? 'Um erro antigo foi corrigido' : `${sum.fixed} erros antigos foram corrigidos`} e saiu do seu caderno.</span></p>}
+    </motion.div>
+  );
+}
+
+const clock = ms => { const t = Math.max(1, Math.round((ms || 0) / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+
+/* Taça cheia: a sequência de dias vira um momento próprio, com a meta da próxima garrafa */
+function StreakStep({ sum }) {
+  const s = useGame();
+  const n = sum.streak, b = bottleOf(n), days = weekDays(s);
+  useEffect(() => {
+    const ts = [setTimeout(() => { sfx(b.hit ? 'levelup' : 'clink'); buzz(b.hit ? [20, 40, 80] : 18); }, 700)];
+    return () => ts.forEach(clearTimeout);
+  }, []);
+  const title = b.hit ? <>Você encheu {b.cur.name === 'Taça' ? 'a primeira' : 'uma'} <em>{b.cur.name}</em>!</> : n === 1 ? <>A taça de hoje <em>está cheia</em></> : <>{n} dias de <em>taça cheia</em></>;
+  const sub = b.hit ? b.cur.line : n === 1 ? 'Jogue amanhã para começar a encher a garrafa.' : `Amanhã são ${n + 1}. Não deixe a taça esvaziar.`;
+  return (
+    <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <Head chip={<><I.wine /> Taça cheia</>} title={title} sub={sub} />
+      <motion.div className="tc-glass" initial={{ scale: 0.8, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: BOUNCE }}>
+        <WineGlass pct={Math.max(0.12, b.pct)} kind="tinto" width={170} height={190} bg="#ffffff" delay={350} />
+        <div className="tc-count"><b className="num"><CountUp from={Math.max(0, n - 1)} to={n} duration={0.8} delay={0.5} trigger="load" /></b><small>{n === 1 ? 'dia seguido' : 'dias seguidos'}</small></div>
+      </motion.div>
+      <div className="tc-week" aria-label="Dias desta semana com lição">
+        {days.map((d, k) => (
+          <span key={k} className={(d.done ? 'on' : '') + (d.today ? ' now' : '') + (d.future ? ' fut' : '')}>
+            <small>{d.day}</small>
+            <motion.i initial={d.today ? { scale: 0 } : false} animate={{ scale: 1 }} transition={{ delay: 0.9, type: 'spring', stiffness: 500, damping: 14 }}>{d.done ? <I.wine size={16} fill /> : null}</motion.i>
+          </span>
+        ))}
+      </div>
+      {b.next && (
+        <div className="card flat tc-goal">
+          <div className="row" style={{ justifyContent: 'space-between' }}><b>Próxima meta: {b.next.name}</b><span className="chip gold">{b.next.d} dias</span></div>
+          <Tube pct={b.pct} style={{ marginTop: 10 }} />
+          <p className="small muted" style={{ marginTop: 8 }}>{b.left === 1 ? 'Falta 1 dia.' : `Faltam ${b.left} dias.`} {BOTTLES.filter(x => x.d <= n).length ? `Garrafas cheias: ${BOTTLES.filter(x => x.d <= n).map(x => x.name).join(', ')}.` : 'Cada meta é um tamanho de garrafa: Taça, Garrafa, Magnum, Jeroboão...'}</p>
+        </div>
       )}
     </motion.div>
   );
@@ -226,6 +263,7 @@ export default function Reward({ nav, summary: sum }) {
   const s = useGame();
   const steps = useMemo(() => {
     const out = [{ k: 'score' }];
+    if (sum.streakUp && sum.streak > 0) out.push({ k: 'streak' });
     // selos, carimbos e vistos chegam num pacote para rasgar (Bonbon)
     if (sum.marks.length || sum.badges.length) out.push({ k: 'pack' });
     if (sum.after.title > sum.before.title) out.push({ k: 'title' });
@@ -247,7 +285,20 @@ export default function Reward({ nav, summary: sum }) {
   const info = lessonIndex[sum.lessonId];
   const nx = nextLesson(s);
   const sameUnitNext = !sum.review && sum.passed && !sum.unitCompleted && info && nx && nx.unit === info.unit;
+  // pedido de avaliação da loja: só depois de uma lição muito boa, poucas vezes (o iOS também limita)
+  const maybeReview = () => {
+    try {
+      const done = totals(s).lessons, k = 'trovino3-review', lastAsk = +localStorage.getItem(k) || 0;
+      if (sum.passed && !sum.review && sum.pct >= 90 && [3, 8, 20, 50].includes(done) && Date.now() - lastAsk > 60 * 864e5) { localStorage.setItem(k, String(Date.now())); setTimeout(askReview, 900); }
+    } catch {}
+  };
+  const brag = () => {
+    sfx('tap');
+    const what = sum.review ? 'na revisão' : info ? `na lição "${info.lesson.title}"` : 'numa lição';
+    share({ text: `Fiz ${sum.pct}% ${what} do Trovino, o app que ensina vinho jogando.${sum.streak > 1 ? ` ${sum.streak} dias de taça cheia!` : ''}`, url: 'https://apps.apple.com/br/app/trovino-aprenda-vinho/id6845225919' });
+  };
   const finish = () => {
+    maybeReview();
     if (sum.review) return nav.home('caderno');
     if (!sum.passed) return nav.replace('lesson', { lessonId: sum.lessonId }, { kind: 'pour' });
     if (sum.unitCompleted) return nav.popTo('main', {}, { name: 'country', params: { slug: sum.unitCompleted.country } });
@@ -255,7 +306,7 @@ export default function Reward({ nav, summary: sum }) {
     nav.pop();
   };
   const waiting = step.k === 'quests' ? nextChest(s) : null;
-  const label = !last ? (i === 0 && steps.length > 2 ? 'Resgatar recompensas' : 'Continuar') : waiting ? 'Abrir baú' : sum.review ? 'Voltar ao caderno' : !sum.passed ? 'Tentar de novo' : sameUnitNext ? 'Próxima lição' : 'Continuar a jornada';
+  const label = !last ? (step.k === 'streak' ? 'Tô dentro' : steps[i + 1]?.k === 'streak' ? 'Ver minha taça' : i === 0 && steps.length > 2 ? 'Resgatar recompensas' : 'Continuar') : waiting ? 'Abrir baú' : sum.review ? 'Voltar ao caderno' : !sum.passed ? 'Tentar de novo' : sameUnitNext ? 'Próxima lição' : 'Continuar a jornada';
 
   return (
     <div className="screen reward">
@@ -269,6 +320,7 @@ export default function Reward({ nav, summary: sum }) {
       <div className="scroll gut">
         <AnimatePresence mode="wait">
           {step.k === 'score' && <Score key="score" sum={sum} profile={s.profile} />}
+          {step.k === 'streak' && <StreakStep key="streak" sum={sum} />}
           {step.k === 'mark' && <Mark key={step.mark.id} mark={step.mark} />}
           {step.k === 'badges' && <Badges key="badges" badges={sum.badges} />}
           {step.k === 'pack' && <Pack key="pack" sum={sum} onDone={() => setI(i + 1 < steps.length ? i + 1 : i)} />}
@@ -279,12 +331,15 @@ export default function Reward({ nav, summary: sum }) {
       </div>
       <div className="footbar gut">
         {steps.length > 1 && <div className="rw-dots">{steps.map((_, n) => <i key={n} className={n === i ? 'on' : ''} />)}</div>}
-        <button className="btn" onClick={e => {
+        <div className="row rw-cta" style={{ gap: 10 }}>
+        {step.k === 'score' && sum.passed && <button className="btn tonal rw-share" onClick={brag} aria-label="Compartilhar resultado"><I.share size={22} /></button>}
+        <button className="btn grow" onClick={e => {
           sfx('tap');
           if (!last) return setI(i + 1);
           if (waiting) return nav.replace('chest', { src: waiting }, { kind: 'iris', event: e });
           finish();
         }}>{label} {waiting ? <I.chest size={18} /> : <I.arrow size={18} />}</button>
+        </div>
         {last && waiting && <button className="btn tonal" style={{ marginTop: 10 }} onClick={finish}>Guardar para depois</button>}
         {last && sameUnitNext && !waiting && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.map /> Voltar ao mapa</button>}
         {last && !sum.passed && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.book /> Estudar antes</button>}

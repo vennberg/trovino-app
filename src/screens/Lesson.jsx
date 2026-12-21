@@ -18,10 +18,20 @@ const say = (moment, host, line, extra) => window.dispatchEvent(new CustomEvent(
 export default function Lesson({ nav, lessonId, review }) {
   const info = lessonIndex[lessonId];
   const isCheckpoint = info?.lesson.kind === 'checkpoint';
+  // erros antigos voltam no meio das lições comuns (até 2, com a etiqueta "Erro anterior")
+  const revisit = useMemo(() => {
+    if (review || isCheckpoint) return [];
+    const own = new Set(info.lesson.exercises.map(e => e.id));
+    return getState().wrong.filter(id => !own.has(id) && exerciseIndex[id]?.ex).slice(0, 2);
+  }, [lessonId, review]);
   const base = useMemo(() => {
     if (review) return getState().wrong.slice(0, 10).map(id => exerciseIndex[id]?.ex).filter(Boolean);
-    return info.lesson.exercises;
+    const out = [...info.lesson.exercises];
+    revisit.forEach((id, k) => out.splice(Math.min(out.length, 2 + k * 3), 0, exerciseIndex[id].ex));
+    return out;
   }, [lessonId, review]);
+  const old = useMemo(() => new Set(revisit), [revisit]);
+  const started = useRef(Date.now());
   const host = useMemo(() => hostOf(review ? null : info?.lesson, review ? { code: 'review' } : info?.unit), [lessonId, review]);
   const introLine = useMemo(() => lineOf(host, 'intro', review ? null : info?.lesson), [host]);
   const face = useMemo(() => {
@@ -103,7 +113,7 @@ export default function Lesson({ nav, lessonId, review }) {
       sfx('swish');
       return;
     }
-    const summary = actions.completeLesson(lessonId || 'review', results.current, { review: !!review, secs: Math.min(1200, (Date.now() - t0.current) / 1000) });
+    const summary = actions.completeLesson(lessonId || 'review', results.current, { review: !!review, revisit, ms: Date.now() - started.current, secs: Math.min(1200, (Date.now() - t0.current) / 1000) });
     say('end', host, lineOf(host, 'end', info?.lesson), { passed: summary.passed, pct: summary.pct });
     sfx(summary.passed ? 'win' : 'fail');
     nav.replace('reward', { summary }, { kind: 'pour', tint: 'gold' });
@@ -148,6 +158,7 @@ export default function Lesson({ nav, lessonId, review }) {
               initial={{ opacity: 0, x: 60, rotate: 2.5, scale: 0.96, filter: 'blur(4px)' }} animate={{ opacity: 1, x: 0, rotate: 0, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, x: -80, rotate: -4, scale: 0.94, filter: 'blur(4px)' }} transition={{ type: 'spring', stiffness: 320, damping: 28 }}>
               <div className="qtag">
                 <span className="chip gold"><I.compass /> {TYPE_PT[item.ex.type]}</span>
+                {old.has(item.ex.id) && !item.retry && <span className="chip oldmiss"><I.history size={16} /> Erro anterior</span>}
                 {item.retry && <span className="chip line">Mais uma chance</span>}
                 {isCheckpoint && <span className="chip wine">Prova · {at + 1}/{firstCount}</span>}
               </div>
@@ -188,6 +199,7 @@ export default function Lesson({ nav, lessonId, review }) {
                     <span className="col" style={{ minWidth: 0 }}><small className="label fb-host">{MASCOTS[host]?.name}</small><b className="h3">{result.word}</b></span>
                     {result.ok && <span className="chip gold t-pop">+{each} XP</span>}
                   </div>
+                  {result.ok && old.has(item.ex.id) && <p className="fb-ans"><span>Agora foi!</span> Essa sai do seu caderno de erros.</p>}
                   {!result.ok && result.answer && <p className="fb-ans"><span>Resposta:</span> {result.answer}</p>}
                   {item.ex.explanation && <p className="fb-exp">{item.ex.explanation}</p>}
                 </div>

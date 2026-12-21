@@ -2,7 +2,7 @@ import { chestsWaiting } from '../game/missions.js';
 import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { FLAG, SCHOOL, SOON_NAMES, countries, countryBySlug, game, img, school, unitsOf } from '../game/content.js';
-import { atlasOpen, countryProgress, countryUnlocked, lessonDone, lessonUnlocked, levelProgress, markEarned, nextLesson, titleOf, today, unitProgress } from '../game/rules.js';
+import { atlasOpen, bottleOf, countryProgress, countryUnlocked, lessonDone, lessonUnlocked, levelProgress, markEarned, nextLesson, streakNow, titleOf, today, unitProgress } from '../game/rules.js';
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
@@ -61,8 +61,8 @@ export default function Trail({ nav }) {
             <I.arrow size={22} />
           </button>
           <div className="card flat streakrow">
-            <span className="token"><I.flame size={24} /></span>
-            <span className="grow"><b className="label" style={{ color: 'var(--ink)' }}>Chama do Sommelier</b><span className="small muted" style={{ display: 'block' }}>{s.streak.count > 1 ? `${s.streak.count} dias de exploração contínua` : s.streak.count === 1 ? 'Primeiro dia de exploração' : 'Jogue hoje para acender a chama'}</span></span>
+            <span className="token"><I.wine size={24} /></span>
+            <span className="grow"><b className="label" style={{ color: 'var(--ink)' }}>Taça cheia</b><span className="small muted" style={{ display: 'block' }}>{streakNow(s) > 1 ? `${streakNow(s)} dias seguidos${bottleOf(streakNow(s)).next ? ` · ${bottleOf(streakNow(s)).left} p/ ${bottleOf(streakNow(s)).next.name}` : ''}` : streakNow(s) === 1 ? 'Primeiro dia de taça cheia' : 'Jogue hoje para encher a taça'}</span></span>
             <button className={'chip line streakchip' + (waiting ? ' won' : '')} onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }}><I.chest size={14} />{waiting ? `${waiting} ${waiting === 1 ? 'baú' : 'baús'}` : 'Missões'}</button>
           </div>
         </section>
