@@ -26,6 +26,8 @@ import AgeGate from './screens/AgeGate.jsx';
 import { LegalHost } from './screens/Legal.jsx';
 import { ageStatus, syncReminder } from './game/compliance.js';
 import './styles/compliance.css';
+import './styles/duo.css';
+import { syncLeague } from './game/ranking.js';
 
 /* seções que saíram da barra de abas e abrem a partir do Progresso, com botão de voltar */
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
@@ -59,7 +61,11 @@ const variants = {
 };
 
 function Navigator() {
-  const [stack, setStack] = useState([{ name: 'main', params: {}, key: 'main' }]);
+  // a prova de nivelamento do começo abre direto, por cima da tela principal
+  const [stack, setStack] = useState(() => {
+    const first = window.__trovinoStart; window.__trovinoStart = null;
+    return [{ name: 'main', params: {}, key: 'main' }, ...(first ? [{ ...first, key: 'start' }] : [])];
+  });
   const [tab, setTab] = useState('jornada');
   const [trans, setTrans] = useState({ kind: 'push', origin: { x: 200, y: 400 } });
   const appRef = useRef(null);
@@ -103,6 +109,8 @@ function Navigator() {
   }, [pour]);
 
   useEffect(() => { window.__trovinoNav = nav; }, [nav]);
+  // virada da semana da liga: sobe ou desce de divisão (silencioso se o SQL da liga não estiver no Supabase)
+  useEffect(() => { syncLeague(); }, []);
   // voltou do Google/Apple depois de vincular a conta (web): reabre o Perfil para mostrar o resultado
   useEffect(() => { if (pendingLink()) nav.home('perfil', { silent: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const top = stack[stack.length - 1];
@@ -125,7 +133,7 @@ export default function App() {
   const [who, setWho] = useState(null);
   const [age, setAgeOk] = useState(ageStatus); // 'ok' | 'minor' | null
 
-  // lembrete diário da sequência: reagenda a cada mudança da chama
+  // lembrete diário da sequência: reagenda a cada mudança da taça cheia
   useEffect(() => { if (game.profile) syncReminder(game.streak); }, [game.profile, game.streak?.count, game.streak?.last]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

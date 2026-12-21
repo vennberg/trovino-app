@@ -23,6 +23,7 @@ const fresh = () => ({
   stats: { correct: 0, total: 0 },
   xplog: {}, // 'AAAA-MM-DD' -> XP ganho no dia (gráfico e ranking)
   track: null, // trilha ativa: 'escola' ou o país da última lição jogada
+  league: null, // { div, week, hist: { 'AAAA-MM-DD': div }, last: { rank, n, from, to, seen } }
   updated: 0
 });
 
@@ -76,7 +77,7 @@ export const actions = {
   markRead(id) { if (!state.read[id]) set({ ...state, read: { ...state.read, [id]: 1 } }); },
 
   /** Fecha uma lição. results = [{ id, ok }] na ordem respondida (cada exercício conta uma vez: o 1º resultado). */
-  completeLesson(lessonId, results, { review = false } = {}) {
+  completeLesson(lessonId, results, { review = false, revisit = [], ms = 0 } = {}) {
     const s = structuredClone(state);
     const before = { xp: s.xp, level: levelOf(s.xp), title: titleOf(s.xp).index };
     const first = {};
@@ -99,7 +100,7 @@ export const actions = {
       }
       const at = s.wrong.indexOf(id);
       if (!first[id] && at < 0) s.wrong.push(id);
-      if (first[id] && at >= 0 && review) s.wrong.splice(at, 1);
+      if (first[id] && at >= 0 && (review || revisit.includes(id))) s.wrong.splice(at, 1);
     }
     s.stats.correct += correct;
     s.stats.total += ids.length;
@@ -157,7 +158,7 @@ export const actions = {
 
     set(s);
     const after = { xp: s.xp, level: levelOf(s.xp), title: titleOf(s.xp).index };
-    return { lessonId, review, pct, correct, total: ids.length, perfect, passed, firstTime, bestCombo, lines, gained: s.xp - before.xp, before, after, unitCompleted, chest, marks, badges, streakUp, streak: s.streak.count };
+    return { lessonId, review, pct, correct, total: ids.length, perfect, passed, firstTime, bestCombo, lines, gained: s.xp - before.xp, before, after, unitCompleted, chest, marks, badges, streakUp, streak: s.streak.count, ms, fixed: revisit.filter(id => first[id]).length };
   },
 
   /** Registra um rótulo escaneado. Vinho novo na sua lista rende XP. */
@@ -198,6 +199,9 @@ export const actions = {
     s.scans = (s.scans || []).map(x => (x.scan === scan ? { ...x, rating } : x));
     set(s);
   },
+
+  /** liga: grava a divisão desta semana (e o resultado da semana passada, quando houver) */
+  setLeague(league) { set({ ...structuredClone(state), league }); },
 
   openChest() {
     if (state.chests <= 0) return null;

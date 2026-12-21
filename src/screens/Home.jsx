@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { FLAG, countryBySlug, game, img, trackOf, unitsOf } from '../game/content.js';
-import { levelProgress, nextLesson, titleName, titleOf, today, totals, unitProgress, xpSince, weekStart } from '../game/rules.js';
+import { bottleOf, goalOf, lessonDone, lessonUnlocked, levelProgress, nextLesson, streakNow, titleName, titleOf, today, totals, unitProgress, xpToday } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
@@ -53,12 +53,9 @@ export default function Home({ nav }) {
   const unit = next?.unit || game.units[game.units.length - 1];
   const co = countryBySlug[unit.country], us = unitsOf(unit.country), ui = us.indexOf(unit);
   const tot = totals(s);
-  const doneUnits = us.filter(u => unitProgress(s, u).complete).length;
-  const streakOn = s.streak.last && Date.now() - Date.parse(s.streak.last) < 1728e5;
+  const streak = streakNow(s), bottle = bottleOf(streak);
   const dailyDone = s.daily === today();
-  const week = xpSince(s, weekStart());
-  // janela de 3 unidades em volta da atual
-  const from = Math.max(0, Math.min(ui - 1, us.length - 3)), win = us.slice(from, from + 3);
+  const goal = goalOf(s), got = xpToday(s), goalPct = Math.min(1, got / goal.xp);
   const play = () => { if (!next) return nav.setTab('trilha'); sfx('tap'); nav.push('lesson', { lessonId: next.lesson.id }, { kind: 'pour' }); };
 
   return (
@@ -77,30 +74,36 @@ export default function Home({ nav }) {
           <span className="pz-hero-go"><span className="pz-go"><I.arrow size={24} /></span><em>{next ? (s.stats.total ? `Continuar lição ${next.index + 1}` : 'Começar agora') : 'Ver trilha'}</em></span>
         </motion.button>
 
-        <motion.div className="pz-grid2" {...rise(1)}>
+
+        <motion.div className="pz-card line tr-strip" {...rise(1)}>
+          <div className="pz-row">
+            <span className="tr-title"><small>{FLAG[unit.country]} Sua trilha · Unidade {ui + 1} de {us.length}</small><b className="ell">{unit.title}</b></span>
+            <button className="tr-map" onClick={() => { sfx('tap'); nav.setTab('trilha'); }}><I.route size={18} /> Ver trilha</button>
+          </div>
+          <div className="tr-path" role="list">
+            {unit.lessons.map((l, k) => {
+              const done = lessonDone(s, l.id), open = lessonUnlocked(s, unit, k), now = next && next.lesson.id === l.id;
+              const exam = l.kind === 'checkpoint';
+              return (
+                <span key={l.id} role="listitem" className={'tr-node' + (done ? ' done' : now ? ' now' : open ? ' open' : ' lock') + (exam ? ' exam' : '')} style={{ '--y': `${[0, -10, 4, -6, 8][k % 5]}px` }}>
+                  {now && <motion.em className="tr-go" initial={{ y: 4, opacity: 0 }} animate={{ y: [0, -4, 0], opacity: 1 }} transition={{ y: { repeat: Infinity, duration: 1.6 }, opacity: { duration: 0.3 } }}>{s.stats.total ? 'Continuar' : 'Começar'}</motion.em>}
+                  <button onClick={() => { if (now || done) { sfx('tap'); nav.push('lesson', { lessonId: l.id }, { kind: 'pour' }); } else nav.push('unit', { code: unit.code }, { kind: 'push' }); }} aria-label={`${l.title}${done ? ', feita' : now ? ', próxima' : open ? '' : ', bloqueada'}`}>
+                    {done ? <I.check size={22} /> : exam ? <I.medal size={22} /> : now ? <I.star size={24} fill /> : open ? <I.star size={20} /> : <I.lock size={18} />}
+                  </button>
+                </span>
+              );
+            })}
+            <span className={'tr-node chest' + (unitProgress(s, unit).complete ? ' done' : '')} role="listitem" style={{ '--y': '-4px' }}><button onClick={() => nav.push('unit', { code: unit.code })} aria-label="Baú da unidade"><I.chest size={22} /></button></span>
+          </div>
+        </motion.div>
+        <motion.div className="pz-grid2" {...rise(2)}>
           <div className="pz-stat peach"><span className="pz-ico orange"><I.book size={18} /></span><small>Lições feitas</small><b className="num">{tot.lessons}</b></div>
           <div className="pz-stat lilac"><span className="pz-ico violet"><I.sparkle size={18} fill /></span><small>XP total</small><b className="num">{fmt(s.xp)}</b></div>
         </motion.div>
 
-        <motion.div className="pz-card line" {...rise(2)}>
-          <div className="pz-row"><b>Unidades {trackOf(unit.country).de}</b><span className="muted small">{doneUnits} de {us.length}</span></div>
-          <div className="pz-units">
-            {win.map((u, k) => {
-              const p = unitProgress(s, u);
-              return (
-                <button key={u.code} className="pz-unit" onClick={e => nav.push('unit', { code: u.code }, { kind: 'iris', event: e })}>
-                  <span className={'bar' + (p.complete ? ' full' : p.done ? ' part' : '')} style={{ '--p': `${Math.round(p.pct * 100)}%`, borderRadius: k === 0 ? '12px 4px 4px 12px' : k === win.length - 1 ? '4px 12px 12px 4px' : 4 }} />
-                  <b className="ell">{u.title}</b>
-                  <small>{p.done}/{p.total} lições</small>
-                </button>
-              );
-            })}
-          </div>
-        </motion.div>
-
         <motion.div className="pz-grid2" {...rise(3)}>
-          <div className={'pz-stat ' + (streakOn ? 'rose' : 'cream')}><span className="pz-ico pink"><I.flame size={18} /></span><small>Sequência</small><b className="num">{streakOn ? s.streak.count : 0}<em> {s.streak.count === 1 ? 'dia' : 'dias'}</em></b></div>
-          <div className="pz-stat mint"><span className="pz-ico teal"><I.bolt size={18} /></span><small>XP na semana</small><b className="num">{fmt(week)}</b></div>
+          <div className={'pz-stat ' + (streak ? 'rose' : 'cream')}><span className="pz-ico pink"><I.wine size={18} /></span><small>Taça cheia</small><b className="num">{streak}<em> {streak === 1 ? 'dia' : 'dias'}</em></b><span className="pz-sub">{bottle.next ? (streak ? `${bottle.left} p/ ${bottle.next.name}` : 'Jogue hoje e encha') : 'Todas as garrafas!'}</span></div>
+          <div className="pz-stat mint"><span className="pz-ico teal"><I.target size={18} /></span><small>Meta do dia</small><b className="num">{Math.min(got, goal.xp)}<em>/{goal.xp} XP</em></b><span className="pz-goalbar"><i style={{ width: `${goalPct * 100}%` }} /></span></div>
         </motion.div>
 
         <motion.button className="pz-dark" onClick={e => (s.wrong.length ? nav.push('caderno', {}, { kind: 'iris', event: e }) : play())} {...rise(4)}>

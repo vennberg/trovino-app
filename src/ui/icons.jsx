@@ -1,6 +1,6 @@
 // Ícones: Material Symbols Outlined (a mesma família usada no design do Stitch).
 // A fonte é carregada só com os glifos desta lista (ver vite.config.js).
-export const ICON_NAMES = { camera: 'photo_camera', scan: 'center_focus_strong', image: 'image', history: 'history', wine: 'wine_bar',
+export const ICON_NAMES = { camera: 'photo_camera', share: 'ios_share', timer: 'timer', bell: 'notifications', trophy: 'trophy', route: 'route', scan: 'center_focus_strong', image: 'image', history: 'history', wine: 'wine_bar',
   compass: 'explore', map: 'map', book: 'menu_book', passport: 'approval', cellar: 'wine_bar', user: 'account_circle', person: 'person',
   back: 'arrow_back', close: 'close', check: 'check', x: 'close', lock: 'lock', play: 'play_arrow', playc: 'play_circle', flame: 'local_fire_department',
   star: 'star', chest: 'featured_seasonal_and_gifts', gift: 'card_giftcard', bolt: 'bolt', cards: 'style', globe: 'public', seal: 'verified',

@@ -1,10 +1,20 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { img } from '../game/content.js';
+import { game, img } from '../game/content.js';
+import { GOALS } from '../game/rules.js';
+import { isNative, notifyRequest } from '../game/native.js';
+import { setReminder } from '../game/compliance.js';
 import { actions } from '../game/store.js';
 import { isOffensive } from '../game/comments.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, sfx, usePour } from '../ui/kit.jsx';
+
+const LEVELS = [
+  { id: 'novo', b: 'Nunca estudei vinho', s: 'Sei que tem tinto e branco, e só.', bars: 1 },
+  { id: 'basico', b: 'Sei o básico', s: 'Conheço algumas uvas e o que é tanino.', bars: 2 },
+  { id: 'bom', b: 'Entendo bem', s: 'Leio rótulos, conheço regiões e harmonizo.', bars: 3 }
+];
+const LAST = 4;
 
 const step = {
   initial: d => ({ opacity: 0, x: d * 8, filter: 'blur(3px)' }),
@@ -40,12 +50,28 @@ export default function Onboarding({ who }) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
   const [g, setG] = useState(null);
+  const [level, setLevel] = useState(null);
+  const [goal, setGoal] = useState(5);
+  const [remind, setRemind] = useState(true);
+  const [start, setStart] = useState('zero'); // zero | prova
   const [name, setName] = useState(who?.user ? who.user.replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 18) : '');
   const pour = usePour();
   const go = n => { setDir(n > i ? 1 : -1); setI(n); sfx('tap'); };
-  const finish = () => pour(() => actions.setProfile({ name: name.trim() || 'Viajante', g, gala: g }));
+  const gate = game.school?.gate?.lesson;
+  const finish = () => {
+    // quem já entende pode fazer a prova de nivelamento: passar nela abre os países direto
+    if (start === 'prova' && gate) window.__trovinoStart = { name: 'lesson', params: { lessonId: gate } };
+    pour(() => actions.setProfile({ name: name.trim() || 'Viajante', g, gala: g, level, goal }));
+  };
+  // o lembrete é pedido no momento do compromisso com a meta
+  const commit = async () => {
+    go(LAST);
+    if (!remind || !isNative()) return;
+    const ok = await notifyRequest();
+    if (ok) setReminder({ on: true, hour: 19, minute: 0 });
+  };
   const bad = isOffensive(name);
-  const can = i === 0 ? !!g : i === 1 ? !!name.trim() && !bad : true;
+  const can = i === 0 ? !!g : i === 1 ? !!name.trim() && !bad : i === 2 ? !!level : true;
 
   return (
     <div className="screen onb">
@@ -53,8 +79,8 @@ export default function Onboarding({ who }) {
       <div className="appbar clear">
         {i > 0 ? <button className="iconbtn" onClick={() => go(i - 1)} aria-label="Voltar"><I.back /></button> : <span style={{ width: 44 }} />}
         <div className="grow center" style={{ gap: 6 }}>
-          <div className="steps">{[0, 1, 2].map(n => <b key={n} className={n <= i ? 'on' : ''} />)}</div>
-          <span className="eyebrow">Etapa {i + 1} de 3</span>
+          <div className="steps">{[0, 1, 2, 3, 4].map(n => <b key={n} className={n <= i ? 'on' : ''} />)}</div>
+          <span className="eyebrow">Etapa {i + 1} de {LAST + 1}</span>
         </div>
         <span className="token wine" style={{ width: 40, height: 40 }}><I.person size={20} /></span>
       </div>
@@ -99,6 +125,46 @@ export default function Onboarding({ who }) {
           )}
 
           {i === 2 && (
+            <motion.div key="lv" className="onb-body" custom={dir} variants={step} initial="initial" animate="animate" exit="exit">
+              <div className="t-reveal" style={{ display: 'grid', gap: 8 }}>
+                <span className="eyebrow">Ponto de partida</span>
+                <h1 className="h1">Quanto você já <em>sabe de vinho</em>?</h1>
+                <p className="body">Assim a gente começa no lugar certo, sem aula repetida.</p>
+              </div>
+              <div className="onb-opts">
+                {LEVELS.map((l, n) => (
+                  <motion.button key={l.id} className={'onb-opt' + (level === l.id ? ' on' : '')} aria-pressed={level === l.id} onClick={() => { setLevel(l.id); setStart(l.id === 'bom' ? 'prova' : 'zero'); sfx('ok'); }}
+                    initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.05 + n * 0.06, ease: EASE }} whileTap={{ scale: 0.98 }}>
+                    <span className="onb-bars" aria-hidden="true">{[1, 2, 3].map(k => <i key={k} className={k <= l.bars ? 'on' : ''} />)}</span>
+                    <span className="grow"><b>{l.b}</b><small>{l.s}</small></span>
+                  </motion.button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {i === 3 && (
+            <motion.div key="goal" className="onb-body" custom={dir} variants={step} initial="initial" animate="animate" exit="exit">
+              <div className="t-reveal" style={{ display: 'grid', gap: 8 }}>
+                <span className="eyebrow">Meta diária</span>
+                <h1 className="h1">Quanto tempo por dia <em>para o vinho</em>?</h1>
+                <p className="body">Dá para mudar depois. O importante é voltar todo dia e manter a taça cheia.</p>
+              </div>
+              <div className="onb-opts">
+                {GOALS.map((o, n) => (
+                  <motion.button key={o.min} className={'onb-opt row' + (goal === o.min ? ' on' : '')} aria-pressed={goal === o.min} onClick={() => { setGoal(o.min); sfx('ok'); }}
+                    initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.05 + n * 0.06, ease: EASE }} whileTap={{ scale: 0.98 }}>
+                    <b className="grow">{o.min} min por dia</b><small>{o.label}</small>
+                  </motion.button>
+                ))}
+              </div>
+              <button className={'onb-remind' + (remind ? ' on' : '')} onClick={() => { setRemind(!remind); sfx('tap'); }} aria-pressed={remind}>
+                <I.bell size={20} /><span className="grow"><b>Me lembre às 19h</b><small>Um aviso por dia, só se você ainda não jogou.</small></span><span className={'switch' + (remind ? ' on' : '')}><i /></span>
+              </button>
+            </motion.div>
+          )}
+
+          {i === 4 && (
             <motion.div key="c" className="onb-body" custom={dir} variants={step} initial="initial" animate="animate" exit="exit">
               <div className="t-reveal" style={{ display: 'grid', gap: 8 }}>
                 <div className="sechead" style={{ margin: 0 }}><span className="label">Prévia do documento oficial</span><span className="label" style={{ color: 'var(--outline)' }}>Trovino Nº 0001</span></div>
@@ -109,7 +175,13 @@ export default function Onboarding({ who }) {
                   <span className="pcard-visa"><I.passport size={22} />Visto Nº 01<b>Mendoza</b></span>
                 </PassportCard>
               </motion.div>
-              <p className="note"><I.school size={20} /> <span>Primeira parada: <b>Argentina</b>, a escola do vinho. Dez unidades, do zero.</span></p>
+              {level === 'novo' && <p className="note"><I.school size={20} /> <span>Primeira parada: a <b>Escola do Vinho</b>, do zero. Depois, Argentina, Brasil e Chile.</span></p>}
+              {level && level !== 'novo' && gate && (
+                <div className="onb-opts" style={{ marginTop: 14 }}>
+                  <button className={'onb-opt' + (start === 'zero' ? ' on' : '')} onClick={() => { setStart('zero'); sfx('tap'); }} aria-pressed={start === 'zero'}><I.book size={22} /><span className="grow"><b>Começar do zero</b><small>A Escola do Vinho, lição por lição.</small></span></button>
+                  <button className={'onb-opt' + (start === 'prova' ? ' on' : '')} onClick={() => { setStart('prova'); sfx('tap'); }} aria-pressed={start === 'prova'}><I.target size={22} /><span className="grow"><b>Fazer a prova de nivelamento</b><small>Passou com 80%? Os países abrem na hora.</small></span></button>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -117,9 +189,11 @@ export default function Onboarding({ who }) {
       </div>
 
       <div className="footbar gut">
-        {i < 2
+        {i < 3
           ? <button className="btn" disabled={!can} onClick={() => go(i + 1)}>Continuar <I.arrow /></button>
-          : <button className="btn" onClick={finish}><I.premium /> Emitir meu passaporte <I.arrow /></button>}
+          : i === 3
+            ? <button className="btn" onClick={commit}>Combinado: {goal} min por dia <I.arrow /></button>
+            : <button className="btn" onClick={finish}><I.premium /> {start === 'prova' && level !== 'novo' ? 'Emitir e fazer a prova' : 'Emitir meu passaporte'} <I.arrow /></button>}
         <p className="moderation" style={{ padding: '10px 0 0' }}>Aprecie com moderação · Conteúdo exclusivo para +18 anos</p>
       </div>
     </div>

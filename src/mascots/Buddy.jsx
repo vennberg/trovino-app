@@ -10,7 +10,7 @@ import { CAST, SCENES, fill, hashPick, lineFor, pick } from './cast.js';
    - reage às respostas da lição pelo evento window 'trovino:mascot'
      detail: { moment: 'intro'|'ok'|'miss'|'combo'|'end', host?, line?, combo?, passed? }
    - toque: pula e solta uma curiosidade; parado muito tempo: cochila */
-const SAY_MS = 4600, REACT_MS = 3000, NAP_MS = 45000, CHAT_MS = 28000;
+const SAY_MS = 4600, TAB_SAY_MS = 3400, REACT_MS = 3000, NAP_MS = 45000, CHAT_MS = 28000, CALM_MS = 20000;
 
 const nameOf = () => { try { return getState().profile?.name; } catch { return null; } };
 
@@ -18,6 +18,8 @@ export default function Buddy({ screen, tab, params = {} }) {
   const key = screen === 'main' ? tab : screen;
   const scene = SCENES[key] || SCENES.jornada;
   const inLesson = screen === 'lesson';
+  const inLessonRef = useRef(inLesson);
+  inLessonRef.current = inLesson;
   const [id, setId] = useState(() => pick(scene.who));
   const [mood, setMood] = useState(scene.mood);
   const [say, setSay] = useState(null); // { text, k, tone }
@@ -31,7 +33,8 @@ export default function Buddy({ screen, tab, params = {} }) {
   const clear = k => { clearTimeout(t.current[k]); t.current[k] = null; };
   const later = (k, fn, ms) => { clear(k); t.current[k] = setTimeout(fn, ms); };
 
-  const speak = useCallback((text, tone, ms = SAY_MS) => {
+  const lastTouch = useRef(0);
+  const speak = useCallback((text, tone, ms = inLessonRef.current ? SAY_MS : TAB_SAY_MS) => {
     if (!text) return;
     setSay({ text: fill(text, nameOf()), k: Date.now(), tone });
     later('say', () => setSay(null), ms);
@@ -91,11 +94,17 @@ export default function Buddy({ screen, tab, params = {} }) {
     };
     arm();
     const chat = setInterval(() => {
-      if (inLesson || live.current.mood === 'sleep' || document.hidden) return;
+      // papo espontâneo só com a pessoa parada: o balão não cobre o que ela está lendo
+      if (inLesson || live.current.mood === 'sleep' || document.hidden || Date.now() - lastTouch.current < CALM_MS) return;
       speak(Math.random() < 0.5 ? pick(scene.lines) : lineFor('poke', live.current.id));
     }, CHAT_MS);
+    // fora da lição, rolar ou tocar a tela recolhe o balão
+    const hush = () => { lastTouch.current = Date.now(); if (!inLesson) setSay(null); };
+    const touch = e => { lastTouch.current = Date.now(); if (!inLesson && !e.target.closest?.('.buddy')) setSay(null); };
     window.addEventListener('pointerdown', wake, { passive: true });
-    return () => { window.removeEventListener('pointerdown', wake); clearInterval(chat); clear('nap'); };
+    window.addEventListener('pointerdown', touch, { passive: true });
+    document.addEventListener('scroll', hush, { passive: true, capture: true });
+    return () => { window.removeEventListener('pointerdown', wake); window.removeEventListener('pointerdown', touch); document.removeEventListener('scroll', hush, { capture: true }); clearInterval(chat); clear('nap'); };
   }, [key]);
 
   useEffect(() => () => Object.keys(t.current).forEach(clear), []);
@@ -130,7 +139,7 @@ export default function Buddy({ screen, tab, params = {} }) {
   const style = { '--mtint': CAST[id].tint, '--bsz': size + 'px', ...(bottom != null ? { bottom } : {}) };
 
   return (
-    <div className={`buddy ${pos} ${peek ? 'peek' : ''} ${tone}`} style={style}>
+    <div className={`buddy ${pos} ${screen === 'main' ? 'tab' : ''} ${peek ? 'peek' : ''} ${tone}`} style={style}>
       <AnimatePresence mode="popLayout">
         {say && (
           <motion.div key={say.k} className="buddy-say" onClick={() => setSay(null)}

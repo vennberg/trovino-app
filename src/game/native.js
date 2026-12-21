@@ -34,6 +34,9 @@ export async function share({ text, url }) {
   try { await navigator.clipboard.writeText([text, url].filter(Boolean).join(' ')); return 'copied'; } catch {}
 }
 
+/** Pede a avaliação da App Store (o iOS decide se mostra; no navegador não faz nada). */
+export const askReview = () => post('review');
+
 /** Lembrete diário da sequência (notificação local, sem servidor). */
 export const notifyPermission = () => post('notify-permission', {}, true); // 'granted' | 'denied' | 'notDetermined' | null
 export const notifyRequest = () => post('notify-request', {}, true);       // true | false | null
