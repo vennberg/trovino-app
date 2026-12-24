@@ -173,7 +173,7 @@ export default function Lesson({ nav, lessonId, review }) {
           )}
         </AnimatePresence>
 
-        <footer className={'lfoot gut' + (phase === 'checked' ? (result.ok ? ' ok' : ' no') : '')}>
+        <footer className={'lfoot gut' + (phase === 'answering' && item.ex.type === 'match_pairs' ? ' bare' : '') + (phase === 'checked' ? (result.ok ? ' ok' : ' no') : '')}>
           <AnimatePresence>
             {phase === 'checked' && (
               <motion.div key="fb" className="fb card white" initial={{ y: 60, opacity: 0, scale: 0.94 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }}>
@@ -193,7 +193,7 @@ export default function Lesson({ nav, lessonId, review }) {
             )}
           </AnimatePresence>
           {phase === 'answering'
-            ? <button className={'btn' + (ready ? ' ready' : '')} disabled={!ready} onClick={verify}>Confirmar resposta</button>
+            ? item.ex.type !== 'match_pairs' && <button className={'btn' + (ready ? ' ready' : '')} disabled={!ready} onClick={verify}>Confirmar resposta</button>
             : <button className={'btn ' + (result.ok ? 'jade' : 'coral')} onClick={next} autoFocus>{at + 1 < queue.length ? 'Continuar lição' : 'Ver resultado'} <I.arrow size={18} /></button>}
         </footer>
 
