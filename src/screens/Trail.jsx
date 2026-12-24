@@ -2,7 +2,7 @@ import { chestsWaiting } from '../game/missions.js';
 import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { FLAG, SCHOOL, SOON_NAMES, countries, countryBySlug, game, img, school, unitsOf } from '../game/content.js';
-import { atlasOpen, bottleOf, countryProgress, countryUnlocked, lessonDone, lessonUnlocked, levelProgress, markEarned, nextLesson, streakNow, titleOf, today, unitProgress } from '../game/rules.js';
+import { atlasOpen, bottleOf, countryProgress, countryUnlocked, lessonDone, lessonUnlocked, levelProgress, markEarned, nextLesson, streakNow, titleOf, today, unitProgress, xpPerHit } from '../game/rules.js';
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
@@ -20,10 +20,11 @@ export default function Trail({ nav }) {
   const [pick, setPick] = useState(false);
   const atlasRef = useRef(null);
   const atlas = atlasOpen(s);
-  const LOCKED = school.gate ? `Passe na Prova do básico da ${school.name} para abrir os países.` : `Termine a unidade 1 da ${school.name} (${unitsOf(SCHOOL)[0]?.title}) para abrir os países.`;
+  const LOCKED = school.gate ? `Passe na Prova do básico da ${school.name} para abrir os Desafios.` : `Termine a unidade 1 da ${school.name} (${unitsOf(SCHOOL)[0]?.title}) para abrir os Desafios.`;
   const next = nextLesson(s);
   const unit = next?.unit || game.units[game.units.length - 1];
   const us = unitsOf(unit.country), ui = us.indexOf(unit), up = unitProgress(s, unit), co = countryBySlug[unit.country];
+  const stage = school.stages?.find(x => x.units.includes(unit.code));
   const visa = game.marks.find(m => m.kind === 'visa' && m.unit === unit.code);
   const earned = game.marks.filter(m => markEarned(s, m)).length;
   const waiting = chestsWaiting(s);
@@ -49,11 +50,11 @@ export default function Trail({ nav }) {
               <span style={{ fontSize: 20 }}>{FLAG[unit.country]}</span>
               <span className="col" style={{ alignItems: 'flex-start' }}><span className="eyebrow" style={{ fontSize: 10 }}>Trilha ativa</span><b className="h2 row" style={{ gap: 2 }}>{co.name}<I.more size={18} style={{ color: 'var(--outline)' }} /></b></span>
             </button>
-            <span className="chip"><I.compass /> Unidade {ui + 1} / {us.length}</span>
+            <span className="chip"><I.compass /> {stage ? `Etapa ${stage.n} de ${school.stages.length}` : `Desafio ${ui + 1} / ${us.length}`}</span>
           </div>
-          <div className="row" style={{ gap: 8, marginTop: 10 }}>
-            <button className="chip line" onClick={e => nav.push('country', { slug: unit.country }, { kind: 'iris', event: e })}><I.map size={14} /> Ver todas as unidades</button>
-            <button className="chip gold" onClick={() => { sfx('tap'); if (!atlas) toast({ icon: <I.lock size={18} />, kicker: 'Países', text: LOCKED }); atlasRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}><I.globe size={14} /> Explorar países</button>
+          <div className="row" style={{ gap: 8, marginTop: 10, marginBottom: 14 }}>
+            <button className="chip line" onClick={e => nav.push('country', { slug: unit.country }, { kind: 'iris', event: e })}><I.map size={14} /> {stage ? 'Ver todas as etapas' : 'Ver todos os desafios'}</button>
+            <button className="chip gold" onClick={() => { sfx('tap'); if (!atlas) toast({ icon: <I.lock size={18} />, kicker: 'Desafios', text: LOCKED }); atlasRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}><I.globe size={14} /> Desafios</button>
           </div>
           <button className="card wine scancta" onClick={e => { sfx('tap'); nav.push('scan', {}, { kind: 'iris', event: e }); }}>
             <span className="token gold"><I.camera size={24} fill /></span>
@@ -81,7 +82,7 @@ export default function Trail({ nav }) {
               </div>
               <div className="chips" style={{ margin: '14px 0 18px' }}>
                 <span className="chip"><I.clock /> {next.lesson.minutes} min</span>
-                <span className="chip gold"><I.cellar /> +{next.lesson.exercises.length * 10 + next.lesson.xp} XP</span>
+                <span className="chip gold"><I.cellar /> +{next.lesson.exercises.length * xpPerHit(unit) + next.lesson.xp} XP</span>
                 <span className="chip plain">🍇 {unit.title}</span>
               </div>
               <button className="btn" onClick={e => play(next.lesson, e)}><I.playc /> {s.stats.total ? 'Continuar expedição' : 'Começar expedição'} <I.arrow size={18} /></button>
@@ -145,21 +146,21 @@ export default function Trail({ nav }) {
 
         <section style={{ marginTop: 26, scrollMarginTop: 70 }} ref={atlasRef}>
           <div className="gut sechead">
-            <span className="row" style={{ gap: 8 }}><I.globe size={20} style={{ color: 'var(--gold)' }} /><h3 className="h2">Atlas do vinho</h3></span>
+            <span className="row" style={{ gap: 8 }}><I.globe size={20} style={{ color: 'var(--gold)' }} /><h3 className="h2">Desafios pelo mundo</h3></span>
             <span className="label" style={{ color: 'var(--outline)' }}>{countries.filter(c => countryProgress(s, c.slug).complete).length} de {GLOBE_TOTAL} destinos</span>
           </div>
           <GlobeAtlas s={s}
             onOpen={(slug, e) => { sfx('tap'); nav.push('country', { slug }, { kind: 'iris', event: e }); }}
             onLocked={name => toast({ icon: <I.lock size={18} />, kicker: name, text: LOCKED })}
             onSoon={name => toast({ kicker: 'Em breve', text: `${name} entra em uma próxima safra.` })} />
-          <p className="small muted gut" style={{ marginTop: 10 }}>{atlas ? 'Gire o globo e toque num país para conhecer suas regiões, uvas e vinícolas. Os que estão sob nuvem chegam nas próximas safras.' : LOCKED}</p>
+          <p className="small muted gut" style={{ marginTop: 10 }}>{atlas ? 'Toque num país para jogar os desafios dele, na ordem que quiser. Cada acerto vale 15 XP em vez de 10, e cada desafio vencido dá um selo.' : `${LOCKED} Eles são opcionais, valem mais XP e dão selos.`}</p>
         </section>
         <p className="moderation">Aprecie com moderação</p>
 
         <Sheet open={pick} onClose={() => setPick(false)}>
           <div className="t-reveal" style={{ paddingBottom: 6 }}>
             <h2 className="h1">Escolha a trilha</h2>
-            <p className="small muted" style={{ marginTop: 6 }}>Comece pela {school.name}. Os países abrem quando você passar na Prova do básico.</p>
+            <p className="small muted" style={{ marginTop: 6 }}>A {school.name} é o caminho principal. Os países são Desafios opcionais, com mais XP e selos.</p>
             <div className="col" style={{ gap: 10, marginTop: 16 }}>
               {[school, ...countries].map(c => {
                 const open = countryUnlocked(s, c.slug), p = countryProgress(s, c.slug), on = c.slug === unit.country;
@@ -167,7 +168,7 @@ export default function Trail({ nav }) {
                   <button key={c.slug} className={'card flat trackrow' + (on ? ' on' : '') + (open ? '' : ' locked')}
                     onClick={() => { if (!open) return toast({ icon: <I.lock size={18} />, text: LOCKED }); sfx('tap'); actions.setTrack(c.slug); setPick(false); }}>
                     <span style={{ fontSize: 24 }}>{FLAG[c.slug]}</span>
-                    <span className="grow" style={{ textAlign: 'left' }}><b className="h3" style={{ display: 'block' }}>{c.name}</b><span className="small muted">{open ? `${p.units} de ${p.unitTotal} unidades` : 'Bloqueado'}</span></span>
+                    <span className="grow" style={{ textAlign: 'left' }}><b className="h3" style={{ display: 'block' }}>{c.name}</b><span className="small muted">{open ? `${p.units} de ${p.unitTotal} ${c.slug === SCHOOL ? 'unidades' : 'desafios'}` : 'Bloqueado'}</span></span>
                     {open ? (on ? <I.check size={20} /> : <I.chevron size={18} />) : <I.lock size={18} />}
                   </button>
                 );

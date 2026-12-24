@@ -175,11 +175,11 @@ export default function Onboarding({ who }) {
                   <span className="pcard-visa"><I.passport size={22} />Visto Nº 01<b>Mendoza</b></span>
                 </PassportCard>
               </motion.div>
-              {level === 'novo' && <p className="note"><I.school size={20} /> <span>Primeira parada: a <b>Escola do Vinho</b>, do zero. Depois, Argentina, Brasil e Chile.</span></p>}
+              {level === 'novo' && <p className="note"><I.school size={20} /> <span>Primeira parada: a <b>Escola do Vinho</b>. Você já começa escolhendo um vinho no restaurante, sem precisar estudar antes.</span></p>}
               {level && level !== 'novo' && gate && (
                 <div className="onb-opts" style={{ marginTop: 14 }}>
                   <button className={'onb-opt' + (start === 'zero' ? ' on' : '')} onClick={() => { setStart('zero'); sfx('tap'); }} aria-pressed={start === 'zero'}><I.book size={22} /><span className="grow"><b>Começar do zero</b><small>A Escola do Vinho, lição por lição.</small></span></button>
-                  <button className={'onb-opt' + (start === 'prova' ? ' on' : '')} onClick={() => { setStart('prova'); sfx('tap'); }} aria-pressed={start === 'prova'}><I.target size={22} /><span className="grow"><b>Fazer a prova de nivelamento</b><small>Passou com 80%? Os países abrem na hora.</small></span></button>
+                  <button className={'onb-opt' + (start === 'prova' ? ' on' : '')} onClick={() => { setStart('prova'); sfx('tap'); }} aria-pressed={start === 'prova'}><I.target size={22} /><span className="grow"><b>Fazer a prova de nivelamento</b><small>Passou com 80%? Os Desafios dos países abrem na hora. A Escola segue do começo.</small></span></button>
                 </div>
               )}
             </motion.div>

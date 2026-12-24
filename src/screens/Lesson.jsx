@@ -3,7 +3,7 @@ import Slide from '../components/Slide';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ClickSpark from '../bits/ClickSpark.jsx';
 import { TYPE_PT, exerciseIndex, img, lessonIndex } from '../game/content.js';
-import { titleOf } from '../game/rules.js';
+import { titleOf, xpPerHit } from '../game/rules.js';
 import { actions, getState } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx } from '../ui/kit.jsx';
@@ -11,7 +11,6 @@ import Exercise from './exercises.jsx';
 import { MASCOTS, hostOf, lineOf } from '../game/mascots.js';
 
 const COMBO_WORD = { 3: 'Em chamas!', 5: 'Imparável!', 7: 'Grand Cru!', 10: 'Lendário!' };
-const XP_EACH = 10;
 /** gancho dos personagens: o overlay animado ouve 'trovino:mascot' (ver src/game/mascots.js) */
 const say = (moment, host, line, extra) => window.dispatchEvent(new CustomEvent('trovino:mascot', { detail: { moment, host, line, ...extra } }));
 
@@ -22,7 +21,9 @@ export default function Lesson({ nav, lessonId, review }) {
   const revisit = useMemo(() => {
     if (review || isCheckpoint) return [];
     const own = new Set(info.lesson.exercises.map(e => e.id));
-    return getState().wrong.filter(id => !own.has(id) && exerciseIndex[id]?.ex).slice(0, 2);
+    // só da mesma trilha: pergunta de país não aparece no meio da Escola (e vice-versa)
+    const here = info.unit.country;
+    return getState().wrong.filter(id => !own.has(id) && exerciseIndex[id]?.ex && exerciseIndex[id].unit?.country === here).slice(0, 2);
   }, [lessonId, review]);
   const base = useMemo(() => {
     if (review) return getState().wrong.slice(0, 10).map(id => exerciseIndex[id]?.ex).filter(Boolean);
@@ -60,7 +61,7 @@ export default function Lesson({ nav, lessonId, review }) {
   const item = queue[at];
   const doneFirst = Math.min(at + (phase === 'checked' ? 1 : 0), queue.length);
   const pct = doneFirst / queue.length;
-  const each = review ? 5 : XP_EACH;
+  const each = review ? 5 : xpPerHit(info?.unit);
 
   useEffect(() => {
     if (!item) return;
@@ -186,7 +187,7 @@ export default function Lesson({ nav, lessonId, review }) {
           )}
         </AnimatePresence>
 
-        <footer className={'lfoot gut' + (phase === 'checked' ? (result.ok ? ' ok' : ' no') : '')}>
+        <footer className={'lfoot gut' + (phase === 'answering' && item.ex.type === 'match_pairs' ? ' bare' : '') + (phase === 'checked' ? (result.ok ? ' ok' : ' no') : '')}>
           <AnimatePresence>
             {phase === 'checked' && (
               <motion.div key="fb" className="fb card white" initial={{ y: 60, opacity: 0, scale: 0.94 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }}>
@@ -207,7 +208,7 @@ export default function Lesson({ nav, lessonId, review }) {
             )}
           </AnimatePresence>
           {phase === 'answering'
-            ? <button className={'btn' + (ready ? ' ready' : '')} disabled={!ready} onClick={verify}>Confirmar resposta</button>
+            ? item.ex.type !== 'match_pairs' && <button className={'btn' + (ready ? ' ready' : '')} disabled={!ready} onClick={verify}>Confirmar resposta</button>
             : <button className={'btn ' + (result.ok ? 'jade' : 'coral')} onClick={next} autoFocus>{at + 1 < queue.length ? 'Continuar lição' : 'Ver resultado'} <I.arrow size={18} /></button>}
         </footer>
 
@@ -216,7 +217,7 @@ export default function Lesson({ nav, lessonId, review }) {
           {intro && (
             <motion.div className="lintro" initial={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.15, filter: 'blur(8px)' }} transition={{ duration: 0.35, ease: EASE }} onClick={() => setIntro(false)}>
               <motion.span className="lintro-face" initial={{ scale: 0, rotate: -25 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 13, delay: 0.1 }}><img src={face} alt="" /></motion.span>
-              <motion.small initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>{review ? 'Revisão do caderno' : isCheckpoint ? (info.unit.country === 'escola' ? 'Prova final' : 'Desafio do Passaporte') : `Lição ${info.index + 1} · ${info.unit.title}`}</motion.small>
+              <motion.small initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>{review ? 'Revisão do caderno' : isCheckpoint ? (info.unit.country === 'escola' ? 'Prova da Escola' : 'Desafio do Passaporte') : `Lição ${info.index + 1} · ${info.unit.title}`}</motion.small>
               <motion.b initial={{ opacity: 0, y: 16, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.32 }}>{review ? 'Hora de acertar as contas' : info.lesson.title}</motion.b>
               {introLine && <motion.p className="lintro-say" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>“{introLine}”</motion.p>}
               <motion.em initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>{queue.length} perguntas · até {queue.length * each} XP</motion.em>

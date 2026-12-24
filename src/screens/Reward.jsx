@@ -2,8 +2,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import CountUp from '../bits/CountUp.jsx';
 import WineGlass from '../brim/WineGlass.jsx';
-import { RARITY_PT, game, img, lessonIndex, unitsOf } from '../game/content.js';
-import { BOTTLES, PASS, TITLES, bottleOf, levelProgress, nextLesson, titleOf, totals, weekDays } from '../game/rules.js';
+import { RARITY_PT, SCHOOL, game, img, lessonIndex, unitsOf } from '../game/content.js';
+import { BOTTLES, PASS, TITLES, bottleOf, levelProgress, nextInUnit, titleOf, totals, weekDays } from '../game/rules.js';
 import { askReview, share } from '../game/native.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
@@ -46,7 +46,7 @@ function Score({ sum, profile }) {
     <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
       <Head chip={<><I.compass /> {sum.review ? 'Revisão do caderno' : info ? `Unidade ${unitsOf(info.unit.country).indexOf(info.unit) + 1} · ${info.unit.title}` : 'Lição'}</>}
         title={failed ? <>Faltou <em>pouco</em></> : sum.review ? 'Revisão concluída!' : 'Lição concluída!'}
-        sub={failed ? `Você precisa de ${PASS}% para carimbar o passaporte.` : 'Notas de campo registradas no seu diário de expedição.'} />
+        sub={failed ? `Você precisa de ${PASS}% para passar${info?.unit.country === SCHOOL ? '' : ' e carimbar o passaporte'}. Pode tentar quantas vezes quiser.` : 'Notas de campo registradas no seu diário de expedição.'} />
 
       <motion.div className={'glasscard' + (failed ? ' bad' : '')} initial={{ scale: 0.8, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1, ease: BOUNCE }}>
         <WineGlass pct={Math.max(0.06, sum.pct / 100)} kind={failed ? 'rose' : sum.perfect ? 'tinto' : sum.pct >= 80 ? 'tinto' : 'rose'} width={220} height={240} bg="#ffffff" delay={450} />
@@ -283,8 +283,8 @@ export default function Reward({ nav, summary: sum }) {
   }, [i]);
 
   const info = lessonIndex[sum.lessonId];
-  const nx = nextLesson(s);
-  const sameUnitNext = !sum.review && sum.passed && !sum.unitCompleted && info && nx && nx.unit === info.unit;
+  const nx = info ? nextInUnit(s, info.unit) : null;
+  const sameUnitNext = !sum.review && sum.passed && !sum.unitCompleted && !!nx;
   // pedido de avaliação da loja: só depois de uma lição muito boa, poucas vezes (o iOS também limita)
   const maybeReview = () => {
     try {
@@ -342,7 +342,7 @@ export default function Reward({ nav, summary: sum }) {
         </div>
         {last && waiting && <button className="btn tonal" style={{ marginTop: 10 }} onClick={finish}>Guardar para depois</button>}
         {last && sameUnitNext && !waiting && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.map /> Voltar ao mapa</button>}
-        {last && !sum.passed && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.book /> Estudar antes</button>}
+        {last && !sum.passed && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.map /> Tentar mais tarde</button>}
       </div>
     </div>
   );

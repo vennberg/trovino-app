@@ -1,0 +1,81 @@
+from dsl import *
+UNIDADES = [
+unidade('ev_u13', 'Tem algo estranho aqui', 'Saiba quando o vinho está com defeito e quando é só o jeito dele.', 'taca', [
+ licao('ev_u13_l1', 'Rolha doente', 'Reconhecer o defeito mais famoso do vinho.', 'Snif, snif... tem algo errado aqui?', 'Nariz de detetive aprovado!', 'concept_cork_taint concept_wine_faults', [
+  M('O vinho cheira a papelão molhado. Isso é...', 'Defeito da rolha', ['Cheiro normal de uva', 'Sinal de idade boa'], 'Dizem que o vinho está "bouchonné", que se fala "buchonê".', 'concept_cork_taint'),
+  M('Esse defeito faz mal à saúde?', 'Não, só estraga o prazer', ['Sim, é veneno', 'Só faz mal a crianças'], 'É seguro, só que triste: a fruta some.', 'concept_cork_taint concept_wine_faults'),
+  V('Pedacinhos de rolha boiando na taça querem dizer que o vinho está com defeito.', False, 'A rolha só se quebrou ao abrir. Tire com uma colher e siga feliz.', 'concept_cork_taint concept_cork_vs_screwcap'),
+  M('Uma garrafa com tampa de rosca tem muito menos risco de...', 'Cheiro de mofo', ['Ter álcool', 'Ter tanino'], 'Sem cortiça, esse problema quase some.', 'concept_cork_vs_screwcap concept_cork_taint'),
+  M('No restaurante, você sentiu o mofo. O que dizer?', '"Acho que está com defeito, pode cheirar?"', ['Nada, e beber assim mesmo', '"Não gostei, quero outro"'], 'Educado e certeiro. O garçom confirma e troca.', 'concept_bottle_ritual concept_cork_taint'),
+  M('Não gostar de um vinho sem defeito dá direito a troca?', 'Em geral, não', ['Sim, sempre', 'Só no jantar'], 'Troca é para defeito. Por isso vale pedir ajuda antes.', 'concept_wine_faults concept_bottle_ritual'),
+ ]),
+ licao('ev_u13_l2', 'Ar demais, ar de menos', 'Perceber quando o ar ajuda e quando atrapalha.', 'Respira fundo. Mas não muito!', 'Você e o ar: equilíbrio total!', 'concept_oxidation concept_reduction', [
+  M('A maçã cortada escurece por causa do...', 'Ar', ['Sal', 'Frio'], 'No vinho também: isso se chama oxidação.', 'concept_oxidation'),
+  M('Um branco jovem que ficou escuro e sem cheiro de fruta provavelmente...', 'Oxidou', ['Está doce', 'Está perfeito'], 'Tomou ar demais ou envelheceu além da conta.', 'concept_oxidation concept_wine_faults'),
+  M('Às vezes, o vinho recém-aberto cheira a fósforo riscado. O que tentar?', 'Girar a taça e esperar um pouco', ['Jogar fora na hora', 'Colocar açúcar'], 'Isso é redução: faltou ar. Muitas vezes, some em minutos.', 'concept_reduction'),
+  L('Ligue o problema à causa.', [('Oxidação', 'Ar demais'), ('Redução', 'Ar de menos')], 'Dois nomes difíceis, uma ideia fácil.', 'concept_oxidation concept_reduction'),
+  M('Vinho com cheiro forte de vinagre. E agora?', 'Não tem volta', ['Melhora na geladeira', 'Melhora com gelo'], 'O álcool virou vinagre. Fica para a salada, no máximo!', 'concept_oxidation concept_wine_faults'),
+  V('Alguns vinhos são feitos com ar de propósito.', True, 'Certos vinhos fortificados ganham assim cheiro de nozes e caramelo. Aí é estilo, não defeito.', 'concept_oxidation concept_fortified_wine'),
+ ]),
+ licao('ev_u13_l3', 'Parece defeito, mas não é', 'Não jogar fora um vinho que está ótimo.', 'Calma! Não me julgue pela aparência.', 'Vinho salvo da pia. Obrigada!', 'concept_wine_faults', [
+  M('Cristaizinhos no fundo da garrafa, tipo açúcar. O que são?', 'Cristais naturais do vinho', ['Vidro quebrado', 'Açúcar que colocaram'], 'Aparecem com o frio. Não têm perigo nem gosto.', 'concept_wine_faults'),
+  M('Um tinto velho tem uma borra escura no fundo. O que fazer?', 'Servir devagar e deixar a borra na garrafa', ['Chacoalhar bem', 'Jogar o vinho fora'], 'São cor e tanino que se juntaram com os anos.', 'concept_wine_faults concept_bottle_aging'),
+  L('É defeito ou é normal?', [('Cristais no fundo', 'Normal'), ('Cheiro de vinagre', 'Defeito')], 'Na dúvida, confie no nariz mais que no olho.', 'concept_wine_faults'),
+  M('Um vinho sem filtrar pode ficar...', 'Meio turvo', ['Azul', 'Sem álcool'], 'Alguns produtores preferem assim. Se o cheiro é bom, aproveite.', 'concept_wine_faults concept_orange_wine'),
+  M('O vinho ficou horas dentro do carro no sol. O gosto pode ficar...', 'De fruta cozida', ['Mais fresco', 'De limão'], 'Vinho também sofre com calor. Nunca deixe no porta-malas!', 'concept_wine_faults concept_opened_bottle'),
+  V('Espumante aberto que perdeu as bolhas faz mal.', False, 'Só ficou sem graça. Dá até para usar no risoto.', 'concept_opened_bottle sparkling_traditional'),
+ ]),
+]),
+unidade('ev_u14', 'Mito ou verdade?', 'As frases que todo mundo repete na mesa, postas à prova.', 'rolha', [
+ licao('ev_u14_l1', 'Papo de mesa', 'Separar crença de fato sem estragar a festa.', 'Aposto que seu tio já disse uma dessas!', 'Mitos derrubados. Com educação, claro!', 'concept_wine_myths', [
+  M('O vinho "chora" na taça: escorrem gotas pela parede. Isso mostra...', 'Que ele tem álcool ou açúcar', ['Que é caro', 'Que está triste'], 'São as "lágrimas" ou "pernas". Bonitas, mas não medem qualidade.', 'concept_legs'),
+  V('Quanto mais lágrimas na taça, melhor o vinho.', False, 'Só indica mais álcool ou mais açúcar. Bom ou ruim, quem diz é a boca.', 'concept_legs concept_wine_myths'),
+  V('Abrir a garrafa e deixar parada por uma hora areja bem o vinho.', False, 'O gargalo é estreito demais. Para arejar, use uma jarra ou gire na taça.', 'concept_wine_myths concept_glassware'),
+  V('Peixe pode combinar com tinto.', True, 'Um tinto leve, com pouco tanino, vai bem com salmão ou atum.', 'concept_wine_myths concept_pairing_rules pinot_noir'),
+  M('Colher de metal no gargalo segura as bolhas do espumante?', 'Não, isso é lenda', ['Sim, por uma semana', 'Só se for de prata'], 'O que segura é uma tampa própria, e a geladeira.', 'concept_wine_myths sparkling_traditional'),
+  M('Vinho rosé é "vinho de mulher"?', 'Não, é de quem gosta', ['Sim, sempre foi', 'Só no verão'], 'Taça não tem gênero. Tem sede!', 'concept_wine_myths concept_wine_colors'),
+ ]),
+ licao('ev_u14_l2', 'E a dor de cabeça?', 'Falar de sulfito e álcool com os pés no chão.', 'Senta aqui, que esse assunto dá pano pra manga.', 'Informação boa, cabeça leve!', 'concept_sulfites', [
+  M('Quem costuma levar a culpa da dor de cabeça?', 'Os sulfitos', ['As rolhas', 'As taças'], 'Mas para a maioria das pessoas eles não são os vilões.', 'concept_sulfites concept_wine_myths'),
+  M('Frutas secas, como damasco, muitas vezes têm...', 'Mais sulfito que o vinho', ['Mais álcool que o vinho', 'Mais tanino que o vinho'], 'Se o damasco não te dá dor, talvez a causa seja outra.', 'concept_sulfites'),
+  V('Uma parte dos sulfitos nasce sozinha na fermentação.', True, 'Por isso não existe vinho com zero sulfito, só vinho sem adição.', 'concept_sulfites concept_fermentation'),
+  M('O que mais ajuda a acordar bem no dia seguinte?', 'Beber pouco, com comida e água', ['Escolher o mais caro', 'Beber só tinto'], 'Álcool desidrata. Água entre as taças é o melhor truque.', 'concept_wine_myths'),
+  M('Quem tem asma ou alergia a sulfito deve...', 'Conversar com o médico', ['Ignorar o rótulo', 'Beber mais devagar'], 'Para essas pessoas, o aviso do rótulo é importante de verdade.', 'concept_sulfites concept_wine_label'),
+  V('"Vinho natural" quer dizer que não dá ressaca.', False, 'Tem álcool do mesmo jeito. O nome fala de como foi feito.', 'concept_sulfites concept_wine_myths'),
+ ]),
+ licao('ev_u14_l3', 'Sinais de qualidade', 'Julgar o vinho pelo que está na taça, não pelo rótulo.', 'Etiqueta de preço? Tapa com o dedo!', 'Você julga a taça, não a etiqueta. Aplausos!', 'concept_balance', [
+  M('Qual destes é um bom sinal de qualidade?', 'O gosto fica na boca por um tempo', ['A garrafa é pesada', 'O rótulo é dourado'], 'Isso se chama final longo. Conte os segundos!', 'concept_balance concept_tasting_steps'),
+  M('Nada sobra, nada falta: nem ácido, nem amargo, nem álcool demais. É sinal de...', 'Equilíbrio', ['Preço alto', 'Muita idade'], 'O sinal mais importante de todos.', 'concept_balance'),
+  M('Um vinho com vários cheiros que vão mudando é...', 'Complexo', ['Estragado', 'Doce'], 'Cada cheirada, uma surpresa. Simples também pode ser gostoso!', 'concept_aroma_families concept_balance'),
+  L('Sinal que ajuda ou que engana?', [('Final longo', 'Ajuda'), ('Medalha no rótulo', 'Pode enganar')], 'Medalhas variam muito de concurso para concurso.', 'concept_wine_myths concept_balance'),
+  V('Um vinho de 50 reais pode ser bem equilibrado.', True, 'Preço também paga fama, imposto e viagem. Prove sem preconceito.', 'concept_balance concept_wine_myths'),
+  M('Quer comparar dois vinhos de forma justa?', 'Prove sem ver o rótulo', ['Olhe o preço antes', 'Beba um hoje e outro no mês que vem'], 'É a prova às cegas. Cubra as garrafas e divirta-se!', 'concept_tasting_steps concept_wine_myths'),
+ ]),
+]),
+unidade('ev_u15', 'Sommelier da turma', 'Comida brasileira, combinações difíceis e a sua hora de aconselhar os amigos.', 'uva', [
+ licao('ev_u15_l1', 'Mesa brasileira', 'Combinar vinho com o que a gente come de verdade.', 'Cheirinho de casa! O que tem no fogão?', 'Mesa posta, vinho certo!', 'concept_pairing_rules', [
+  M('Feijoada: gordura, sal e peso. Uma escolha que refresca?', 'Espumante brut', ['Vinho doce e pesado', 'Tinto muito tânico e quente'], 'Bolha e acidez limpam a boca, como a laranja que vem no prato.', 'sparkling_traditional concept_pairing_rules concept_acidity'),
+  M('Moqueca, com coco e dendê, pede...', 'Um branco com certo corpo', ['Um tinto bem áspero', 'Um vinho do Porto'], 'Prato rico, branco com presença. Um Chardonnay vai lindo.', 'chardonnay concept_pairing_rules concept_body'),
+  M('Pão de queijo quentinho?', 'Espumante ou branco fresco', ['Tinto muito tânico', 'Nada combina'], 'Queijo e gordura adoram acidez.', 'concept_pairing_rules concept_acidity sauvignon_blanc'),
+  H('Picanha na brasa. O tanino deste vinho vai gostar de quê?', 'malbec', 'Carne com gordura', ['Salada de folhas', 'Doce de abóbora'], 'Gordura e proteína amaciam o tanino. Dupla clássica.', 'concept_pairing_rules concept_tannin', 'grilled_red_meat'),
+  M('Brigadeiro na festa. O que servir?', 'Um fortificado doce', ['Um tinto seco', 'Um branco seco'], 'O vinho precisa ser tão doce quanto o doce. Porto e chocolate são amigos antigos.', 'concept_fortified_wine concept_pairing_rules'),
+  L('Ligue o prato ao vinho.', [('Peixe frito', 'Branco cítrico'), ('Costela', 'Tinto encorpado'), ('Bolo', 'Moscatel')], 'Peso com peso, gordura com acidez, doce com doce.', 'concept_pairing_rules'),
+ ]),
+ licao('ev_u15_l2', 'Combinações difíceis', 'Resolver pimenta, vinagre e molho sem pânico.', 'Agora o bicho pega. Confia em mim!', 'Nem a pimenta te segura mais!', 'concept_pairing_rules', [
+  M('Comida bem apimentada com vinho muito alcoólico: a ardência...', 'Aumenta', ['Some', 'Vira doce'], 'Álcool joga lenha na fogueira.', 'concept_pairing_rules concept_sugar_and_alcohol'),
+  M('Então, com pimenta, prefira um vinho...', 'Leve e um pouco doce', ['Forte e tânico', 'Forte e seco'], 'Um toque de doce acalma a língua. Moscatel e comida picante é uma ótima surpresa.', 'concept_pairing_rules moscato_giallo'),
+  M('Frango com molho de tomate, frango com molho branco. O que guia o vinho?', 'O molho', ['O frango', 'O formato do prato'], 'O sabor mais forte do prato manda na escolha.', 'concept_pairing_rules'),
+  M('Salada com muito vinagre pede vinho...', 'Com boa acidez', ['Bem doce', 'Com muita madeira'], 'Se o prato é mais ácido que o vinho, o vinho parece sem vida.', 'concept_pairing_rules concept_acidity'),
+  V('Peixe com vinho muito tânico pode deixar gosto de metal.', True, 'Por isso, com peixe, vamos de branco ou de tinto bem leve.', 'concept_tannin concept_pairing_rules'),
+  M('O sal da comida faz o vinho parecer...', 'Mais macio e frutado', ['Mais áspero', 'Mais alcoólico'], 'Por isso queijo salgado e vinho se entendem tão bem.', 'concept_pairing_rules concept_tannin'),
+ ]),
+ licao('ev_u15_l3', 'Sua vez de aconselhar', 'Juntar tudo o que você aprendeu para ajudar alguém.', 'Hoje o sommelier é você. Eu só assisto!', 'Ganhou meu respeito, sommelier!', 'concept_pairing_rules concept_wine_list', [
+  M('"Não gosto de vinho que amarra a boca, mas quero tinto."', 'Pinot Noir', ['Tannat', 'Cabernet Sauvignon novo em barril novo'], 'Casca fina, pouco tanino. Você nem pensou duas vezes!', 'pinot_noir concept_tannin'),
+  M('"Quero um branco sem gosto de madeira para o camarão."', 'Sauvignon Blanc em inox', ['Chardonnay em barril novo', 'Vinho do Porto'], 'Cítrico, fresco, sem baunilha. Camarão feliz.', 'sauvignon_blanc concept_stainless_steel seafood still_white_dry'),
+  M('"Vai ser um almoço de verão, com vários petiscos."', 'Espumante brut ou rosé', ['Tinto de 15%', 'Vinho de sobremesa'], 'Coringas gelados resolvem qualquer mesa variada.', 'sparkling_traditional concept_pairing_rules'),
+  M('"Ganhei um tinto forte e novo. Está muito áspero!"', 'Decantar e servir com carne', ['Pôr na geladeira por um mês', 'Misturar com água'], 'Ar e proteína amaciam o tanino.', 'concept_tannin concept_oxygen_in_aging grilled_red_meat'),
+  M('"Qual destes deve ser mais fresco: do alto da serra ou do vale quente?"', 'Do alto da serra', ['Do vale quente', 'Os dois iguais'], 'Altura traz frio, frio guarda acidez.', 'concept_altitude concept_climate'),
+  M('"Só tenho 60 reais. Dá para tomar algo bom?"', 'Dá: procure uva e estilo de que você gosta', ['Não, melhor nem tentar', 'Só se for importado'], 'Gosto conhecido vale mais que etiqueta. Belo conselho!', 'concept_wine_list concept_wine_myths'),
+ ]),
+]),
+]
