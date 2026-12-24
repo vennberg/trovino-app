@@ -5,17 +5,17 @@ import { lessonDone, lessonUnlocked } from './rules.js';
 
 export const scanAvailable = !PREVIEW;
 
-/** Reduz a foto para no máx. 1280 px e devolve JPEG em base64 (sem o prefixo data:). */
-export async function prepareImage(file) {
+/** Reduz a foto (no máx. 1280 px, ou `max`) e devolve JPEG em base64 (sem o prefixo data:). */
+export async function prepareImage(file, max = 1280, quality = 0.82) {
   const url = URL.createObjectURL(file);
   try {
     const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Não consegui abrir a foto.')); i.src = url; });
-    const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+    const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
     const cv = document.createElement('canvas');
     cv.width = Math.round(im.naturalWidth * k);
     cv.height = Math.round(im.naturalHeight * k);
     cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-    const data = cv.toDataURL('image/jpeg', 0.82);
+    const data = cv.toDataURL('image/jpeg', quality);
     return { base64: data.split(',')[1], preview: data };
   } finally { URL.revokeObjectURL(url); }
 }
@@ -30,6 +30,8 @@ const call = async body => {
   return data;
 };
 export const scanLabel = base64 => call({ action: 'scan', image: base64, mime: 'image/jpeg' });
+/** Lote: várias garrafas numa foto. Devolve { found, quality: boa|regular|ruim, tip, unidentified, items: [{ count, vintage, confidence, wine }] }. */
+export const scanBatch = base64 => call({ action: 'batch', image: base64, mime: 'image/jpeg' });
 export const rateScan = (scan_id, rating, note) => call({ action: 'rate', scan_id, rating, note });
 
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();

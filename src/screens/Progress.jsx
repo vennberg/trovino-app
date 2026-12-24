@@ -65,7 +65,7 @@ export default function Progress({ nav }) {
           title="Seu acervo" kicker="Menu"
           totalLabel="Conquistas" unit="toque numa fatia" total={tot.lessons + marks + cards + badges + done}
           slices={MENU.map(m => ({ name: m.name, color: m.color, icon: m.icon, value: m.n(ctx) + 2, shown: m.n(ctx) }))}
-          onOpen={i => nav.push(MENU[i].to, {}, { kind: 'iris' })}
+          onOpen={i => (['adega', 'perfil'].includes(MENU[i].to) ? nav.home(MENU[i].to) : nav.push(MENU[i].to, {}, { kind: 'iris' }))}
         />
       </motion.div>
       <p className="moderation">Aprecie com moderação</p>

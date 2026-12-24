@@ -1,6 +1,7 @@
 // Estado do jogador: memória + localStorage + sincronização opcional com o Supabase.
 import { useSyncExternalStore } from 'react';
 import { SCHOOL, exerciseIndex, lessonIndex, unitsOf } from './content.js';
+import { bumpQuests, rollQuests, TIERS, MONTH_GOAL } from './missions.js';
 import { XP, PASS, levelOf, titleOf, unitProgress, lessonDone, newlyEarnedBadges, newlyEarnedMarks, rollChest, today, daysBetween } from './rules.js';
 
 const KEY = 'trovino3';
@@ -17,8 +18,10 @@ const fresh = () => ({
   badges: {}, // id -> data
   cards: {}, // slug do vinho -> quantidade
   chests: 0,
-  daily: null, // data do último baú diário
+  daily: null, // último dia com lição jogada
+  quests: null, // missões do dia e do mês (src/game/missions.js)
   read: {}, // páginas do caderno lidas
+  cellar: {}, // adega real: `${vinho}@${safra}` -> { key, wineKey, name, producer, vintage, qty, from, to, style, notify, addedAt, opened[] }
   scans: [], // rótulos escaneados: { id, scan, name, producer, type, grapes, country, region, vintage, rating, at }
   stats: { correct: 0, total: 0 },
   xplog: {}, // 'AAAA-MM-DD' -> XP ganho no dia (gráfico e ranking)
@@ -79,7 +82,7 @@ export const actions = {
   markRead(id) { if (!state.read[id]) set({ ...state, read: { ...state.read, [id]: 1 } }); },
 
   /** Fecha uma lição. results = [{ id, ok }] na ordem respondida (cada exercício conta uma vez: o 1º resultado). */
-  completeLesson(lessonId, results, { review = false } = {}) {
+  completeLesson(lessonId, results, { review = false, secs = 0 } = {}) {
     const s = structuredClone(state);
     const before = { xp: s.xp, level: levelOf(s.xp), title: titleOf(s.xp).index };
     const first = {};
@@ -149,7 +152,8 @@ export const actions = {
       s.streak.last = t;
       streakUp = true;
     }
-    if (s.daily !== t) { s.daily = t; s.chests++; chest++; }
+    // o antigo baú do dia virou a primeira missão diária
+    s.daily = t;
 
     // vistos, carimbos e selos (os selos podem depender uns dos outros: duas passadas)
     const marks = newlyEarnedMarks(s);
@@ -159,9 +163,15 @@ export const actions = {
     const badgeXp = badges.reduce((n, b) => n + (b.xp || 0), 0);
     if (badgeXp) lines.push({ label: `${badges.length} ${badges.length === 1 ? 'selo novo' : 'selos novos'}`, xp: badgeXp, kind: 'bonus' });
 
+    // missões: a lição conta mesmo sem passar (minutos e acertos); "lição" só quando passou
+    const qs = bumpQuests(s, { lessons: passed ? 1 : 0, xp: s.xp - before.xp, correct, perfect: perfect && ids.length && passed ? 1 : 0, secs, combo: bestCombo });
+    s.quests = qs.quests;
+    s.chests += qs.carry;
+    const quests = { moves: qs.moves, done: qs.done, month: qs.month };
+
     set(s);
     const after = { xp: s.xp, level: levelOf(s.xp), title: titleOf(s.xp).index };
-    return { lessonId, review, pct, correct, total: ids.length, perfect, passed, firstTime, bestCombo, lines, gained: s.xp - before.xp, before, after, unitCompleted, chest, marks, badges, streakUp, streak: s.streak.count };
+    return { quests, lessonId, review, pct, correct, total: ids.length, perfect, passed, firstTime, bestCombo, lines, gained: s.xp - before.xp, before, after, unitCompleted, chest, marks, badges, streakUp, streak: s.streak.count };
   },
 
   /** Registra um rótulo escaneado. Vinho novo na sua lista rende XP. */
@@ -186,6 +196,38 @@ export const actions = {
     set(s);
     return !!s.favs[entry.id];
   },
+  /** Adega: guarda (ou soma) garrafas de um vinho numa safra. entry = { key, wineKey, vintage, qty, from, to, ...ficha }. */
+  cellarAdd(entry) {
+    const s = structuredClone(state);
+    s.cellar ||= {};
+    const had = s.cellar[entry.key];
+    s.cellar[entry.key] = had
+      ? { ...had, ...entry, qty: (had.qty || 0) + entry.qty, addedAt: had.addedAt }
+      : { ...entry, addedAt: Date.now(), opened: [] };
+    set(s);
+    return s.cellar[entry.key];
+  },
+  cellarSetQty(key, qty) {
+    const s = structuredClone(state);
+    if (!s.cellar?.[key]) return;
+    s.cellar[key].qty = Math.max(0, qty);
+    set(s);
+  },
+  /** Abri uma garrafa: a quantidade cai e a abertura fica registrada (a degustação guiada vem na fatia 3). */
+  cellarOpen(key) {
+    const s = structuredClone(state);
+    const b = s.cellar?.[key];
+    if (!b || b.qty <= 0) return null;
+    b.qty -= 1;
+    b.opened = [...(b.opened || []), Date.now()].slice(-20);
+    set(s);
+    return b;
+  },
+  cellarRemove(key) {
+    const s = structuredClone(state);
+    if (s.cellar) delete s.cellar[key];
+    set(s);
+  },
   /** escolhe a trilha principal (a Escola ou um país) para a Trilha e o Início */
   setTrack(slug) {
     const focus = slug === SCHOOL ? null : slug;
@@ -204,11 +246,38 @@ export const actions = {
     set(s);
   },
 
-  openChest() {
-    if (state.chests <= 0) return null;
-    const loot = rollChest(state);
+  /** vira as missões para hoje (baú cheio que ficou de ontem vai para os guardados) */
+  syncQuests() {
+    const { q, carry } = rollQuests(state);
+    if (q === state.quests && !carry) return;
+    set({ ...structuredClone(state), quests: q, chests: state.chests + carry });
+  },
+
+  /** sorteia o conteúdo antes de abrir, para a tela mostrar a raridade do baú */
+  peekChest(src = { kind: 'stash' }) {
+    const floor = src.kind === 'month' ? 'legendary' : src.kind === 'quest' ? TIERS[src.tier]?.floor || 'common' : 'common';
+    return rollChest(state, Math.random, floor);
+  },
+
+  /** abre um baú: das missões do dia (quest), do mês (month) ou dos guardados (stash) */
+  openChest(loot, src = { kind: 'stash' }) {
+    const { q, carry } = rollQuests(state);
     const s = structuredClone(state);
-    s.chests--;
+    s.quests = structuredClone(q);
+    s.chests += carry;
+    if (src.kind === 'quest') {
+      const x = q.list.find(m => m.id === src.id);
+      if (!x || (q.prog[x.id] || 0) < x.goal || q.claimed[x.id]) return null;
+      s.quests.claimed[x.id] = 1;
+    } else if (src.kind === 'month') {
+      if (q.mpts < MONTH_GOAL || q.mclaimed) return null;
+      s.quests.mclaimed = true;
+    } else {
+      if (s.chests <= 0) return null;
+      s.chests--;
+    }
+    loot ||= rollChest(s);
+    loot = { ...loot, isNew: !s.cards[loot.wine] };
     s.cards[loot.wine] = (s.cards[loot.wine] || 0) + 1;
     s.xp += loot.xp;
     const badges = newlyEarnedBadges(s);

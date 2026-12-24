@@ -1,12 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { RARITY_PT, img, nameOf, wineBySlug, wineryBySlug } from '../game/content.js';
-import { actions, useGame } from '../game/store.js';
+import { RARITY_PT, nameOf, wineBySlug, wineryBySlug } from '../game/content.js';
+import { nextChest } from '../game/missions.js';
+import { actions, getState, useGame } from '../game/store.js';
+import { src as mascotSrc } from '../mascots/cast.js';
+import Crate, { CRATE } from '../ui/Crate.jsx';
 import { I } from '../ui/icons.jsx';
-import { BOUNCE, Confetti, EASE, Img, buzz, sfx } from '../ui/kit.jsx';
-import Bonbon from '../components/bonbon/Bonbon.jsx';
-import { EDITION, wineCard } from '../ui/packs.jsx';
-import { Mark } from '../ui/brand.jsx';
+import { BOUNCE, Confetti, EASE, buzz, sfx } from '../ui/kit.jsx';
+import PHOTOS from '../data/wine-photos.json';
 
 export const Bottle = ({ className }) => (
   <svg className={className} viewBox="0 0 60 150" aria-hidden="true">
@@ -19,13 +20,16 @@ export const Bottle = ({ className }) => (
 );
 
 /* carta de vinho em formato de ficha: usada no baú e na Adega */
+// cartas com foto de verdade da garrafa (recortada por scripts/cut-wine-photos.mjs)
+const HAS_PHOTO = new Set(PHOTOS);
+
 export function WineCard({ slug, count, onClick, big }) {
   const w = wineBySlug[slug];
   if (!w) return null;
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag className={`card white wcard rar-${w.rarity}` + (big ? ' big' : '')} onClick={onClick}>
-      <span className="wcard-pic"><Bottle /></span>
+      <span className={'wcard-pic' + (HAS_PHOTO.has(slug) ? ' photo' : '')}>{HAS_PHOTO.has(slug) ? <img src={`img/wines/${slug}.webp`} alt="" draggable={false} /> : <Bottle />}</span>
       <span className="grow wcard-body">
         <span className="row" style={{ justifyContent: 'space-between' }}><span className="chip rarchip"><I.premium /> {RARITY_PT[w.rarity]}</span>{count > 1 && <span className="label num" style={{ color: 'var(--outline)' }}>×{count}</span>}</span>
         <b className="h2">{w.name}</b>
@@ -36,94 +40,93 @@ export function WineCard({ slug, count, onClick, big }) {
   );
 }
 
-export default function Chest({ nav }) {
+const Spark = ({ x, y, s = 1, d = 0 }) => (
+  <svg className="spark" viewBox="0 0 20 20" style={{ left: x, top: y, width: 22 * s, animationDelay: `${d}s` }} aria-hidden="true">
+    <path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0Z" fill="#fff" />
+  </svg>
+);
+const SPARKS = [['18%', '30%', 1, 0], ['78%', '26%', 0.7, 0.6], ['84%', '52%', 1.2, 1.1], ['12%', '58%', 0.6, 0.3], ['70%', '68%', 0.9, 1.5], ['30%', '72%', 0.5, 0.9]];
+const HOST = { common: 'rolha', rare: 'uva', epic: 'taca', legendary: 'barril' };
+
+/* Abrir baú em tela cheia: raridade no topo, toque para abrir, tampa abre e a carta sai.
+   params.src: { kind: 'quest'|'month'|'stash', id?, tier?, title? }; sem src, abre o próximo da fila. */
+export default function Chest({ nav, src: given }) {
   const s = useGame();
-  const [taps, setTaps] = useState(0);
-  const [loot, setLoot] = useState(null);
+  const [src] = useState(() => given || nextChest(getState()));
+  const [loot, setLoot] = useState(() => (src ? actions.peekChest(src) : null));
+  const [stage, setStage] = useState('closed'); // closed | armed | open | loot
   const [boom, setBoom] = useState(0);
-  const [seen, setSeen] = useState(false);
-  const [pack, setPack] = useState(0);
-  // the pack is torn: the chest opens now and its wine goes on the card before the burst
-  const tear = () => {
-    if (loot) return;
-    const l = actions.openChest();
-    if (!l) return nav.pop();
-    sfx('chest');
-    buzz([20, 40, 80]);
-    setLoot(l);
-  };
+  const [won, setWon] = useState(null);
+  if (!src || !loot) return <div className="screen center gut"><p className="body">Nenhum baú para abrir agora.</p><button className="btn ghost" onClick={() => nav.pop()}>Voltar</button></div>;
+  // baú de missão tem a cor do nível da missão; o guardado mostra a raridade sorteada
+  const r = src.tier || loot.rarity;
+  const c = CRATE[r];
 
   const tap = () => {
-    if (loot) return;
-    const n = taps + 1;
-    setTaps(n);
-    buzz(15 * n);
-    if (n < 3) return sfx('stamp');
-    const l = actions.openChest();
+    if (stage === 'closed') { setStage('armed'); sfx('stamp'); buzz(20); return; }
+    if (stage !== 'armed') return;
+    const l = actions.openChest(loot, src);
     if (!l) return nav.pop();
+    setWon(l);
+    setStage('open');
     sfx('chest');
-    setLoot(l);
-    setTimeout(() => setBoom(b => b + 1), 250);
+    buzz([20, 40, 90]);
+    setTimeout(() => setBoom(b => b + 1), 200);
+    setTimeout(() => setStage('loot'), 1100);
   };
-  const w = loot && wineBySlug[loot.wine];
+  const more = nextChest(getState());
+  const next = () => {
+    sfx('tap');
+    if (more) return nav.replace('chest', { src: more }, { kind: 'fade' });
+    nav.pop();
+  };
+  const w = won && wineBySlug[won.wine];
 
   return (
-    <div className="screen chest">
-      <div className="paper rose" />
+    <div className={'screen chest2 r-' + r} style={{ '--cbg': c.bg }}>
       <Confetti fire={boom} />
       <header className="appbar centered">
         <button className="iconbtn" onClick={() => nav.pop()} aria-label="Fechar"><I.close /></button>
-        <div className="ttl"><small>Jornada Trovino</small><b>Baú da adega</b></div>
-        <span className="chip"><I.chest /> {s.chests}</span>
+        <div className="ttl"><small>{src.kind === 'quest' ? 'Baú da missão' : src.kind === 'month' ? 'Missão do mês' : 'Baú guardado'}</small><b>{src.title || 'Baú da adega'}</b></div>
+        <span style={{ width: 44 }} />
       </header>
 
-      <div className="scroll gut">
-        <AnimatePresence mode="wait">
-          {!seen ? (
-            <motion.div key={'pack' + pack} className="chest-pack" exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.3 }}>
-              <Bonbon items={[wineCard(loot?.wine, Bottle)]} edition={EDITION.chest} kind="Baú da adega" count="1 vinho" logo={<Mark size={96} light />}
-                again="Ver detalhes" onTear={tear} onDone={() => { setSeen(true); setBoom(b => b + 1); }} />
+      <AnimatePresence mode="wait">
+        {stage !== 'loot' ? (
+          <motion.button key="crate" className="c2-stage" onClick={tap} exit={{ opacity: 0, y: -30, transition: { duration: 0.25 } }} aria-label="Abrir o baú">
+            {SPARKS.map(([x, y, k, d], i) => <Spark key={i} x={x} y={y} s={k} d={d} />)}
+            <motion.b className="c2-rar" initial={{ opacity: 0, y: -16, scale: 0.8 }} animate={stage === 'open' ? { opacity: 0, y: -20, scale: 0.9 } : { opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.15 }}>{c.name}</motion.b>
+            <motion.div className="c2-crate" initial={{ y: -220, opacity: 0 }} animate={stage === 'armed' ? { y: 0, opacity: 1, rotate: [0, -6, 6, -4, 4, 0], scale: 1.06 } : { y: 0, opacity: 1, scale: stage === 'open' ? 1.1 : 1 }}
+              transition={stage === 'armed' ? { duration: 0.5 } : { type: 'spring', stiffness: 220, damping: 13 }}>
+              {stage === 'open' && <span className="c2-rays" />}
+              <Crate rarity={r} open={stage === 'open'} glow size={260} />
+              {stage === 'open' && (
+                <motion.span className="c2-pop" initial={{ y: 40, scale: 0.4, opacity: 0 }} animate={{ y: -120, scale: 1, opacity: 1 }} transition={{ delay: 0.15, duration: 0.7, ease: BOUNCE }}>
+                  <Bottle />
+                </motion.span>
+              )}
             </motion.div>
-          ) : !loot ? (
-            <motion.div key="closed" className="chest-closed" exit={{ opacity: 0, scale: 1.3, filter: 'blur(10px)' }} transition={{ duration: 0.3 }}>
-              <div className="t-reveal" style={{ textAlign: 'center', display: 'grid', gap: 8, justifyItems: 'center' }}>
-                <span className="chip wine"><I.premium /> Recompensa de expedição</span>
-                <h1 className="display">Toque para <em>abrir</em></h1>
-                <p className="body">Dentro há uma carta de vinho para a sua coleção.</p>
-              </div>
-              <motion.button className="chest-btn" onClick={tap} key={taps} initial={taps ? { rotate: -7, scale: 1 + taps * 0.06 } : { y: -160, opacity: 0 }} animate={taps ? { rotate: [-7, 7, -5, 4, 0], scale: 1 + taps * 0.05 } : { y: 0, opacity: 1 }} transition={taps ? { duration: 0.4 } : { type: 'spring', stiffness: 200, damping: 12 }} aria-label="Abrir o baú">
-                <span className="chest-rays" style={{ opacity: 0.2 + taps * 0.3 }} />
-                <Img src={img.chest(taps >= 2 ? 'epic' : 'rare')} alt="" />
-              </motion.button>
-              <div className="chest-pips">{[0, 1, 2].map(n => <i key={n} className={n < taps ? 'on' : ''} />)}</div>
+            <motion.span key={stage} className="c2-hint" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+              {stage === 'closed' ? 'Toque pra abrir!' : stage === 'armed' ? 'Toque de novo pra abrir!' : 'Abrindo…'}
+            </motion.span>
+          </motion.button>
+        ) : (
+          <motion.div key="loot" className="c2-loot gut" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+            <motion.img className="c2-host" src={mascotSrc(HOST[r], 'jump')} alt="" initial={{ y: 60, opacity: 0, rotate: -8 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 12 }} />
+            <motion.b className="c2-xp num" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.15, type: 'spring', stiffness: 380, damping: 12 }}>+{won.xp} XP</motion.b>
+            <h1 className="h1" style={{ textAlign: 'center' }}>{won.rarity !== r && src.tier ? `Sorte! Carta ${{ common: 'comum', rare: 'rara', epic: 'épica', legendary: 'lendária' }[won.rarity]}` : won.isNew ? 'Carta nova na adega!' : 'Carta repetida: vale em dobro!'}</h1>
+            <motion.div initial={{ rotateY: 90, scale: 0.7, y: 40 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.8, ease: BOUNCE }} style={{ perspective: 900, width: '100%' }}>
+              <WineCard slug={won.wine} big />
             </motion.div>
-          ) : (
-            <motion.div key="open" className="chest-open" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-              <div className="card flat chest-head t-reveal">
-                <span className="chip wine"><I.premium /> Recompensa de expedição</span>
-                <h1 className="h1">Baú aberto!</h1>
-                <p className="small muted">{loot.isNew ? 'Uma carta nova foi para a sua adega.' : 'Carta repetida: ela conta em dobro na sua adega.'}</p>
-              </div>
-              <motion.div initial={{ rotateY: 90, scale: 0.7, y: 40 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ duration: 0.8, ease: BOUNCE }} style={{ perspective: 900 }}>
-                <WineCard slug={loot.wine} big />
-              </motion.div>
-              {w.summary && <motion.p className="body" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.4, ease: EASE }}>{w.summary}</motion.p>}
-              <motion.div className="card flat spoils" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.4, ease: EASE }}>
-                <b className="h2">Espólios da conquista</b>
-                <div className="card white spoil"><span className="token"><I.bolt size={22} /></span><span className="grow"><b className="label" style={{ color: 'var(--ink)' }}>Bônus do baú</b><span className="small muted" style={{ display: 'block' }}>Prestígio de explorador</span></span><span className="chip gold">+{loot.xp} XP</span></div>
-                <div className="card white spoil"><span className="token plain"><I.cards size={22} /></span><span className="grow"><b className="label" style={{ color: 'var(--ink)' }}>Carta {RARITY_PT[loot.rarity].toLowerCase()}</b><span className="small muted" style={{ display: 'block' }}>{Object.keys(s.cards).length} cartas na adega</span></span><I.checkc size={22} style={{ color: 'var(--olive)' }} /></div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <div style={{ height: 20 }} />
-      </div>
+            {w?.summary && <motion.p className="body c2-sum" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.4, ease: EASE }}>{w.summary}</motion.p>}
+            <small className="c2-count">{Object.keys(s.cards).length} {Object.keys(s.cards).length === 1 ? 'carta' : 'cartas'} na sua adega · {RARITY_PT[won.rarity]}</small>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {loot && seen && (
-        <motion.div className="footbar gut" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
-          {s.chests > 0
-            ? <button className="btn" onClick={() => { setLoot(null); setTaps(0); setSeen(false); setPack(p => p + 1); sfx('tap'); }}>Abrir o próximo <I.arrow size={18} /></button>
-            : <button className="btn" onClick={() => nav.home()}>Guardar na adega e continuar <I.arrow size={18} /></button>}
+      {stage === 'loot' && (
+        <motion.div className="footbar gut" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+          <button className="btn" onClick={next}>{more ? <>Abrir o próximo baú <I.chest size={18} /></> : <>Continuar <I.arrow size={18} /></>}</button>
           <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.home('adega')}><I.cellar /> Ver minha adega</button>
         </motion.div>
       )}

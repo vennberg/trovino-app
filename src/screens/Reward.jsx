@@ -10,6 +10,9 @@ import { BOUNCE, Confetti, EASE, Img, PopNumber, Tube, buzz, sfx } from '../ui/k
 import Bonbon from '../components/bonbon/Bonbon.jsx';
 import { EDITION, badgeCard, markCard } from '../ui/packs.jsx';
 import { Mark as BrandMark } from '../ui/brand.jsx';
+import { CRATE } from '../ui/Crate.jsx';
+import { MONTH_GOAL, leftText, nextChest, rollQuests } from '../game/missions.js';
+import { MonthCard, QuestRow } from './Missions.jsx';
 
 const stepV = {
   initial: { opacity: 0, x: 8, filter: 'blur(3px)' },
@@ -180,6 +183,34 @@ function ChestStep({ count }) {
   );
 }
 
+/* depois de cada lição: quanto andou cada missão e quanto falta para o próximo baú */
+function Quests({ sum, state }) {
+  const { q } = rollQuests(state);
+  const moves = sum.quests?.moves || [];
+  const open = moves.filter(x => x.to < x.goal).sort((a, b) => (b.to / b.goal) - (a.to / a.goal))[0];
+  const done = sum.quests?.done || 0;
+  useEffect(() => {
+    const t = setTimeout(() => { if (done) { sfx('star', 2); buzz([20, 30, 60]); } else sfx('tick', 3); }, 900);
+    return () => clearTimeout(t);
+  }, []);
+  const m = sum.quests?.month || { from: q.mpts, to: q.mpts };
+  return (
+    <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
+      <div className="qwin t-reveal">
+        <span className="chip amber"><I.chest /> Missões do dia</span>
+        <h1 className="display qwin-t">{done ? <>{done} {done === 1 ? 'ponto' : 'pontos'} de <em>missão!</em></> : open ? <>{leftText(open, open.to)} pro <em>baú {CRATE[open.tier].name.toLowerCase()}</em></> : <>Missões <em>completas!</em></>}</h1>
+        {done > 0 && <p className="body">{done === 1 ? 'Um baú foi liberado.' : `${done} baús foram liberados.`} {open ? <>Próximo: <b>{leftText(open, open.to).toLowerCase()}</b> pro baú {CRATE[open.tier].name.toLowerCase()}.</> : 'Abra agora ou guarde para depois.'}</p>}
+      </div>
+      <div className="qcard">
+        {(moves.length ? moves : q.list.map(x => ({ ...x, from: q.prog[x.id] || 0, to: q.prog[x.id] || 0 }))).map((x, i) => (
+          <QuestRow key={x.id} x={x} from={x.from} to={x.to} ready={x.to >= x.goal && !q.claimed[x.id]} claimed={!!q.claimed[x.id]} delay={0.25 + i * 0.15} />
+        ))}
+      </div>
+      <MonthCard from={m.from} to={m.to} ready={m.to >= MONTH_GOAL && !q.mclaimed} claimed={q.mclaimed} delay={0.8} />
+    </motion.div>
+  );
+}
+
 function Pack({ sum, onDone }) {
   const items = useMemo(() => [...sum.marks.map(m => markCard(m, FallbackVisa)), ...sum.badges.map(badgeCard)].slice(0, 6), [sum]);
   const n = sum.marks.length + sum.badges.length;
@@ -198,7 +229,8 @@ export default function Reward({ nav, summary: sum }) {
     // selos, carimbos e vistos chegam num pacote para rasgar (Bonbon)
     if (sum.marks.length || sum.badges.length) out.push({ k: 'pack' });
     if (sum.after.title > sum.before.title) out.push({ k: 'title' });
-    if (sum.chest > 0) out.push({ k: 'chest' });
+    // sempre: quanto falta para o próximo baú (o baú da unidade entra na fila de baús)
+    out.push({ k: 'quests' });
     return out;
   }, [sum]);
   const [i, setI] = useState(0);
@@ -222,7 +254,8 @@ export default function Reward({ nav, summary: sum }) {
     if (sameUnitNext) return nav.replace('lesson', { lessonId: nx.lesson.id }, { kind: 'pour' });
     nav.pop();
   };
-  const label = !last ? (i === 0 && steps.length > 1 ? 'Resgatar recompensas' : 'Continuar') : step.k === 'chest' ? 'Abrir o baú' : sum.review ? 'Voltar ao caderno' : !sum.passed ? 'Tentar de novo' : sameUnitNext ? 'Próxima lição' : 'Continuar a jornada';
+  const waiting = step.k === 'quests' ? nextChest(s) : null;
+  const label = !last ? (i === 0 && steps.length > 2 ? 'Resgatar recompensas' : 'Continuar') : waiting ? 'Abrir baú' : sum.review ? 'Voltar ao caderno' : !sum.passed ? 'Tentar de novo' : sameUnitNext ? 'Próxima lição' : 'Continuar a jornada';
 
   return (
     <div className="screen reward">
@@ -241,6 +274,7 @@ export default function Reward({ nav, summary: sum }) {
           {step.k === 'pack' && <Pack key="pack" sum={sum} onDone={() => setI(i + 1 < steps.length ? i + 1 : i)} />}
           {step.k === 'title' && <TitleUp key="title" sum={sum} profile={s.profile} />}
           {step.k === 'chest' && <ChestStep key="chest" count={s.chests} />}
+          {step.k === 'quests' && <Quests key="quests" sum={sum} state={s} />}
         </AnimatePresence>
       </div>
       <div className="footbar gut">
@@ -248,11 +282,11 @@ export default function Reward({ nav, summary: sum }) {
         <button className="btn" onClick={e => {
           sfx('tap');
           if (!last) return setI(i + 1);
-          if (step.k === 'chest') return nav.replace('chest', { after: true }, { kind: 'iris', event: e });
+          if (waiting) return nav.replace('chest', { src: waiting }, { kind: 'iris', event: e });
           finish();
-        }}>{label} <I.arrow size={18} /></button>
-        {last && step.k === 'chest' && <button className="btn tonal" style={{ marginTop: 10 }} onClick={finish}>Guardar para depois</button>}
-        {last && sameUnitNext && step.k !== 'chest' && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.map /> Voltar ao mapa</button>}
+        }}>{label} {waiting ? <I.chest size={18} /> : <I.arrow size={18} />}</button>
+        {last && waiting && <button className="btn tonal" style={{ marginTop: 10 }} onClick={finish}>Guardar para depois</button>}
+        {last && sameUnitNext && !waiting && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.map /> Voltar ao mapa</button>}
         {last && !sum.passed && <button className="btn tonal" style={{ marginTop: 10 }} onClick={() => nav.pop()}><I.map /> Tentar mais tarde</button>}
       </div>
     </div>

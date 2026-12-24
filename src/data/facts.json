@@ -1,0 +1,13 @@
+{
+  "_doc": "Curiosidades extras do Barrica, escritas para a v1.2 e listadas em docs/revisao-conteudo-v12.md para revisão de especialista. O resto das curiosidades sai do conteúdo curado do game.json (origem e resumo de uvas, regiões, países e vinícolas).",
+  "grapes": {
+    "malbec": ["Na terra natal, Cahors, no sudoeste da França, a Malbec atende por outro nome: Côt."],
+    "cabernet_sauvignon": ["Ela é filha de um cruzamento natural entre a Cabernet Franc e a Sauvignon Blanc, descoberto por exames de DNA nos anos 1990."],
+    "sauvignon_blanc": ["Junto com a Cabernet Franc, ela é mãe da Cabernet Sauvignon, a tinta mais famosa do mundo."],
+    "syrah": ["Na Austrália, a Syrah atende por Shiraz, e é a uva mais plantada do país."],
+    "tannat": ["No Uruguai, a Tannat virou a uva-símbolo do país."],
+    "chardonnay": ["É uma das três uvas principais do Champagne, ao lado da Pinot Noir e da Pinot Meunier."],
+    "chenin_blanc": ["Na África do Sul, onde é muito plantada, a Chenin Blanc é chamada de Steen."],
+    "pinot_noir": ["É uma das uvas principais do Champagne: com a casca tirada logo, uma uva tinta vira espumante branco."]
+  }
+}
