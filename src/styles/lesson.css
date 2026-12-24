@@ -131,7 +131,10 @@
 
 /* ---------- mapa ---------- */
 .tapmap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--deckle); box-shadow: 0 0 0 5px #fff, 0 0 0 6px var(--deckle), var(--sh-2); margin: 4px 6px; }
-.tapmap > img { display: block; width: 100%; }
+/* a janela corta a sobra de baixo da arte e encolhe para o mapa caber na tela sem rolar */
+.tapmap { width: clamp(270px, calc((100dvh - 330px) * 0.66), calc(100% - 12px)); aspect-ratio: 1000 / 1510; margin: 4px auto; }
+.tapmap-in { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1000 / 1768; }
+.tapmap-in > img { display: block; width: 100%; height: 100%; }
 .tspot { appearance: none; border: 0; background: none; cursor: pointer; position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; display: grid; place-items: center; }
 .tspot .halo { inset: 10px; }
 .tspot .core { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--wine); box-shadow: 0 3px 0 var(--wine-deep), 0 0 0 3px #fdf9f0, 0 6px 10px rgba(37, 29, 26, 0.4); }

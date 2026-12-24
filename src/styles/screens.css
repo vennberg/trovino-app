@@ -172,8 +172,8 @@
 /* ============ país ============ */
 .maphead { height: 250px; overflow: hidden; border-radius: 16px; padding: 0; }
 .maphead img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; }
-.maphead-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(253, 249, 240, 0) 30%, rgba(253, 249, 240, 0.92) 78%, #fdf9f0 100%); }
-.maphead-tag { position: absolute; left: 10px; top: 10px; background: rgba(253, 249, 240, 0.94); }
+.maphead-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(253, 249, 240, 0) 45%, rgba(253, 249, 240, 0.92) 80%, #fdf9f0 100%); }
+.maphead .chip.maphead-tag { position: absolute; left: 10px; top: 10px; background: rgba(253, 249, 240, 0.94); }
 .maphead-foot { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; align-items: flex-end; gap: 10px; }
 .maphead-prog { flex: none; display: grid; justify-items: end; padding: 6px 10px; border-radius: 8px; background: #fff; box-shadow: var(--sh-1); }
 .maphead-prog small { font: 700 9px var(--label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-ink); }
@@ -576,3 +576,8 @@ button.pref { cursor: pointer; }
 @keyframes gl-drift { from { transform: translateX(0); } to { transform: translateX(150%); } }
 @keyframes gl-fly { 0% { left: 105%; transform: translateY(10px); } 50% { transform: translateY(-6px); } 100% { left: -30%; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .gl-ball, .gl-boat, .gl-cloud, .gl-plane, .gl-plane img, .gl-soon img { animation: none; } .gl-plane { left: 70%; } }
+
+/* nome da zona por cima do mapa ilustrado (MapNames) */
+.mapname { position: absolute; transform: translate(-50%, -50%); padding: 4px 9px; border-radius: 99px; font: 700 11.5px/1 var(--label); white-space: nowrap; color: var(--ink); background: rgba(255, 255, 255, 0.92); box-shadow: 0 2px 6px rgba(37, 29, 26, 0.14); pointer-events: none; }
+.mapname.beside { transform: translate(0, -50%); }
+.mapname.beside.left { transform: translate(-100%, -50%); }

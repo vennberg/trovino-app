@@ -1,6 +1,8 @@
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { aromaBySlug, img, nameOf } from '../game/content.js';
+import { placeOn } from '../game/mapas.js';
+import MapNames from '../components/MapNames';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, buzz, sfx } from '../ui/kit.jsx';
 
@@ -352,7 +354,9 @@ function AromaWheel({ ex, phase, register }) {
 
 /* ---------- tocar no mapa ---------- */
 function MapTap({ ex, phase, submit, register }) {
-  const { map, hasSpots, target, options, maxAttempts } = ex.p;
+  const { map, target, maxAttempts } = ex.p;
+  const options = ex.p.options.map(o => { const z = placeOn(map, o.slug); return z ? { ...o, x: z.x, y: z.y } : { ...o, x: null, y: null }; });
+  const hasSpots = options.every(o => o.x != null);
   const [tries, setTries] = useState([]);
   const [hit, setHit] = useState(false);
   const targetName = options.find(o => o.slug === target)?.name;
@@ -376,17 +380,20 @@ function MapTap({ ex, phase, submit, register }) {
     <>
       <Prompt>{ex.prompt}</Prompt>
       <motion.div className="tapmap" initial={{ opacity: 0, scale: 0.94, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.6, ease: EASE }}>
-        <Img src={img.map(map)} alt="Mapa" />
-        {options.map((o, i) => {
-          const st = o.slug === target && done ? ' ok' : tries.includes(o.slug) ? ' no t-shake' : '';
-          return (
-            <motion.button key={o.slug} className={'tspot' + st} style={{ left: `${o.x}%`, top: `${o.y}%` }} onClick={() => tap(o.slug)} disabled={done}
-              initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3 + i * 0.08, type: 'spring', stiffness: 400, damping: 16 }} aria-label={o.name}>
-              {!done && <i className="halo" />}
-              <span className="core">{o.slug === target && done ? <I.check size={16} /> : tries.includes(o.slug) ? <I.x size={15} /> : null}</span>
-            </motion.button>
-          );
-        })}
+        <div className="tapmap-in">
+          <Img src={img.map(map)} alt="Mapa" />
+          <MapNames map={map} />
+          {options.map((o, i) => {
+            const st = o.slug === target && done ? ' ok' : tries.includes(o.slug) ? ' no t-shake' : '';
+            return (
+              <motion.button key={o.slug} className={'tspot' + st} style={{ left: `${o.x}%`, top: `${o.y}%` }} onClick={() => tap(o.slug)} disabled={done}
+                initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3 + i * 0.08, type: 'spring', stiffness: 400, damping: 16 }} aria-label={o.name}>
+                {!done && <i className="halo" />}
+                <span className="core">{o.slug === target && done ? <I.check size={16} /> : tries.includes(o.slug) ? <I.x size={15} /> : null}</span>
+              </motion.button>
+            );
+          })}
+        </div>
       </motion.div>
       <p className={'hint' + (tries.length ? ' warn' : '')}>{tries.length ? `Tentativa ${Math.min(tries.length + 1, maxAttempts)} de ${maxAttempts}` : 'Toque no ponto certo do mapa.'}</p>
     </>
