@@ -3,13 +3,14 @@
 # - As lições da Escola são reescritas a partir de scripts/caminho/etapa*.py. Os ids das unidades e lições
 #   continuam os mesmos (o progresso de quem já joga vale); os ids das perguntas são novos (cx_<lição>_<n>).
 # - As provas (ev_basico, ev_diploma) só repetem perguntas que já apareceram nas lições.
-# - Países: ordem do mais leve ao mais técnico, nível (1 a 3) e um selo por desafio.
+# - Países: lições reescritas a partir de scripts/caminho/paises_*.py, ordem do mais leve ao mais técnico,
+#   nível (1 a 3) e um selo por desafio. A prova do passaporte também só repete perguntas das lições.
 # Revisão de especialista: docs/revisao-conteudo-caminho.md (gerado aqui).
 import copy, json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts/caminho'))
 sys.dont_write_bytecode = True
-import etapa1, etapa2, etapa4, etapa5, etapa6
+import etapa1, etapa2, etapa4, etapa5, etapa6, paises_ar, paises_br, paises_cl
 
 P = ROOT / 'src/data/game.json'
 G = json.loads(P.read_text())
@@ -30,7 +31,6 @@ NIVEL = {  # 1 leve, 2 médio, 3 expert
   'brsd_unit_vinhos_de_inverno': 2, 'brtc_unit_brasil_na_taca': 3,
   'clcg_unit_colchagua_carmenere': 1, 'clmp_unit_maipo': 2, 'clcb_unit_casablanca_costa_fria': 2, 'clit_unit_itata_vinhas_velhas': 3, 'cltc_unit_chile_na_taca': 3,
 }
-TITULOS = {'ar_u03': 'Solos de Mendoza', 'ar_u04': 'O clima argentino', 'ar_u05': 'Altitude: a escada dos Andes', 'ar_u06': 'Terroir argentino'}
 SELO_NOVO = {  # desafios que ainda não tinham selo próprio
   'ar_u07': 'Fã do Malbec', 'ar_u03': 'Geólogo de Mendoza', 'ar_u04': 'Meteorologista dos Andes', 'ar_u05': 'Escalador dos Andes', 'ar_u06': 'Mestre do terroir', 'ar_u11': 'Argentina na taça',
   'brsd_unit_vinhos_de_inverno': 'Colheita de inverno', 'brtc_unit_brasil_na_taca': 'Brasil na taça', 'cltc_unit_chile_na_taca': 'Chile na taça',
@@ -41,12 +41,15 @@ DIPLOMA = [('ev_u16_l3', 6), ('ev_u09_l1', 4), ('ar10_lesson_structure', 4), ('a
            ('ar9_lesson_inox_oak', 2), ('ev_u05_l1', 3), ('ev_u04_l1', 5), ('ev_u04_l2', 2), ('ev_u13_l1', 1), ('ev_u15_l2', 3)]
 
 # ---------- Escola ----------
-novas = {u['code']: u for m in (etapa1, etapa2, etapa4, etapa5, etapa6) for u in m.UNIDADES}
+PAISES = (paises_ar, paises_br, paises_cl)
+novas = {u['code']: u for m in (etapa1, etapa2, etapa4, etapa5, etapa6, *PAISES) for u in m.UNIDADES}
 for u in novas.values():
     for l in u['lessons']:
         for n, q in enumerate(l['exercises'], 1):
             l['exercises'][n - 1] = {'id': f'cx_{l["id"]}_{n}', **{k: q[k] for k in ('type', 'prompt', 'explanation', 'p', 'refs')}}
             q['refs'][:] = list(dict.fromkeys(q['refs']))
+            if q['type'] == 'map_tap':
+                for o in q['p']['options']: o['name'] = G['names'][o['slug']]
 ex = {q['id']: q for u in novas.values() for l in u['lessons'] for q in l['exercises']}
 def prova(id, titulo, objetivo, minutos, xp, linhas, itens):
     qs = []
@@ -73,8 +76,19 @@ for c in [c['slug'] for c in G['countries']]:
     us.sort(key=lambda u: ordem.index(u['code']))
     for u in us:
         u['level'] = NIVEL[u['code']]
-        u['title'] = TITULOS.get(u['code'], u['title'])
+        if u['code'] not in novas: continue
+        n = novas[u['code']]
+        antes = {l['id']: l for l in u['lessons']}
+        core = [l['id'] for l in u['lessons'] if l['kind'] == 'core']
+        assert [l['id'] for l in n['lessons']] == core, f'lições mudaram em {u["code"]}'
+        for l in n['lessons']: l.update(minutes=antes[l['id']]['minutes'], xp=antes[l['id']]['xp'])
+        u.update({k: n[k] for k in ('title', 'summary', 'host')}, lessons=n['lessons'] + [l for l in u['lessons'] if l['kind'] != 'core'])
     paises += us
+for m in PAISES:
+    id, itens, linhas = m.PASSAPORTE
+    u, i = next((u, i) for u in paises for i, l in enumerate(u['lessons']) if l['id'] == id)
+    l = u['lessons'][i]
+    u['lessons'][i] = {**prova(id, l['title'], 'Vinte perguntas do que você viu nos desafios deste país. Acerte 80% ou mais para carimbar o passaporte.', l['minutes'], l['xp'], linhas, itens)}
 
 G['badges'] = [b for b in G['badges'] if not b['id'].startswith(('badge_stage_', 'badge_challenge_')) and b['id'] != 'badge_country_ar_explorer']
 completo = lambda code: {'op': '>=', 'scope': {'unit': code}, 'value': 100, 'metric': 'lesson_completion_pct'}
@@ -104,12 +118,12 @@ for u in G['units']:
         for q in l['exercises']:
             if q['id'] in vistos: erros.append(f'id repetido {q["id"]}')
             vistos.add(q['id'])
-            if u['country'] != 'escola': continue
+            if u['code'] not in novas: continue
             for r in q['refs']:
                 if r not in refs_ok: erros.append(f'{q["id"]}: ref desconhecida {r}')
                 conta[r] = conta.get(r, 0) + (l['kind'] == 'core')
             p = q['p']
-            if q['type'] in ('multiple_choice', 'pairing_choice'):
+            if q['type'] in ('multiple_choice', 'pairing_choice', 'label_identify'):
                 ts = [len(o['text']) for o in p['options']]
                 if len({o['text'] for o in p['options']}) != len(ts): erros.append(f'{q["id"]}: opções iguais')
                 total += 1; longas += ts[0] > max(ts[1:]) + 3
@@ -117,9 +131,8 @@ for u in G['units']:
             if q['type'] == 'aroma_wheel':
                 for r in p['distractor_aroma_slugs']:
                     if r not in refs_ok: erros.append(f'{q["id"]}: aroma {r}')
-escola_codes = {u['code'] for u in escola}
 for c in G['concepts']:
-    if c['unit'] in escola_codes and conta.get(c['slug'], 0) < 2: erros.append(f'conceito com menos de 2 perguntas: {c["slug"]}')
+    if c['unit'] in novas and conta.get(c['slug'], 0) < 2: erros.append(f'conceito com menos de 2 perguntas: {c["slug"]}')
 print(f'{len(vistos)} perguntas; resposta certa é a mais longa em {longas}/{total} ({100 * longas // total}%)')
 if erros: sys.exit('\n'.join(erros))
 
@@ -130,22 +143,29 @@ def resposta(q):
     if q['type'] == 'fill_blank': return p['text'].replace('___', f'**{p["blanks"][0]["accept"][0]}**')
     if q['type'] == 'match_pairs': return '; '.join(f'{a["left"]["text"]} = {a["right"]["text"]}' for a in p['pairs'])
     if q['type'] == 'ordering': return ' > '.join(i['text'] for i in p['items'])
+    if q['type'] == 'map_tap': return G['names'][p['target']]
     if q['type'] == 'aroma_wheel': return ', '.join(G['names'][a] for a in p['target_aroma_slugs'])
     return p['options'][0]['text']
-md = ['# Revisão de especialista: caminho novo da Escola do Vinho', '', 'Gerado por `scripts/build-caminho.py`. Cada linha traz a pergunta, a resposta certa e a explicação que o jogador lê.',
+md = ['# Revisão de especialista: Escola do Vinho e Desafios', '', 'Gerado por `scripts/build-caminho.py`. Cada linha traz a pergunta, a resposta certa e a explicação que o jogador lê.',
       'As frases são simplificadas de propósito ("tende a", "costuma"). O que interessa marcar é o que está **errado**, não o que está incompleto.', '',
       '## Olhar com mais atenção', '',
       '- Temperaturas e prazos: branco e espumante gelados, tinto uns 20 minutos na geladeira, vinho aberto de 3 a 5 dias.', '- Queda de cerca de 6 graus a cada mil metros de altura.',
       '- Fortificados entre 15% e 22% de álcool.', '- "Suave" como doce no rótulo brasileiro e "brut" como seco.', '- Saúde: sulfitos, asma e dor de cabeça (Etapa 6, "E a dor de cabeça?").',
-      '- Harmonizações brasileiras: feijoada, moqueca, pão de queijo, brigadeiro.', '- Bonarda e Syrah como próximas do Malbec; Carménère como próxima da Merlot.', '']
-porcod = {u['code']: u for u in escola}
-for st in stages:
-    md += [f'## Etapa {st["n"]}: {st["title"]}', '']
-    for c in st['units']:
+      '- Harmonizações brasileiras: feijoada, moqueca, pão de queijo, brigadeiro.', '- Bonarda e Syrah como próximas do Malbec; Carménère como próxima da Merlot.',
+      '- Desafios: porcentagens de rótulo (75% no Chile, 85% na Campanha), datas de fundação e "a mais antiga", "a primeira", "a mais plantada".',
+      '- Desafios: argila com vinho mais encorpado, pedra com vinho mais fresco, e a acidez como origem da sensação "mineral".', '']
+porcod = {u['code']: u for u in G['units']}
+def ficha(q): return ''.join(f'\n   - Rótulo: {" · ".join(v for v in q["p"]["label"].values() if isinstance(v, str) and v != "generic_illustrated")}') if q['type'] == 'label_identify' else ''
+blocos = [(f'Etapa {st["n"]}: {st["title"]}', st['units']) for st in stages]
+blocos += [(f'Desafios: {c["name"]}', [u['code'] for u in paises if u['country'] == c['slug'] and u['code'] in novas]) for c in G['countries']]
+for titulo, codes in blocos:
+    if not codes: continue
+    md += [f'## {titulo}', '']
+    for c in codes:
         for l in porcod[c]['lessons']:
             if l['kind'] != 'core': continue
             md += [f'### {porcod[c]["title"]} · {l["title"]}', '']
-            for n, q in enumerate(l['exercises'], 1): md.append(f'{n}. {q["prompt"]} **R:** {resposta(q)}. _{q["explanation"]}_')
+            for n, q in enumerate(l['exercises'], 1): md.append(f'{n}. {q["prompt"]} **R:** {resposta(q)}. _{q["explanation"]}_{ficha(q)}')
             md.append('')
 (ROOT / 'docs/revisao-conteudo-caminho.md').write_text('\n'.join(md))
 P.write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))

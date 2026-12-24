@@ -1,4 +1,4 @@
-# Revisão de especialista: caminho novo da Escola do Vinho
+# Revisão de especialista: Escola do Vinho e Desafios
 
 Gerado por `scripts/build-caminho.py`. Cada linha traz a pergunta, a resposta certa e a explicação que o jogador lê.
 As frases são simplificadas de propósito ("tende a", "costuma"). O que interessa marcar é o que está **errado**, não o que está incompleto.
@@ -12,6 +12,8 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 - Saúde: sulfitos, asma e dor de cabeça (Etapa 6, "E a dor de cabeça?").
 - Harmonizações brasileiras: feijoada, moqueca, pão de queijo, brigadeiro.
 - Bonarda e Syrah como próximas do Malbec; Carménère como próxima da Merlot.
+- Desafios: porcentagens de rótulo (75% no Chile, 85% na Campanha), datas de fundação e "a mais antiga", "a primeira", "a mais plantada".
+- Desafios: argila com vinho mais encorpado, pedra com vinho mais fresco, e a acidez como origem da sensação "mineral".
 
 ## Etapa 1: Escolher e pedir
 
@@ -483,3 +485,550 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 4. "Ganhei um tinto forte e novo. Está muito áspero!" **R:** Decantar e servir com carne. _Ar e proteína amaciam o tanino._
 5. "Qual destes deve ser mais fresco: do alto da serra ou do vale quente?" **R:** Do alto da serra. _Altura traz frio, frio guarda acidez._
 6. "Só tenho 60 reais. Dá para tomar algo bom?" **R:** Dá: procure uva e estilo de que você gosta. _Gosto conhecido vale mais que etiqueta. Belo conselho!_
+
+## Desafios: Argentina
+
+### Por que o Malbec é argentino · De onde veio o Malbec
+
+1. Você pede um Malbec. De que país ele costuma vir? **R:** Argentina. _É a uva mais famosa de lá. Mas ela não nasceu na Argentina!_
+2. O Malbec é imigrante. Onde ele nasceu? **R:** Na França. _Numa região chamada Cahors. Depois cruzou o oceano._
+3. Em Cahors, o vinho era tão escuro que ganhou um apelido. Qual? **R:** Vinho negro. _Era escuro e forte, famoso já na Idade Média._
+4. Na Argentina, a uva encontrou muito sol. O vinho ficou... **R:** Mais macio e frutado. _Mesma uva, outro lugar, outro vinho._
+5. O Malbec chegou a Mendoza em 1853. Ela fica no meio do mapa, ao pé da montanha. Toque lá. **R:** Mendoza. _De cada dez pés de Malbec da Argentina, oito estão em Mendoza._
+6. Do mais antigo ao mais recente. **R:** Malbec na França > Malbec chega a Mendoza > Malbec famoso no mundo. _Tem até festa: o dia do Malbec é 17 de abril._
+
+### Por que o Malbec é argentino · A praga que mudou o mapa
+
+1. Uma planta fica doente pela raiz. O que acontece? **R:** Enfraquece e pode morrer. _Foi o que houve com as videiras da Europa no século 19._
+2. Quem atacava as raízes era quase invisível. O que era? **R:** Um inseto. _O nome dele é filoxera. Veio de navio, da América do Norte._
+3. Complete a frase. **R:** O inseto que atacou os vinhedos da Europa se chama **filoxera**.. _Na França, ele destruiu boa parte dos vinhedos. O Malbec quase sumiu de lá._
+4. Quando a praga apareceu na França, o Malbec já morava na Argentina. Que sorte foi essa? **R:** A uva estava salva longe dali. _Ele chegou a Mendoza dez anos antes de a praga aparecer na França._
+5. Como a Europa salvou seus vinhedos? **R:** Usando raízes mais fortes. _Raiz de videira americana embaixo, uva europeia em cima._
+6. Verdadeiro ou falso: na Patagônia ainda há videiras antigas que crescem na própria raiz. **R:** Verdadeiro. _As da Bodega Chacra são de 1932. O Chile também escapou da praga._
+
+### Por que o Malbec é argentino · A aposta na montanha
+
+1. A Argentina fazia muito vinho simples, para beber em casa. O que faltava para conquistar o mundo? **R:** Mais qualidade. _A virada veio nos anos 1990._
+2. Nicolás Catena quis plantar Malbec bem no alto da montanha. O que disseram? **R:** Que era frio demais. _Quanto mais alto, mais frio. Ele teimou e plantou._
+3. Deu certo! O que o ar frio da montanha deu ao vinho? **R:** Frescor. _Fruta madura do sol, frescor do frio. Essa dupla fez fama._
+4. Leia o rótulo. Quem fez este vinho? **R:** Catena Zapata. _Malbec é a uva. Gualtallary é o lugar, lá no alto de Mendoza._
+   - Rótulo: Catena Zapata · Adrianna Vineyard · Malbec · Gualtallary, Valle de Uco
+5. Verdadeiro ou falso: um bom vinho depende também das escolhas de quem faz. **R:** Verdadeiro. _Menos uva por planta, tanque limpo, barril bom. Foi assim que a Argentina mudou de nível._
+6. Do mais antigo ao mais recente. **R:** A uva chega da França > Vinho simples do dia a dia > Malbec da montanha faz fama. _Pronto: você já conta essa história na mesa._
+
+### San Juan: sol, vento e Syrah · Chegando a San Juan
+
+1. San Juan tem muito sol e quase nenhuma chuva. Que tinto você espera? **R:** Maduro e encorpado. _Sol forte deixa a uva madura. É a segunda maior terra de vinho da Argentina._
+2. San Juan tem vales baixos e vales altos. Onde é mais fresco? **R:** Nos altos. _De baixo para cima: Tulum, Zonda e Pedernal._
+3. O vale mais alto dos três é Pedernal, embaixo no mapa. Toque nele. **R:** Vale de Pedernal. _Fica protegido por uma serra, a uns 1.300 metros._
+4. Do vale mais baixo ao mais alto. **R:** Tulum > Zonda > Pedernal. _Embaixo, fruta bem madura. Em cima, mais frescor._
+5. O rótulo diz "Valle del Pedernal". O que isso conta? **R:** De onde veio a uva. _É um nome protegido, a Indicação Geográfica. Tulum e Zonda também têm a sua._
+6. Por que proteger o nome de um lugar? **R:** Para só usar quem é de lá. _Assim você sabe que a origem é verdadeira._
+
+### San Juan: sol, vento e Syrah · Syrah, a uva da pimenta
+
+1. Uma fruta cresce com sol o ano todo. Ela fica... **R:** Madura e doce. _A Syrah adora esse calor. É a tinta que fez a fama de San Juan._
+2. A Syrah tem cheiro de um tempero que vai no moedor. Qual? **R:** Pimenta-do-reino. _É a marca registrada dela._
+3. Pimenta, fruta escura, flor. Escolha 3 aromas da Syrah. **R:** Pimenta-do-reino, Amora, Violeta, Chocolate. _Maçã verde, grama e cítricos são coisa de vinho branco._
+4. Na Austrália, a mesma uva muda de nome no rótulo. Qual é? **R:** Shiraz. _Syrah e Shiraz: uma uva, dois nomes._
+5. A uva mais plantada de San Juan se chama Cereza e quase não aparece no rótulo. Ela vira... **R:** Suco de uva. _Coadjuvante de luxo: trabalha muito e ninguém vê._
+6. Ligue a uva ao que ela vira. **R:** Syrah = Tinto com pimenta; Cereza = Suco de uva. _Fácil, né? Cada uma no seu papel._
+
+### San Juan: sol, vento e Syrah · O vento quente
+
+1. Um vento quente e muito seco desce da montanha. Para o vinhedo, ele... **R:** Castiga e resseca. _Parece um secador de cabelo ligado. O nome dele é Zonda._
+2. Complete a frase. **R:** O vento quente de San Juan se chama **Zonda**.. _Em poucas horas ele esquenta tudo._
+3. O chão de Pedernal já foi fundo de mar, há milhões de anos. O que sobrou? **R:** Uma pedra clara, o calcário. _Calcário é parente do giz. Ele deixa a água escorrer, e a videira gosta._
+4. Leia o rótulo. Quem fez este vinho? **R:** Pyros. _"Single Vineyard" quer dizer que as uvas vieram de um vinhedo só._
+   - Rótulo: Pyros · Single Vineyard · Malbec · Valle del Pedernal
+5. A Syrah tem fruta madura e tempero. Qual prato acompanha? **R:** Cordeiro assado. _Prato saboroso pede tinto com personalidade._
+6. Ligue o nome ao que ele é. **R:** Las Moras = Vinícola; Syrah = Uva; Zonda = Vento. _Outra vinícola conhecida de lá é a Graffigna. Em espanhol, vinícola é "bodega"._
+
+### Salta: Torrontés nas nuvens · Subindo a montanha
+
+1. Salta fica no norte quente da Argentina. Como fazer vinho fresco ali? **R:** Plantando no alto. _Quanto mais alto, mais frio. A montanha é a geladeira de Salta._
+2. Cafayate é a cidade do vinho mais famosa de Salta, a última do mapa, embaixo. Toque nela. **R:** Cafayate. _Subindo de lá você passa por San Carlos e chega a Molinos, cada vez mais alto._
+3. De Cafayate até Molinos, a estrada só sobe. A noite em Molinos é... **R:** Mais fria. _Ali fica a Bodega Colomé. E ela tem um vinhedo ainda mais alto, o Altura Máxima!_
+4. Do vinhedo mais baixo ao mais alto. **R:** Cafayate > Molinos > Altura Máxima. _O último passa dos 3 mil metros. Quase dá para tocar nas nuvens!_
+5. Verdadeiro ou falso: alguns vinhedos de Salta estão entre os mais altos do mundo. **R:** Verdadeiro. _Mais altos que qualquer montanha do Brasil!_
+6. O rótulo diz "Valles Calchaquíes". Isso é... **R:** Um lugar. _São os vales altos do norte. Outro nome comum nos rótulos é "Valle de Cafayate"._
+
+### Salta: Torrontés nas nuvens · Um branco com cheiro de flor
+
+1. Você cheira um vinho e lembra de jasmim. Que aroma é esse? **R:** De flor. _É a marca do Torrontés, a uva branca de Salta._
+2. Flor, limão, fruta branca. Escolha 3 aromas do Torrontés. **R:** Jasmim, Flor de laranjeira, Cítricos, Fruta branca. _Ameixa, chocolate e pimenta são coisa de tinto._
+3. Verdadeiro ou falso: o Torrontés tem cheiro de doce, mas costuma ser seco. **R:** Verdadeiro. _O nariz engana! Perfume não é açúcar._
+4. De quem o Torrontés herdou tanto perfume? **R:** Da uva Moscatel. _A Moscatel é da família. Perfume de berço!_
+5. Salta também faz um tinto com muito tanino, aquilo que seca a boca. Qual é a uva? **R:** Tannat. _O nome já entrega: tanino, Tannat._
+6. Ligue a uva ao vinho. **R:** Torrontés = Branco perfumado; Tannat = Tinto potente. _Uma é flor, a outra é músculo._
+
+### Salta: Torrontés nas nuvens · Vinho no deserto
+
+1. Em Cafayate quase não chove, como num deserto. Como a videira bebe água? **R:** O produtor rega. _Regar o vinhedo se chama irrigação. Lá, sem ela, não há uva._
+2. O chão dali tem muita areia. A água da rega... **R:** Escorre rápido. _Raiz seca é raiz feliz. A videira odeia ficar encharcada._
+3. Torrontés é fresco e perfumado. Qual petisco argentino combina? **R:** Empanadas. _É a dupla clássica do norte da Argentina._
+4. Leia o rótulo. Qual é a uva? **R:** Tannat. _Colomé é quem fez. Molinos é o lugar._
+   - Rótulo: Colomé · Lote Especial · Finca Colomé · Tannat · Molinos, Salta
+5. A Colomé faz vinho desde 1831. Na Argentina, ela é... **R:** A mais antiga em atividade. _Quase dois séculos sem parar._
+6. Ligue o nome ao que ele é. **R:** El Esteco = Vinícola; Torrontés = Uva; Cafayate = Cidade. _Em Cafayate também fica a Piattelli, outra vinícola para lembrar._
+
+### Patagônia: vento, frio e Pinot Noir · Rumo ao sul
+
+1. A Patagônia fica bem ao sul, perto do gelo. O clima é... **R:** Frio. _E a Pinot Noir, uma tinta delicada, adora esse frio._
+2. São três províncias. Toque na que fica mais ao sul. **R:** Chubut. _De cima para baixo: Neuquén, Río Negro e Chubut._
+3. Do norte ao sul. **R:** Neuquén > Río Negro > Chubut. _Quanto mais ao sul, mais frio._
+4. Um rótulo diz só "Patagonia". As uvas podem ser... **R:** De mais de uma província. _"Patagonia" é um nome protegido que cobre a região toda._
+5. Outro rótulo diz "Trevelin", um lugar bem ao sul. O que você espera do vinho? **R:** Frescor. _Outros nomes patagônicos nos rótulos: Sarmiento, Alto Valle e Añelo._
+6. Verdadeiro ou falso: a Patagônia tem alguns dos vinhedos mais ao sul da Argentina. **R:** Verdadeiro. _Os de Sarmiento, em Chubut, são quase no fim do mapa._
+
+### Patagônia: vento, frio e Pinot Noir · Vento, frio e rios
+
+1. Roupa no varal num dia de vento. O que acontece? **R:** Seca rápido. _Com a uva é igual. E uva sequinha quase não pega fungo._
+2. Mas vento demais quebra os galhos. Como proteger as videiras? **R:** Com fileiras de árvores. _No Alto Valle, os produtores plantam álamos: um muro verde._
+3. De madrugada, o orvalho congela em cima das folhas. Isso se chama... **R:** Geada. _É o maior medo do produtor na Patagônia: queima os brotos._
+4. Os vinhedos ficam em lugar baixo, não na montanha. De onde vem o frio? **R:** De estar bem ao sul. _Dá para esfriar de dois jeitos: subindo a montanha ou indo para o sul._
+5. Quase não chove por ali. De onde vem a água dos vinhedos? **R:** Dos rios. _O Río Negro dá o nome à província e mata a sede das uvas._
+6. Dia de sol, noite gelada. O que a noite fria faz pela uva? **R:** Guarda o frescor. _Por isso os vinhos de lá são tão vivos._
+
+### Patagônia: vento, frio e Pinot Noir · Pinot Noir, o tinto delicado
+
+1. A cor do tinto vem da casca. Uma uva de casca bem fina dá um vinho... **R:** Clarinho. _É o caso da Pinot Noir: claro, leve e com pouco tanino._
+2. Pense em fruta vermelha. Escolha 3 aromas da Pinot Noir. **R:** Cereja, Morango, Framboesa, Violeta. _Cereja, morango, framboesa e um toque de violeta._
+3. Um tinto leve combina com prato leve. Qual? **R:** Truta ou salmão grelhados. _Sim, tinto com peixe! Desde que o tinto seja leve._
+4. O "32" lembra 1932, o ano em que plantaram o vinhedo. As videiras são... **R:** Bem velhas. _Videira velha dá menos uva, com mais sabor._
+   - Rótulo: Bodega Chacra · 32 · Pinot Noir · Río Negro, Patagonia
+5. A Familia Schroeder achou algo enterrado e batizou um vinho de Saurus. O que era? **R:** Um dinossauro. _Foi em Neuquén. Vinho com fóssil de brinde!_
+6. A Humberto Canale faz vinho no sul desde 1909. Ela é... **R:** Uma pioneira. _Quando ela começou, quase ninguém acreditava em vinho no frio._
+
+### O clima argentino · Sol, calor e chuva
+
+1. Hoje choveu na sua cidade. Isso é... **R:** O tempo de hoje. _Tempo muda todo dia. Clima é o jeito do lugar, ano após ano._
+2. A uva está madura e cai uma chuva forte. O que pode acontecer? **R:** Ela incha e o sabor dilui. _Como suco com água demais. Por isso o produtor torce por colheita seca._
+3. Mendoza é seca, quase um deserto. O que o ar seco traz de bom? **R:** Menos fungo na uva. _A Patagônia é ainda mais seca. Já a Serra Gaúcha, no Brasil, é bem molhada._
+4. Do lugar mais seco ao mais chuvoso. **R:** Patagônia > Mendoza > Serra Gaúcha. _Na Serra Gaúcha chove quase dez vezes mais que em Mendoza._
+5. Ligue cada um ao que faz com a uva. **R:** Sol = Dá açúcar e cor; Calor = Apressa a uva; Noite fria = Guarda o frescor. _Sol e calor não são a mesma coisa: pense num dia lindo de inverno._
+6. Muito sol, uva bem madura. Escolha 3 aromas de fruta madura do Malbec. **R:** Ameixa, Amora, Cereja-preta. _Lugar frio puxa para maçã verde. Lugar quente, para ameixa e amora._
+
+### O clima argentino · Vento e noite fria
+
+1. No pé dos Andes, o dia é quente. E a noite? **R:** Esfria bastante. _Como no deserto: calor de dia, casaco à noite._
+2. O dia quente amadurece a uva. O que a noite fria faz? **R:** Guarda o frescor. _Essa diferença entre dia e noite se chama amplitude térmica._
+3. Complete a frase. **R:** A diferença entre o calor do dia e o frio da noite é a **amplitude** térmica.. _Se um sommelier disser isso, agora você sabe o que é._
+4. Um ventinho constante passa pelo vinhedo. Ele... **R:** Seca as folhas e evita fungos. _Na Patagônia o vento é forte e ajuda muito._
+5. Mas há vento que castiga: o Zonda, quente e seco. Ele é famoso em San Juan, logo acima de Mendoza. Toque lá. **R:** San Juan. _Existe até um vale chamado Zonda._
+6. Fruta madura do dia, frescor da noite: assim é o Malbec de Mendoza. Com que prato ele brilha? **R:** Churrasco. _O frescor limpa a gordura e a fruta encara o tostado._
+
+### O clima argentino · Um deserto com água
+
+1. Na praia, a temperatura muda pouco. E no interior, longe do mar? **R:** Muda mais, do dia para a noite. _Clima de interior se chama continental. O da beira do mar, marítimo._
+2. Mendoza fica longe do mar, atrás de uma montanha enorme. O clima dela é... **R:** Continental. _Verão quente, inverno frio e pouca chuva._
+3. Perto do mar o ar é mais úmido. O produtor precisa vigiar... **R:** Os fungos. _Em troca, o mar refresca. É assim em Casablanca, no Chile._
+4. Se em Mendoza não chove, de onde vem a água das videiras? **R:** Da neve da montanha. _A neve dos Andes derrete e corre por canais até o vinhedo. Isso é irrigação._
+5. O produtor controla a torneira. Um pouco menos de água no fim deixa a uva... **R:** Pequena e saborosa. _A dose certa é o segredo. Sede demais também faz mal._
+6. Este vinho é do Valle de Uco, em Mendoza. Que clima o rótulo conta? **R:** Seco e de interior. _Leu o lugar, imaginou o clima. Isso é coisa de quem entende!_
+   - Rótulo: Zuccardi · Concreto · Malbec · Paraje Altamira · Valle de Uco · Mendoza
+
+### Solos de Mendoza · O chão que ajuda a videira
+
+1. Você joga água num balde de areia e num de barro. Onde ela passa mais rápido? **R:** Na areia. _Areia e pedra são peneira. Barro, que é argila, é esponja._
+2. A videira não gosta de pé encharcado. Que chão ela prefere? **R:** O que deixa a água escorrer. _Isso se chama drenagem: a água passa e não fica parada._
+3. Se a água vai embora rápido, a raiz precisa... **R:** Descer mais fundo. _Raiz funda, planta forte._
+4. Com um pouquinho de sede, a uva fica menor. E o sabor? **R:** Mais concentrado. _Menos água dentro, mais sabor em cada bago._
+5. Verdadeiro ou falso: quanto mais água e adubo, melhor o vinho. **R:** Falso. _Conforto demais dá muita folha e pouco sabor. Em Mendoza, o produtor rega só o necessário._
+6. Da causa ao resultado. **R:** A água escorre > A raiz desce > A uva fica pequena > O vinho fica concentrado. _Você acabou de aprender para que serve um solo pobre._
+
+### Solos de Mendoza · Pedras que vieram de rio
+
+1. Pedra de rio é lisa e redonda. Por quê? **R:** A água foi rolando a pedra. _Os rios dos Andes levaram pedra e areia até Mendoza. Esse chão se chama aluvial._
+2. Complete a frase. **R:** O chão feito do que o rio trouxe se chama solo **aluvial**.. _É o mais comum em Mendoza._
+3. O chão de argila guarda água, e a uva cresce com fartura. O Malbec tende a ser... **R:** Mais encorpado. _Argila costuma dar vinhos mais cheios e escuros._
+4. E no chão de pedra, onde a água vai embora? **R:** Mais fresco e delicado. _Não é regra fixa, mas é um bom palpite._
+5. Altamira é famosa pelas pedras claras. Ela fica no Vale de Uco, na parte de baixo do mapa. Toque no vale. **R:** Vale de Uco. _As pedras de lá têm uma capa branca de calcário, parente do giz._
+6. Verdadeiro ou falso: existe um solo perfeito, igual para todos os vinhos. **R:** Falso. _Cada uva e cada clima pedem um chão. O melhor é o que combina._
+
+### Solos de Mendoza · Vinho tem gosto de pedra?
+
+1. Alguém prova e diz: "esse vinho é mineral". Está falando de... **R:** Uma sensação. _Lembra pedra molhada ou giz. É só jeito de falar._
+2. Verdadeiro ou falso: a raiz suga o gosto da pedra e leva para a taça. **R:** Falso. _Pedra não tem gosto para dar. A raiz só bebe água._
+3. Então de onde vem essa sensação? **R:** Da acidez alta. _Vinho bem fresco e com pouca fruta costuma ganhar esse apelido._
+4. E o que a pedra faz de verdade pelo vinho? **R:** Ajuda a água a escorrer. _Ela trabalha pela raiz, não pelo gosto._
+5. Qual palavra deste rótulo é o lugar? **R:** Paraje Altamira. _É a terra das pedras claras. Concreto é o tanque, e Zuccardi é quem fez._
+   - Rótulo: Zuccardi · Concreto · Malbec · Paraje Altamira
+6. No vinhedo Adrianna, embaixo da terra há pedras redondas de rio. A água ali... **R:** Passa direto. _Drenagem ótima, uva concentrada. Você já fecha essa conta sozinho!_
+
+### Altitude: a escada dos Andes · Por que subir esfria
+
+1. Subindo a serra de carro, você abre a janela. O ar está... **R:** Mais frio. _Quanto mais alto, mais frio. Vale para você e para a uva._
+2. Subindo mil metros, esfria mais ou menos... **R:** 6 graus. _O Vale de Uco, em Mendoza, fica perto dos mil metros. Bem mais fresco que Maipú, lá embaixo._
+3. Salta fica no norte quente e mesmo assim faz vinho fresco. Por quê? **R:** Os vinhedos ficam no alto. _Os da Colomé passam dos 2 mil metros._
+4. A Patagônia também é fria, mas fica embaixo. Qual é o segredo dela? **R:** Estar bem ao sul. _Dois caminhos para o frio: subir ou ir para o sul._
+5. Ligue o lugar ao motivo do frio. **R:** Salta = Fica no alto; Patagônia = Fica no sul. _Mesmo frescor, caminhos opostos._
+6. Do vinhedo mais baixo ao mais alto. **R:** Patagônia > Vale de Uco > Salta. _Essa é a escada do vinho argentino._
+
+### Altitude: a escada dos Andes · Sol forte, casca grossa
+
+1. Na montanha você se queima mais rápido, mesmo com frio. Por quê? **R:** O sol chega mais forte. _Lá em cima há menos ar para filtrar o sol._
+2. Você passa protetor solar. E a uva, faz o quê? **R:** Engrossa a casca. _É o protetor solar dela._
+3. A cor do tinto mora na casca. Casca grossa dá um vinho... **R:** Mais escuro. _Por isso o Malbec da montanha tem cor tão bonita._
+4. A casca também traz tanino, que seca a boca. O vinho do alto é... **R:** Mais firme. _Cor, tanino e frescor: a assinatura da altitude._
+5. Verdadeiro ou falso: na montanha, muito sol quer dizer muito calor. **R:** Falso. _O sol é forte e o ar é frio. Combinação rara, e ótima para a uva._
+6. No alto, o Malbec ganha um toque de flor. Escolha 3 aromas dele. **R:** Violeta, Ameixa, Amora. _A violeta é a flor do Malbec de montanha._
+
+### Altitude: a escada dos Andes · Três degraus, três vinhos
+
+1. Um vinhedo embaixo, um no meio, um no alto. Qual tem a noite mais fria? **R:** O do alto. _Na Argentina: Maipú embaixo, Vale de Uco no meio, Salta lá em cima._
+2. Do degrau mais baixo ao mais alto. **R:** Maipú > Vale de Uco > Salta. _Embaixo, vinho macio. No meio, fresco. No alto, intenso._
+3. O topo da escada fica no norte do país. Toque em Salta. **R:** Salta. _Vinhedos entre os mais altos do mundo._
+4. Você prova um Malbec escuro, firme e com cheiro de violeta. Ele deve ser... **R:** Do alto. _Um Malbec de Maipú seria mais macio e maduro._
+5. Molinos fica nas montanhas de Salta. Em que degrau está este vinho? **R:** No alto. _Uns 2.300 metros! O lugar no rótulo conta a altura._
+   - Rótulo: Bodega Colomé · Lote Especial · Tannat · Finca Colomé · Molinos · Salta
+6. Do alto de Salta vem o Torrontés, branco e fresco. O que servir? **R:** Empanadas. _Fresco com salgadinho quente: não tem erro._
+
+### Terroir argentino · O jeito de cada lugar
+
+1. A mesma receita de pão, feita em duas padarias. Sai igual? **R:** Não, cada uma tem seu jeito. _O forno, a água e a mão mudam o pão. Com o vinho também é assim._
+2. O lugar deixa sua marca no vinho. Essa ideia se chama... **R:** Terroir. _Fala-se "terruar". Vem de "terra", em francês._
+3. Ligue cada parte do terroir ao que ela faz. **R:** Solo = Escorre ou guarda água; Clima = Traz sol, chuva e vento; Altura = Deixa mais frio; Pessoas = Decidem a colheita. _Terroir é tudo isso junto._
+4. Verdadeiro ou falso: "Vinho de terroir" quer dizer vinho melhor. **R:** Falso. _Quer dizer só que ele mostra de onde veio. Todo lugar tem o seu jeito._
+5. O que neste vinho foi escolha de gente, e não da natureza? **R:** O tanque de concreto. _Natureza e pessoas trabalham juntas._
+   - Rótulo: Zuccardi · Concreto · Malbec · Paraje Altamira · Valle de Uco · Mendoza
+6. Do lugar maior ao menor. **R:** Argentina > Mendoza > Vale de Uco > Altamira. _Como um endereço: quanto mais detalhe no rótulo, mais você sabe._
+
+### Terroir argentino · O mesmo Malbec, dois lugares
+
+1. Dois vinhedos: um mais embaixo, outro mais no alto. Onde faz mais calor? **R:** Embaixo. _Em Mendoza, Luján de Cuyo fica mais embaixo. O Vale de Uco, mais no alto._
+2. Luján de Cuyo é mais quente. O Malbec de lá tende a ser... **R:** Redondo e maduro. _Foi ali que o Malbec argentino criou fama._
+3. E o Malbec do Vale de Uco, mais frio? **R:** Fresco e com toque de flor. _Mais altura, mais frescor. E a violeta aparece._
+4. Você quer um Malbec fresco e floral. Toque no lugar mais alto e frio. **R:** Vale de Uco. _O ponto mais frio do vale se chama Gualtallary._
+5. O rótulo diz "DOC Luján de Cuyo". O que isso garante? **R:** A origem e as regras. _As uvas são de lá, e a maior parte tem de ser Malbec._
+6. Verdadeiro ou falso: malbec é tudo igual, tanto faz de onde vem. **R:** Falso. _A uva é a mesma, o lugar muda o vinho. Prove os dois lado a lado!_
+
+### Terroir argentino · Gente e ano também contam
+
+1. Quem decide o dia de colher a uva? **R:** O produtor. _Cedo, vinho mais fresco. Tarde, mais maduro. Gente faz parte do terroir._
+2. O ano no rótulo se chama safra. Ele diz quando... **R:** A uva foi colhida. _O tempo muda a cada ano, e o vinho muda junto._
+3. Uma geada forte pega o vinhedo na primavera. Isso marca... **R:** O vinho daquele ano. _Na Patagônia isso acontece. Em Mendoza, os anos são mais parecidos._
+4. Verdadeiro ou falso: quanto mais velha a safra, melhor o vinho. **R:** Falso. _A maioria dos vinhos é para beber jovem._
+5. Catena plantou no frio de Gualtallary quando ninguém fazia isso. Foi obra de... **R:** Uma escolha humana. _A natureza oferece, a gente decide._
+6. Da Patagônia fria vem um Pinot Noir leve. Qual prato combina? **R:** Truta ou salmão grelhados. _O lugar faz o vinho, e o vinho escolhe o prato._
+
+### Argentina na taça · Rótulos argentinos
+
+1. Leia o rótulo. Qual é a uva? **R:** Malbec. _Trapiche é quem fez. Mendoza é o lugar._
+   - Rótulo: Bodega Trapiche · Safra 2022 · Malbec · Mendoza
+2. Malbec é uma uva escura. Este vinho é... **R:** Tinto. _Malbec argentino é quase sempre tinto e seco._
+   - Rótulo: Catena Zapata · Malbec Argentino · Malbec · Mendoza
+3. Este ficou 24 meses em barril novo. Além de fruta, que cheiro você espera? **R:** Baunilha. _Madeira nova dá baunilha e um toque de tostado._
+   - Rótulo: Catena Zapata · Malbec Argentino · Malbec · Mendoza · 24 meses em barris novos de carvalho francês.
+4. Torrontés é uma uva branca e cheirosa. Este vinho deve ser... **R:** Claro e perfumado. _"Old vines" são vinhas velhas. Estas são de 1945!_
+   - Rótulo: El Esteco · Old Vines 1945 · Torrontés · Cafayate, Salta
+5. Um rótulo diz "DOC". O que ele garante? **R:** A origem das uvas. _DOC Luján de Cuyo, por exemplo: uvas dali, seguindo regras._
+
+### Argentina na taça · Uvas e lugares no mapa
+
+1. Terra do Malbec, ao pé da montanha. Toque em Mendoza. **R:** Mendoza. _Onde tudo começou, em 1853._
+2. Vinho fresco, de lugar frio. Toque na região mais ao sul. **R:** Patagônia. _Patagônia, casa do Pinot Noir argentino._
+3. Torrontés perfumado, lá no alto e no norte. Toque em Salta. **R:** Salta. _Vinhedo quase nas nuvens._
+4. Ligue a uva ao lugar. **R:** Malbec = Mendoza; Torrontés = Salta; Pinot Noir = Patagônia; Syrah = San Juan. _Pronto: a Argentina inteira em quatro uvas._
+5. Pinot Noir tem casca fina. Malbec, casca grossa. Qual vinho é mais escuro? **R:** O Malbec. _Casca grossa, mais cor e mais tanino._
+6. A Zuccardi guarda um Malbec em tanque de concreto, sem madeira. O que aparece mais? **R:** O gosto da fruta. _Concreto não dá sabor. Ele deixa a uva de Altamira falar._
+
+### Argentina na taça · Na taça e na mesa
+
+1. Flor e fruta clara. Escolha 3 aromas do Torrontés. **R:** Jasmim, Flor de laranjeira, Cítricos, Fruta branca. _Um buquê na taça._
+2. Para guardar esse perfume, onde o vinho descansa melhor? **R:** Em tanque de aço. _O aço não tem cheiro. A madeira esconderia a flor._
+3. Do vinho mais leve ao mais encorpado. **R:** Torrontés > Pinot Noir > Malbec. _Branco, tinto delicado, tinto cheio._
+4. Você prova um tinto e só sente o álcool queimando. Ele está... **R:** Desequilibrado. _No vinho bom, nada grita mais alto que o resto._
+5. Empanada apimentada na mesa. E na taça? Um Torrontés! Ele também vai bem com... **R:** Comida do norte argentino. _Vinho fresco e perfumado alivia a pimenta._
+6. E o Malbec, com o que você serve? **R:** Carne na brasa. _Gordura e tanino se entendem. O clássico da Argentina!_
+
+## Desafios: Brasil
+
+### Serra Gaúcha: borbulhas e Merlot · Chegando à Serra
+
+1. Famílias italianas chegaram à Serra Gaúcha por volta de 1875. Que costume veio na bagagem? **R:** Fazer vinho. _Muitas vinícolas de lá ainda são dessas famílias, como a Casa Valduga._
+2. O lugar mais famoso da Serra tem "vinhedos" no nome. Toque nele. **R:** Vale dos Vinhedos. _Fica pertinho de Bento Gonçalves._
+3. Quem pode escrever "Vale dos Vinhedos" no rótulo como origem? **R:** Só quem faz vinho lá. _É uma origem protegida. O Vale foi o primeiro vinho do Brasil a ter isso._
+4. Farroupilha é famosa pela uva Moscatel, bem cheirosa. O espumante de lá costuma ser... **R:** Doce e perfumado. _Delicioso com sobremesa de fruta._
+5. Pinto Bandeira é alta e fresca. Uva de lugar fresco é ótima para... **R:** Espumante. _Lugar fresco dá acidez, e acidez dá vida às bolhas._
+6. Ligue o lugar à fama. **R:** Farroupilha = Moscatel doce; Pinto Bandeira = Espumante fresco; Vale dos Vinhedos = Tinto de Merlot. _Três vizinhos, três especialidades._
+
+### Serra Gaúcha: borbulhas e Merlot · De onde vêm as bolhas
+
+1. O vinho fermenta uma segunda vez, bem fechado. O gás não tem por onde sair. O que nasce? **R:** As bolhas. _É assim que o vinho vira espumante._
+2. Isso pode acontecer dentro da própria garrafa ou num... **R:** Tanque fechado. _Na garrafa é o método tradicional. No tanque, o Charmat._
+3. O da garrafa descansa por muito tempo. Que cheirinho ele costuma ganhar? **R:** De pão. _O do tanque é mais rápido e tem mais cara de fruta._
+4. A Chardonnay é a branca clássica do espumante. Escolha 3 aromas dela. **R:** Maçã verde, Cítricos, Pêssego. _Maçã e limão no frio, pêssego no calor. A Pinot Noir costuma ser a parceira dela._
+5. A tinta símbolo do Vale dos Vinhedos é macia e fácil de gostar. Qual é? **R:** Merlot. _Se a Serra fosse um tinto, seria um Merlot._
+6. A uva Moscato Giallo tem muito cheiro de flor. Ela vai bem num... **R:** Espumante doce. _"Giallo" é amarelo em italiano._
+
+### Serra Gaúcha: borbulhas e Merlot · Chuva, altura e vinícolas
+
+1. Na Serra chove o ano todo. O que o produtor precisa vigiar? **R:** Fungos na uva. _Uva molhada estraga fácil, como pão em lugar úmido._
+2. Para espumante, a uva é colhida mais cedo. O que ela tem de sobra? **R:** Frescor. _Colher cedo também ajuda a fugir da chuva. Combinação perfeita com a Serra!_
+3. A Serra fica no alto, sobre rocha de vulcões muito antigos. No alto, as noites são... **R:** Mais frescas. _Altos Montes é um dos pontos mais elevados dali._
+4. Leia o rótulo. Qual é a uva? **R:** Merlot. _Storia é o nome do vinho. Casa Valduga é quem fez._
+   - Rótulo: Casa Valduga · Storia · Merlot · Vale dos Vinhedos
+5. Espumante moscatel, doce e perfumado. O que servir? **R:** Salada de frutas. _Doce com doce leve. Também é ótimo sozinho, bem gelado._
+6. Ligue o nome ao que ele é. **R:** Cave Geisse = Vinícola; Moscatel = Uva; Pinto Bandeira = Lugar. _A Salton, que faz espumante desde 1933, também é vinícola._
+
+### Vale do São Francisco: vinho no sertão · Vinho no sertão
+
+1. Sertão do Nordeste, sol forte e pouca chuva. Dá para plantar uva? **R:** Dá, com água de rio. _O produtor rega as videiras. O sol faz o resto._
+2. Qual rio mata a sede desses vinhedos? **R:** São Francisco. _O Velho Chico dá nome ao vale._
+3. O vale fica na divisa de dois estados do Nordeste. Quais? **R:** Pernambuco e Bahia. _Um lado do rio é pernambucano, o outro é baiano._
+4. Lagoa Grande é a capital do vinho em Pernambuco. Ela fica à direita no mapa. Toque nela. **R:** Lagoa Grande. _Perto dali fica Santa Maria da Boa Vista, terra da vinícola Botticelli._
+5. Do lado baiano, em Casa Nova, fica a Terranova. Ela é... **R:** Uma vinícola. _E faz espumante no meio do sertão!_
+6. Verdadeiro ou falso: com o selo de origem do Vale do São Francisco, as uvas têm de ser todas de lá. **R:** Verdadeiro. _O selo garante: nasceu no vale._
+
+### Vale do São Francisco: vinho no sertão · As uvas do calor
+
+1. Dia de 35 graus. O que cai melhor? **R:** Um espumante gelado. _O moscatel espumante é a estrela do vale: doce, leve e perfumado._
+2. Pense numa cesta de frutas do Nordeste, com flores. Escolha 3 aromas do moscatel. **R:** Mamão, Frutas tropicais, Flor de laranjeira. _Mamão, frutas tropicais e flor._
+3. "Blanc" é uma palavra francesa. A uva Chenin Blanc dá vinho... **R:** Branco. _Ela nasceu na França e gostou do sertão._
+4. A Syrah é a tinta mais usada no vale. Com tanto sol, o vinho tem gosto de... **R:** Fruta madura. _Sol, uva madura. Essa conta vale em qualquer lugar._
+5. Moscatel, Moscato, Moscato Canelli. São... **R:** Uvas da mesma família. _Todas com perfume de flor._
+6. Ligue a uva ao vinho do vale. **R:** Syrah = Tinto; Chenin Blanc = Branco; Moscato Canelli = Espumante doce. _O sertão tem vinho para toda hora._
+
+### Vale do São Francisco: vinho no sertão · Uva duas vezes por ano
+
+1. No frio, a videira perde as folhas e dorme. E no sertão, onde não faz frio? **R:** Ela não dorme. _Ela cresce o ano inteiro._
+2. Sem dormir, quantas vezes por ano ela pode dar uva? **R:** Duas. _Em quase todo o mundo é só uma._
+3. Se a natureza não marca a hora, quem decide quando a uva vem? **R:** O produtor. _Ele poda a planta e controla a água, gota a gota._
+4. A palavra "Brut" diz que este espumante é... **R:** Seco. _Brut é sequinho, bom para comida salgada._
+   - Rótulo: Terranova · Brut · Espumante · Vale do São Francisco
+5. Espumante seco e geladinho. Qual petisco combina? **R:** Bolinho de bacalhau. _As bolhas limpam a fritura. Frutos do mar também funcionam._
+6. Ligue o nome ao que ele é. **R:** Rio Sol = Vinícola; Syrah = Uva; Lagoa Grande = Cidade. _A Botticelli e a Terranova também são vinícolas do vale._
+
+### Campanha Gaúcha: vinho no Pampa · Chegando à fronteira
+
+1. O Pampa é um campo aberto, com muito sol e churrasco. Onde fica? **R:** No Rio Grande do Sul. _A região do vinho ali se chama Campanha Gaúcha._
+2. A Campanha faz fronteira com um país vizinho que também ama vinho. Qual? **R:** Uruguai. _Dá para almoçar aqui e jantar lá._
+3. Santana do Livramento fica coladinha na fronteira, no alto do mapa. Toque nela. **R:** Santana do Livramento. _Uma rua separa o Brasil do Uruguai!_
+4. O rótulo traz o selo de origem "Campanha Gaúcha". As uvas vieram... **R:** De lá. _Guatambu, Seival e Almadén são vinícolas da região._
+5. Verdadeiro ou falso: se o selo da Campanha aparece com o nome de uma uva, quase todo o vinho é dela. **R:** Verdadeiro. _No mínimo 85%. O resto pode ser outra uva da região._
+6. Em Candiota fica a Seival. O nome vem de um episódio da história gaúcha, em 1836. Qual? **R:** Uma batalha. _Vinho também guarda história._
+
+### Campanha Gaúcha: vinho no Pampa · As tintas do sol
+
+1. Tannat e Cabernet Sauvignon gostam de muito sol. No Pampa, elas... **R:** Amadurecem bem. _Sol de sobra, tinto encorpado._
+2. O nome Tannat lembra algo que seca a boca. O quê? **R:** Tanino. _É um dos tintos mais firmes que existem._
+3. A Cabernet Sauvignon é filha de duas uvas. Uma é a Sauvignon Blanc. E a outra? **R:** Cabernet Franc. _O nome da filha juntou os dois pais. Prático!_
+4. Fruta vermelha, flor e um toque verde. Escolha 3 aromas da Cabernet Franc. **R:** Framboesa, Cassis, Violeta, Pimentão. _O toque verde é o pimentão._
+5. Cheiro muito forte de pimentão costuma dizer que a uva foi colhida... **R:** Ainda verde. _Uma pontinha é charme. Demais, faltou sol._
+6. Do tinto mais delicado ao mais firme. **R:** Cabernet Franc > Cabernet Sauvignon > Tannat. _O Tannat ganha na queda de braço._
+
+### Campanha Gaúcha: vinho no Pampa · Sol, areia e churrasco
+
+1. O chão da Campanha tem muita areia. Quando chove, a água... **R:** Some rápido. _Raiz sequinha, videira contente._
+2. Verão com muitas horas de sol deixa a uva... **R:** Madura e colorida. _É a grande vantagem do Pampa._
+3. Os morros do Pampa são baixinhos e se chamam coxilhas. Para uma máquina de colher, isso é... **R:** Ótimo. _Terreno suave deixa a máquina passear._
+4. Leia o rótulo. Quem fez este vinho? **R:** Guatambu. _Dom Pedrito é a cidade. E a Guatambu funciona com energia do sol!_
+   - Rótulo: Guatambu · Rastro do Pampa · Cabernet Sauvignon · Dom Pedrito
+5. Tannat tem tanino de sobra. Qual prato dá conta? **R:** Churrasco. _A gordura da carne amacia o tanino. Feitos um para o outro._
+6. A Almadén chegou à Campanha em 1973, antes das outras. Ela foi... **R:** A pioneira. _Mostrou que o Pampa também é terra de vinho._
+
+### Serra Catarinense: vinho com geada · Subindo a serra
+
+1. Na serra de Santa Catarina às vezes neva. Ela é boa para uvas que gostam de... **R:** Frio. _Um dos lugares mais frios do Brasil, e com vinho!_
+2. São Joaquim é famosa pela neve e fica na parte de baixo do mapa. Toque nela. **R:** São Joaquim. _Metade dos vinhedos do alto da serra está ali._
+3. Os vinhedos ficam a mais de 900 metros. Nesse frio, a uva amadurece... **R:** Devagar. _Sem pressa, ela guarda frescor e perfume._
+4. O rótulo diz "Vinhos de Altitude". O que isso conta? **R:** Que o vinhedo fica no alto. _É a origem protegida da serra catarinense._
+5. Verdadeiro ou falso: para usar a origem "Vinhos de Altitude", o vinho tem de ser da serra catarinense. **R:** Verdadeiro. _O nome protege quem planta naquele frio todo._
+6. A Quinta da Neve planta em São Joaquim desde 1999. O nome dela lembra... **R:** O frio de lá. _Foi uma das pioneiras, num cantinho chamado Lomba Seca._
+
+### Serra Catarinense: vinho com geada · O branco do frio
+
+1. Lugar frio costuma dar vinho branco... **R:** Fresco e vivo. _O frio guarda a acidez, aquela água na boca._
+2. Cheiro de grama cortada e maracujá. Qual uva branca é assim? **R:** Sauvignon Blanc. _É a queridinha da serra._
+3. Pense em coisas verdes e azedinhas. Escolha 3 aromas da Sauvignon Blanc. **R:** Grama cortada, Pimentão verde, Maracujá. _Verde e tropical ao mesmo tempo._
+4. Há uvas apressadas e uvas lentas. Num lugar frio, qual corre mais risco? **R:** A lenta. _A Cabernet Sauvignon é lenta. Às vezes o frio volta antes de ela ficar pronta._
+5. Da uva mais apressada à mais lenta. **R:** Pinot Noir > Merlot > Cabernet Sauvignon. _A Pinot sai na frente. A Cabernet fecha a colheita._
+6. Verdadeiro ou falso: a branca Sauvignon Blanc é parente da tinta Cabernet Sauvignon. **R:** Verdadeiro. _É mãe dela, junto com a Cabernet Franc. Família de talento!_
+
+### Serra Catarinense: vinho com geada · Geada, neve e vinho de gelo
+
+1. Neva no inverno, quando a videira está dormindo. Faz mal à uva? **R:** Não, ainda nem tem uva. _A neve fica linda na foto e não atrapalha._
+2. E se gear na primavera, com os brotos novinhos? **R:** Os brotos queimam. _Esse é o perigo de verdade._
+3. Em 2009, as uvas da Pericó congelaram no pé. O que fizeram com elas? **R:** Vinho de gelo. _Foi o primeiro do Brasil._
+4. Na uva congelada, a água vira gelo e sobra o açúcar. Este vinho é... **R:** Doce. _"Ice wine" é vinho de gelo em inglês._
+   - Rótulo: Pericó · Ice Wine · Cabernet Sauvignon · São Joaquim
+5. Santa Catarina tem um fruto do mar famoso que adora Sauvignon Blanc. Qual? **R:** Ostra. _O vinho faz o papel do limão._
+6. Na Villa Francioni, o prédio é em degraus e o vinho desce sozinho. Quem faz a força? **R:** A gravidade. _Sem bomba, o vinho é tratado com mais carinho._
+
+### Vinhos de inverno: o Sudeste · O verão que atrapalha
+
+1. No Sudeste, quando chove mais? **R:** No verão. _E é justamente no verão que a uva costuma amadurecer._
+2. Uva madura debaixo de muita chuva fica... **R:** Aguada e com fungo. _Difícil fazer vinho bom assim._
+3. E o inverno nas serras de Minas, como é? **R:** Seco e com sol. _Dias lindos e noites frias._
+4. Ligue ao que cada um faz com a uva. **R:** Chuva = Dilui o sabor; Sol = Amadurece; Noite fria = Guarda o frescor. _O inverno mineiro tem os dois últimos e quase nada do primeiro._
+5. Então qual é a melhor época para colher ali? **R:** O inverno. _Só faltava convencer a videira!_
+6. Complete a frase. **R:** Quem colhe no **inverno** foge da chuva do Sudeste.. _Daí o nome: vinho de inverno._
+
+### Vinhos de inverno: o Sudeste · O truque das duas podas
+
+1. Você corta os galhos de uma planta. O que ela faz? **R:** Brota de novo. _Cortar os galhos na hora certa se chama podar._
+2. E se podar a videira no verão, fora de época? **R:** Ela recomeça o ciclo. _Brota outra vez, e a uva amadurece meses depois._
+3. Complete a frase. **R:** Podar duas vezes no mesmo ano se chama **dupla** poda.. _Nome simples, ideia genial._
+4. Coloque em ordem. **R:** Primeira poda > Os galhos crescem > Segunda poda > Colheita no inverno. _Os cachos do primeiro ciclo são cortados. Só vale o segundo._
+5. A tinta que virou estrela desses vinhos tem cheiro de pimenta. Qual é? **R:** Syrah. _Ela adorou o inverno do Sudeste._
+6. Pimenta e fruta escura. Escolha 3 aromas da Syrah. **R:** Pimenta-do-reino, Amora, Ameixa, Violeta. _Tempero e fruta na mesma taça._
+
+### Vinhos de inverno: o Sudeste · Onde nasce e como é
+
+1. Onde o inverno é seco, com sol de dia e frio à noite? **R:** Nas serras do Sudeste. _Sul de Minas e interior de São Paulo são os mais conhecidos._
+2. Verdadeiro ou falso: quem adaptou a dupla poda no Brasil foram pesquisadores de Minas Gerais. **R:** Verdadeiro. _Ciência mineira, com cafezinho do lado._
+3. Um rótulo diz "vinho de inverno". O que isso conta? **R:** Quando a uva foi colhida. _Pode beber no verão sem medo!_
+4. Sol de dia, frio à noite. O Syrah de inverno fica... **R:** Com fruta e frescor. _Maduro e vivo ao mesmo tempo._
+5. Qual prato mineiro combina com esse tinto? **R:** Costelinha com tutu. _Prato saboroso, vinho com tempero._
+6. Ligue a região ao seu truque. **R:** Sul de Minas = Colhe no inverno; São Francisco = Colhe duas vezes; Serra Catarinense = Planta no alto; Serra Gaúcha = Faz espumante. _Cada canto do Brasil achou seu jeito._
+
+### Brasil na taça · Rótulos brasileiros
+
+1. Uva de comer ou uva própria para vinho: qual faz o "vinho fino"? **R:** A própria para vinho. _Merlot, Chardonnay, Cabernet. As famosas são todas desse grupo._
+2. E o do garrafão, feito de uva Isabel ou Bordô? No rótulo está... **R:** Vinho de mesa. _São uvas mais rústicas, de origem americana._
+3. Verdadeiro ou falso: a Isabel e a Bordô também fazem o suco de uva brasileiro. **R:** Verdadeiro. _E que suco! Cada uva com seu talento._
+4. As letras IP e DO no rótulo falam de... **R:** Origem. _Contam que o vinho é de um lugar reconhecido. Na DO, as regras são mais rígidas._
+5. Qual lugar foi o primeiro do Brasil a ganhar esse reconhecimento? **R:** Vale dos Vinhedos. _Lá na Serra Gaúcha._
+6. "Nature" é o mais seco dos espumantes. Quanto açúcar este tem? **R:** Quase nada. _E "método tradicional" você já sabe: as bolhas nasceram na garrafa._
+   - Rótulo: Vinícola da Serra Gaúcha · Espumante Nature · Método Tradicional · Chardonnay · Pinot Noir
+
+### Brasil na taça · O Brasil no mapa
+
+1. Sertão, sol e uva duas vezes por ano. Toque na região mais ao norte. **R:** Vale do São Francisco. _Vale do São Francisco, regado pelo Velho Chico._
+2. Frio, altura e até neve. Toque na serra de Santa Catarina. **R:** Serra Catarinense (vinhos de altitude). _Terra de Sauvignon Blanc._
+3. Campo aberto na fronteira com o Uruguai. Toque na região mais ao sul. **R:** Campanha Gaúcha. _Campanha Gaúcha, sol e Tannat._
+4. Ligue a região à fama. **R:** Serra Gaúcha = Espumantes e Merlot; Campanha Gaúcha = Tintos de sol; Serra Catarinense = Brancos do frio; São Francisco = Vinho do sertão. _Quatro Brasis, quatro jeitos de fazer vinho._
+5. Do norte ao sul. **R:** São Francisco > Serra Catarinense > Serra Gaúcha > Campanha Gaúcha. _Do sertão ao Pampa. Que viagem!_
+
+## Desafios: Chile
+
+### Colchagua: a uva perdida · Entre a montanha e o mar
+
+1. O Chile é comprido e fininho. De um lado fica a montanha. Do outro? **R:** O mar. _Colchagua é um dos vales que correm entre os dois._
+2. Perto do mar o vento é gelado. Os vinhedos de lá são... **R:** Mais frescos. _No rótulo, a palavra "Costa" avisa. Lolol é um desses lugares._
+3. Outro rótulo diz "Andes". O vinhedo fica... **R:** No pé da montanha. _O ar frio desce dos Andes à noite._
+4. "Entre Cordilleras" é o miolo, entre duas serras, longe do mar. Lá é... **R:** Mais quente. _Santa Cruz e Marchigüe ficam nesse miolo. Bom para tintos cheios._
+5. Paredones fica pertinho do mar, no canto esquerdo do mapa. Toque nela. **R:** Paredones. _Tem vinhedo a uns 6 quilômetros da praia._
+6. Verdadeiro ou falso: se um rótulo chileno traz o nome de uma uva, a maior parte do vinho é dela. **R:** Verdadeiro. _No mínimo 75%. O resto pode ser outra uva._
+
+### Colchagua: a uva perdida · Carménère, a uva perdida
+
+1. Duas uvas com folhas quase iguais, plantadas juntas. O que pode acontecer? **R:** Confundir uma com a outra. _Aconteceu no Chile, por mais de cem anos!_
+2. Os chilenos achavam que tinham só Merlot. A outra uva escondida ali era a... **R:** Carménère. _Muita gente bebia Carménère achando que era Merlot._
+3. Na Europa, a Carménère quase tinha sumido. Encontrá-la no Chile, em 1994, foi... **R:** Uma grande surpresa. _A uva perdida estava viva, do outro lado do mundo. Hoje é o símbolo do Chile._
+4. Fruta, um toque verde e chocolate. Escolha 3 aromas da Carménère. **R:** Framboesa, Ameixa, Pimentão, Chocolate, Eucalipto. _Maracujá, mel e jasmim são coisa de branco._
+5. Verdadeiro ou falso: um leve cheirinho de pimentão é normal na Carménère. **R:** Verdadeiro. _É o sotaque dela. Se for forte demais, faltou amadurecer._
+6. Carménère tem fruta e um toque de erva. Qual prato combina? **R:** Cordeiro com hortelã. _Erva com erva, sabor com sabor._
+
+### Colchagua: a uva perdida · O anfiteatro de Apalta
+
+1. Em Apalta, os morros formam uma meia-lua cheia de videiras. Parece... **R:** Um anfiteatro. _Só que a plateia são as uvas._
+2. Ali o verão é seco e a chuva vem no inverno. Para a uva madura, isso é... **R:** Ótimo. _Colher sem chuva é o sonho do produtor._
+3. O chão tem granito, a pedra da bancada da cozinha, em pedacinhos. A água... **R:** Escorre bem. _E a videira precisa se esforçar. Sabor concentrado!_
+4. Leia o rótulo. Quantas uvas entraram neste vinho? **R:** Três. _Misturar uvas se chama corte, ou "blend". Cada uma ajuda com uma coisa._
+   - Rótulo: Lapostolle · Clos Apalta · Carménère · Cabernet Sauvignon · Merlot · Apalta
+5. Verdadeiro ou falso: no vinhedo da Clos Apalta há videiras com mais de cem anos. **R:** Verdadeiro. _Plantadas em 1920. Menos uva, mais sabor._
+6. Ligue o nome ao que ele é. **R:** Montes = Vinícola; Carménère = Uva; Marchigüe = Lugar. _A Montes tem vinhedo em Marchigüe. A Viu Manent é outra vinícola do vale._
+
+### Valle del Maipo: Cabernet ao pé dos Andes · O vale da capital
+
+1. Qual é a capital do Chile? **R:** Santiago. _O Vale do Maipo fica do lado. Dá para visitar vinícola de metrô!_
+2. O Maipo encosta numa montanha gigante. Qual? **R:** Os Andes. _A mesma que separa o Chile da Argentina._
+3. Pirque fica no pé dos Andes, logo abaixo de Santiago no mapa. Toque lá. **R:** Pirque. _Um dos cantos mais famosos do Maipo._
+4. Pirque fica na subida da montanha. Isla de Maipo, lá no vale. Onde a noite é mais fria? **R:** Em Pirque. _Mais alto, mais frio. Você já sabe essa de cor._
+5. Verdadeiro ou falso: "Valle del Maipo" no rótulo garante que a maior parte das uvas veio de lá. **R:** Verdadeiro. _No mínimo três quartos do vinho._
+6. Pirque, Puente Alto e Buin aparecem em alguns rótulos. São nomes de... **R:** Lugares do Maipo. _Nome de lugar menor costuma indicar vinho mais especial._
+
+### Valle del Maipo: Cabernet ao pé dos Andes · O rei Cabernet
+
+1. À noite, o ar frio da montanha desce para o vale. As uvas... **R:** Se refrescam. _É um ar-condicionado natural._
+2. Dias de sol, pouca chuva e noites frescas. A uva-rainha dali é tinta e famosa no mundo todo. Qual? **R:** Cabernet Sauvignon. _Se o Maipo fosse uma uva, seria essa._
+3. Fruta escura e um toque de menta. Escolha 3 aromas do Cabernet do Maipo. **R:** Cassis, Eucalipto, Menta. _Cassis é uma frutinha preta, prima da groselha._
+4. Você sentiu menta no vinho. Alguém colocou menta na garrafa? **R:** Não, o cheiro é natural. _Vinho é só uva. Os cheiros nascem dela e do jeito de fazer._
+5. Do lugar mais alto ao mais baixo. **R:** Alto Maipo > Médio Maipo > Baixo Maipo. _O Alto Maipo, no pé da montanha, é a parte mais badalada._
+6. O Cabernet é encorpado e tem bastante tanino. Qual prato pede? **R:** Carne na brasa. _Carne e tanino: dupla que nunca falha._
+
+### Valle del Maipo: Cabernet ao pé dos Andes · As vinícolas históricas
+
+1. No século 19, famílias do Chile queriam vinhos como os da França. O que mandaram trazer? **R:** Uvas francesas. _Cabernet, Merlot e companhia chegaram assim._
+2. Cousiño Macul, Santa Rita e Concha y Toro nasceram naquela época. Elas são... **R:** Vinícolas. _Você encontra as três em muito supermercado no Brasil._
+3. Leia o rótulo. Quem fez este vinho? **R:** Concha y Toro. _Don Melchor é o nome do vinho, um dos mais respeitados do Chile._
+   - Rótulo: Concha y Toro · Don Melchor · Cabernet Sauvignon · Puente Alto
+4. Em Puente Alto, o chão é de pedras que o rio trouxe. A água da rega... **R:** Escorre rápido. _Raiz funda, uva concentrada, vinho famoso._
+5. Verdadeiro ou falso: a Cabernet Sauvignon é a uva mais plantada do Chile. **R:** Verdadeiro. _Quase um terço dos vinhedos do país._
+6. Ligue o nome ao que ele é. **R:** Santa Rita = Vinícola; Cabernet Sauvignon = Uva; Buin = Lugar. _A Santa Rita fica justamente em Buin._
+
+### Casablanca: o vale da neblina · Pertinho do mar
+
+1. Um vale pertinho de um mar gelado. As manhãs são... **R:** Frescas. _É assim em Casablanca._
+2. Casablanca fica perto do mar, no caminho de Santiago para a praia. É o primeiro vale do mapa, lá em cima. Toque nele. **R:** Valle de Casablanca. _Dá para sair da capital e chegar em pouco mais de uma hora._
+3. Lugar fresco é ótimo para qual vinho? **R:** Branco leve. _Casablanca foi o primeiro vale frio famoso do Chile._
+4. Verdadeiro ou falso: para escrever "Valle de Casablanca" no rótulo, a maior parte das uvas tem de ser de lá. **R:** Verdadeiro. _No Chile, o mínimo é 75%._
+5. A Veramonte começou em 1990 e a Casas del Bosque, em 1993. Para o mundo do vinho, Casablanca é... **R:** Jovem. _Há vinhedos na Europa com séculos de história._
+6. O bisavô da família Kingston foi ao Chile atrás de ouro. O que a família colhe hoje? **R:** Uvas. _O tesouro estava em cima da terra!_
+
+### Casablanca: o vale da neblina · Neblina, brisa e geada
+
+1. De manhã, a neblina cobre o vale inteiro. Para as uvas, ela é... **R:** Uma sombra fresca. _Sem sol forte, a uva acorda devagar._
+2. De onde vem esse ar tão frio? **R:** Do oceano Pacífico. _Uma corrente gelada passa pela costa do Chile. Ela se chama Humboldt._
+3. Perto do meio-dia, a brisa leva a neblina embora. O que a uva ganha? **R:** Sol. _Manhã fresca, tarde de sol: a uva amadurece sem perder o frescor._
+4. No Chile, setembro é primavera. Uma geada nessa hora queima... **R:** Os brotos novos. _Em 2013, uma geada forte estragou muita Chardonnay._
+5. No vale chove pouco. O que o produtor precisa economizar? **R:** Água. _Cada gota de rega conta._
+6. O chão mistura granito, que escorre, com argila. O que a argila faz? **R:** Guarda um pouco de água. _Num lugar seco, essa ajuda é bem-vinda._
+
+### Casablanca: o vale da neblina · Brancos do frio
+
+1. Um branco bem fresco e cítrico lembra mais... **R:** Uma limonada. _Só que sem açúcar! É o Sauvignon Blanc._
+2. Fruta clara e azedinha. Escolha 3 aromas do Sauvignon Blanc da Casas del Bosque. **R:** Cítricos, Maçã verde, Pêssego. _Limão, maçã verde e pêssego._
+3. Qual prato do litoral combina com ele? **R:** Ceviche. _Peixe com limão, vinho com cara de limão._
+4. Uma tinta de casca fina também adora esse frio. Qual? **R:** Pinot Noir. _Dá um tinto claro, bom até levemente fresco._
+5. Leia o rótulo. De que lugar é este vinho? **R:** Casablanca. _"Valley" é vale em inglês. Tobiano é o nome do vinho._
+   - Rótulo: Kingston Family Vineyards · Tobiano · Pinot Noir · Casablanca Valley
+6. Ligue o nome ao que ele é. **R:** Veramonte = Vinícola; Chardonnay = Uva; Casablanca = Vale. _Na costa fria, Chardonnay e Sauvignon Blanc são as donas do pedaço._
+
+### Itata: as vinhas velhas · Rumo ao sul
+
+1. No norte do Chile fica um deserto. Indo para o sul, a chuva... **R:** Aumenta. _O Itata fica no sul, e lá chove no inverno._
+2. Se chove no inverno, a videira pode viver sem que ninguém regue. "Secano" quer dizer... **R:** Sem irrigação. _"Secano Interior" até aparece em alguns rótulos do sul._
+3. Coelemu fica perto do mar, na parte de cima do mapa. Toque lá. **R:** Coelemu. _Ali fica Guarilihue, um cantinho cheio de vinhas velhas._
+4. Coelemu e Portezuelo ficam perto da costa. Quillón e Chillán, no interior. Onde é mais fresco? **R:** Em Coelemu. _Mar por perto, ar mais fresco._
+5. Os espanhóis plantaram uvas ali há séculos. Muitas videiras de hoje são... **R:** Bem velhas. _Algumas passam dos cem anos._
+6. Verdadeiro ou falso: "Valle del Itata" no rótulo é o nome do lugar, não da uva. **R:** Verdadeiro. _E agora você já sabe onde fica._
+
+### Itata: as vinhas velhas · Três uvas de família antiga
+
+1. A primeira uva de vinho do Chile veio de navio, há quase 500 anos. Quem a trouxe? **R:** Os espanhóis. _No Chile, ela se chama País._
+2. Essa uva se chama País no Chile, Criolla na Argentina e Mission na Califórnia. São... **R:** Nomes da mesma uva. _Uva viajada ganha apelido por onde passa._
+3. A Moscatel chegou com os padres. Que cheiro ela tem? **R:** De flor. _Moscatel é perfumada em qualquer país._
+4. A Cinsault dá um tinto leve e frutado. Como servir? **R:** Levemente fresco. _Uns minutos na geladeira e pronto._
+5. Fruta vermelha e flor. Escolha 3 aromas da Cinsault. **R:** Frutas vermelhas, Cereja-preta, Violeta. _Leve, alegre e fácil de beber._
+6. Ligue a uva à descrição. **R:** País = A mais antiga do Chile; Moscatel = Branca com cheiro de flor; Cinsault = Tinta leve e frutada. _O trio do Itata._
+
+### Itata: as vinhas velhas · Vinhas velhas
+
+1. Uma videira muito velha dá... **R:** Menos uva, mais sabor. _Por isso "vinhas velhas" no rótulo é motivo de orgulho._
+2. Ninguém rega. Para beber, a raiz precisa... **R:** Ir bem fundo. _O chão de granito tem fendas por onde ela desce. O produtor Pedro Parra é especialista nisso._
+3. A praga que comia raízes nunca chegou ao Chile. Então as videiras podem crescer... **R:** Na própria raiz. _Em quase todo o mundo a raiz é emprestada de outra planta._
+4. Ali cada videira cresce solta, como um arbusto, sem arame. A colheita é... **R:** À mão. _Produtores como Pedro Parra e A Los Viñateros Bravos cuidam delas uma a uma._
+5. "Tinaja" é um pote enorme e antigo, usado para fazer vinho. De que ele é feito? **R:** Barro. _O barro respira e não dá gosto de madeira._
+   - Rótulo: De Martino · Viejas Tinajas · Cinsault · Valle del Itata
+6. Cinsault é um tinto leve. Qual prato combina? **R:** Salmão grelhado. _Tinto leve e peixe: pode, sim!_
+
+### Chile na taça · Uma ilha de vinho
+
+1. Montanha de um lado, mar do outro, deserto em cima e gelo embaixo. O Chile parece... **R:** Uma ilha. _Uma ilha para as pragas: é difícil chegar lá._
+2. Ligue a barreira ao lado do mapa. **R:** Montanha = Leste; Oceano = Oeste; Deserto = Norte; Gelo = Sul. _Protegido pelos quatro lados._
+3. A filoxera, praga que devastou os vinhedos da Europa, chegou ao Chile? **R:** Não. _É um dos raros países do vinho que escaparam._
+4. Verdadeiro ou falso: sem a praga, muitas videiras chilenas crescem na própria raiz. **R:** Verdadeiro. _Em outros países, quase todas usam raiz emprestada: o enxerto._
+5. Na costa, o mar é gelado. Que vinhos nascem melhor ali? **R:** Brancos frescos. _Pense em Casablanca e sua neblina._
+6. Ligue a palavra do rótulo ao lugar. **R:** Costa = Perto do mar; Entre Cordilleras = No vale do meio; Andes = No pé da montanha. _Três palavras que já contam o clima._
+
+### Chile na taça · O Chile no mapa e na mesa
+
+1. Terra do Cabernet, ao pé dos Andes e do lado da capital. Toque no Maipo. **R:** Vale do Maipo. _O rei do Chile mora ali._
+2. Vinhas velhas que vivem só de chuva. Toque no vale mais ao sul. **R:** Vale do Itata. _Itata, a casa da uva País._
+3. Qual uva passou mais de cem anos disfarçada de Merlot? **R:** Carménère. _Hoje é a marca do Chile, e Colchagua é um dos seus lares._
+4. Do norte ao sul. **R:** Casablanca > Maipo > Colchagua > Itata. _Quatro vales na ponta da língua._
+5. Sauvignon Blanc de Casablanca, fresquinho. O que servir? **R:** Mariscos. _Vinho do mar com comida do mar._
+6. E com um Carménère de Colchagua? **R:** Empanada de carne. _Tinto macio com recheio temperado._
