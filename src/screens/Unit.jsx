@@ -1,7 +1,9 @@
 import { motion } from 'motion/react';
+import MapNames from '../components/MapNames';
 import Slide from '../components/Slide';
 import { useState } from 'react';
-import { game, img, unitByCode, unitsOf } from '../game/content.js';
+import { countryBySlug, game, img, unitByCode, unitsOf } from '../game/content.js';
+import { pinsOf } from '../game/mapas.js';
 import { PASS, lessonDone, lessonUnlocked, mastered, unitProgress } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
@@ -17,8 +19,12 @@ export default function Unit({ nav, code }) {
   const [sel, setSel] = useState(null);
   const concepts = game.concepts.filter(c => c.unit === code);
   const pages = game.pages.filter(p => (concepts.length ? p.unit === code : p.region === u.region));
-  // os 3 pinos pintados no mapa; lições extras (prova final) ficam acima da faixa do nome
-  const pos = i => (u.pins[i] ? { x: u.pins[i].x, y: u.pins[i].y - 2.8 } : { x: 50, y: (u.banner?.y || 86) - 11 });
+  // pinos nas zonas do mapa novo; mapa sem posições próprias (ou lição extra) usa os pinos do conteúdo
+  const pins = pinsOf(u.map, code);
+  const pos = i => {
+    const p = pins[i] || (!pins.length && u.pins[i]);
+    return p ? { x: p.x, y: p.y - 2.8 } : { x: 50, y: (u.banner?.y || 86) - 11 };
+  };
 
   const open = i => {
     if (!lessonUnlocked(s, u, i)) return toast({ icon: <I.lock size={18} />, text: 'Termine a lição anterior primeiro.' });
@@ -32,6 +38,7 @@ export default function Unit({ nav, code }) {
     <>
       <motion.div className="unit-map" initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.2, ease: EASE }}>
         <Img src={img.map(u.map)} alt="" />
+        <MapNames map={u.map} beside={!!countryBySlug[u.map]} />
         <svg className="unit-route" viewBox="0 0 100 177" preserveAspectRatio="none" aria-hidden="true">
           <motion.path d={u.lessons.map((_, i) => `${i ? 'L' : 'M'}${pos(i).x} ${pos(i).y * 1.77}`).join(' ')} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, delay: 0.4, ease: 'easeInOut' }} />
         </svg>
