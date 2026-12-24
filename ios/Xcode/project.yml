@@ -8,8 +8,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.4"
+    CURRENT_PROJECT_VERSION: "26"
     DEVELOPMENT_TEAM: 2486JN33XM
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
@@ -23,6 +23,8 @@ targets:
       - path: ../Sources/Trovino/ContentView.swift
       - path: ../Sources/Trovino/NativeBridge.swift
       - path: ../Sources/Trovino/Store.swift
+      - path: ../Sources/Trovino/WidgetBridge.swift
+      - path: ../Shared
       - path: Trovino.storekit
         buildPhase: none
       - path: ../Sources/Trovino/web
@@ -47,6 +49,32 @@ targets:
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+    dependencies:
+      - target: TrovinoWidgets
+  TrovinoWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: ../Widgets/TrovinoWidgets.swift
+      - path: ../Shared
+      - path: ../Widgets/Mascots
+        buildPhase: resources
+      - path: ../Widgets/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: ../Widgets/Info.plist
+        buildPhase: none
+      - path: ../Widgets/TrovinoWidgets.entitlements
+        buildPhase: none
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vennberg.trovino.widgets
+        INFOPLIST_FILE: ../Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: ../Widgets/TrovinoWidgets.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
         ENABLE_USER_SCRIPT_SANDBOXING: YES
 schemes:
   Trovino:
