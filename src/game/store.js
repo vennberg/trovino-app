@@ -22,14 +22,17 @@ const fresh = () => ({
   scans: [], // rótulos escaneados: { id, scan, name, producer, type, grapes, country, region, vintage, rating, at }
   stats: { correct: 0, total: 0 },
   xplog: {}, // 'AAAA-MM-DD' -> XP ganho no dia (gráfico e ranking)
-  track: null, // trilha ativa: 'escola' ou o país da última lição jogada
+  focus: null, // país escolhido como trilha principal; sem escolha, vale a Escola
   updated: 0
 });
+
+// perguntas que saíram do app não ficam presas na fila de revisão
+const clean = s => ({ ...s, wrong: (s.wrong || []).filter(id => exerciseIndex[id]) });
 
 let state = fresh();
 try {
   const raw = localStorage.getItem(KEY);
-  if (raw) state = { ...fresh(), ...JSON.parse(raw) };
+  if (raw) state = clean({ ...fresh(), ...JSON.parse(raw) });
 } catch {}
 
 const subs = new Set();
@@ -64,7 +67,7 @@ export const flushRemote = () => { if (remoteSave) { clearTimeout(saveTimer); re
 /** Adota o progresso da conta. Fica com o mais recente entre o local e o remoto. */
 export const hydrate = (remote, { replace = false } = {}) => {
   if (remote && remote.v === 3 && (replace || (remote.updated || 0) >= (state.updated || 0) || !state.profile)) {
-    state = { ...fresh(), ...remote };
+    state = clean({ ...fresh(), ...remote });
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
     emit();
   }
@@ -107,23 +110,24 @@ export const actions = {
     const lines = [];
     const add = (label, xp, kind) => { if (xp > 0) { lines.push({ label, xp, kind }); s.xp += xp; } };
     add(`${correct} ${correct === 1 ? 'acerto' : 'acertos'}`, correct * (review ? 5 : XP.correct));
+    const info = lessonIndex[lessonId];
+    const challenge = !review && !!info && info.unit.country !== SCHOOL;
+    if (challenge) add('Bônus de desafio', correct * XP.challenge, 'bonus');
     if (bestCombo >= 3) add(`Sequência de ${bestCombo}`, bestCombo * XP.combo, 'bonus');
 
     let passed = true, unitCompleted = null, chest = 0, firstTime = false;
-    const info = lessonIndex[lessonId];
     if (info && !review) {
       const { lesson, unit } = info;
       const isCheckpoint = lesson.kind === 'checkpoint';
       passed = isCheckpoint ? pct >= PASS : true;
       const wasDone = lessonDone(state, lessonId);
       const unitWasDone = unitProgress(state, unit).complete;
-      s.track = unit.country;
       const rec = (s.lessons[lessonId] ||= { best: 0, perfect: false, times: 0 });
       rec.times++;
       rec.best = Math.max(rec.best, pct);
       rec.perfect ||= perfect;
       firstTime = !wasDone && passed;
-      if (passed) add(isCheckpoint ? (unit.country === SCHOOL ? 'Prova final da Escola' : 'Desafio do Passaporte') : 'Lição concluída', wasDone ? Math.round(lesson.xp / 2) : lesson.xp);
+      if (passed) add(isCheckpoint ? (unit.country === SCHOOL ? 'Prova da Escola' : 'Desafio do Passaporte') : 'Lição concluída', wasDone ? Math.round(lesson.xp / 2) : lesson.xp);
       if (perfect) add('Sem nenhum erro', XP.perfect, 'bonus');
       if (!unitWasDone && unitProgress(s, unit).complete) {
         unitCompleted = unit;
@@ -182,10 +186,11 @@ export const actions = {
     set(s);
     return !!s.favs[entry.id];
   },
-  /** escolhe a trilha ativa (escola ou um país) para a Trilha e o Início */
-  setTrack(track) {
-    if (state.track === track) return;
-    set({ ...structuredClone(state), track });
+  /** escolhe a trilha principal (a Escola ou um país) para a Trilha e o Início */
+  setTrack(slug) {
+    const focus = slug === SCHOOL ? null : slug;
+    if (state.focus === focus) return;
+    set({ ...structuredClone(state), focus });
   },
   /** Guarda a foto da leitura (link do servidor ou miniatura local). */
   setScanPhoto(scan, photo) {

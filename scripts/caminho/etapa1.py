@@ -1,0 +1,81 @@
+from dsl import *
+UNIDADES = [
+unidade('ev_u10', 'Pedindo vinho sem medo', 'Você no restaurante, a carta na mão e zero aperto: o que dizer, o que olhar e o que fazer quando o garçom serve aquele golinho.', 'rolha', [
+ licao('ev_u10_l1', 'A carta de vinhos', 'Abrir a carta e achar rapidinho a parte que interessa.', 'Pssst! Carta na mão? Relaxa, eu te ajudo.', 'Carta dominada. Agora é só escolher!', 'concept_wine_list', [
+  M('A carta chegou à mesa. O que ajuda mais a escolher?', 'Pensar no que você vai comer', ['Decorar os nomes difíceis', 'Escolher sempre o mais caro'], 'Vinho é companhia. Sabendo o prato, metade da escolha já está feita.', 'concept_wine_list concept_pairing_basics'),
+  V('O vinho mais caro da carta é sempre a melhor escolha.', False, 'Preço não garante que ele combine com você nem com a comida. O melhor é o que cabe no momento.', 'concept_wine_list concept_wine_myths'),
+  M('Só você vai beber, e só um pouco. O que pedir?', 'Uma taça', ['Uma garrafa', 'Duas garrafas'], 'Muitos lugares vendem vinho em taça. É bom também para provar coisas diferentes.'),
+  M('Quatro amigos, todos bebendo o mesmo vinho. O que costuma valer mais a pena?', 'Uma garrafa', ['Uma taça para dividir', 'Quatro vinhos diferentes'], 'Uma garrafa comum, de 750 ml, serve umas 5 taças. Dividida, costuma sair mais em conta.'),
+  M('Na carta aparece "vinho da casa". O que é isso?', 'Uma opção simples que o restaurante escolheu', ['Um vinho feito na cozinha do restaurante', 'O vinho mais raro que eles têm'], 'Costuma ser um vinho fácil de beber e com preço melhor. Bom para um dia sem complicação.'),
+  L('Ligue a situação ao pedido.', [('Quero só provar', 'Uma taça'), ('Mesa cheia de amigos', 'Uma garrafa'), ('Quero algo simples e em conta', 'Vinho da casa')], 'Não existe pedido errado: existe o que cabe no seu momento.'),
+ ]),
+ licao('ev_u10_l2', 'Pedindo ajuda', 'Pedir uma sugestão boa usando palavras do dia a dia.', 'Ninguém nasce sabendo pedir vinho. Bora treinar?', 'Pediu bonito! Já pode sentar em qualquer mesa.', 'concept_wine_list', [
+  V('Pedir ajuda ao garçom é sinal de que você não entende nada.', False, 'Quem entende também pergunta! Quem trabalha ali conhece a carta melhor do que ninguém.'),
+  M('Qual frase ajuda mais o garçom a acertar?', '"Vou de peixe e gosto de vinho leve"', ['"Me traz um vinho bom"', '"Qual é o mais famoso?"'], 'Comida + jeito do vinho. Com isso, qualquer garçom já consegue sugerir.', 'concept_wine_list concept_pairing_basics'),
+  M('Como falar de preço sem constrangimento?', 'Apontar um valor na carta: "algo nessa faixa"', ['Não falar nada e torcer', 'Pedir o mais barato bem baixinho'], 'Mostrar o preço com o dedo é discreto e evita susto na conta.'),
+  L('Traduza o que a pessoa quer.', [('"Está calor!"', 'Vinho fresco e gelado'), ('"Vamos brindar!"', 'Espumante'), ('"Quero algo forte"', 'Tinto encorpado')], '"Encorpado" é o vinho que parece mais pesado na boca. Você vai sentir isso mais adiante.', 'concept_wine_list concept_body'),
+  M('Você amou o vinho. Como achar de novo depois?', 'Tirar uma foto do rótulo', ['Guardar só a cor da garrafa', 'Decorar o preço'], 'No rótulo estão o nome, a uva e o ano. Aqui no Trovino, a câmera ainda guarda tudo para você.', 'concept_wine_list concept_wine_label'),
+  F('Para receber uma boa sugestão, diga o que você vai ___.', 'comer', ['estudar', 'decorar', 'esconder'], 'O prato é a melhor pista que você pode dar.', 'concept_wine_list concept_pairing_basics'),
+ ]),
+ licao('ev_u10_l3', 'O golinho do garçom', 'Entender o ritual da garrafa e agir com calma.', 'O garçom serviu um dedinho e ficou te olhando? Já sei o que fazer!', 'Ritual aprendido. Pode fazer cara de quem sabe!', 'concept_bottle_ritual', [
+  M('O garçom mostra a garrafa fechada. Para quê?', 'Para você ver se é o vinho que pediu', ['Para você segurar', 'Para tirar uma foto'], 'Só confira o nome e o ano e faça um "ok" com a cabeça.', 'concept_bottle_ritual concept_wine_label'),
+  M('Ele serve um golinho só para você. O que fazer?', 'Cheirar, provar e ver se está tudo bem', ['Beber de uma vez e pedir mais', 'Passar para o vizinho'], 'O golinho serve para ver se o vinho está estragado. É rápido e ninguém está te avaliando.', 'concept_bottle_ritual concept_wine_faults'),
+  V('Se o vinho estiver com cheiro de mofo, você pode pedir outra garrafa.', True, 'Cheiro de mofo ou papelão molhado é defeito. Trocar é seu direito.', 'concept_bottle_ritual concept_cork_taint'),
+  O('Como acontece o ritual da garrafa?', ['O garçom mostra a garrafa', 'Ele abre e serve um golinho', 'Você prova e diz "ok"', 'Ele serve a mesa toda'], 'Mostrar, provar, servir. Só isso.'),
+  M('O restaurante cobra "taxa de rolha". O que é?', 'Um valor para abrir o vinho que você levou de casa', ['Uma multa por quebrar a rolha', 'O preço de uma rolha nova'], 'Vale ligar antes e perguntar: alguns lugares não cobram, outros não aceitam.', 'concept_corkage'),
+  V('Levar vinho de casa é permitido em todo restaurante.', False, 'Cada casa tem a sua regra. Uma ligação antes resolve.', 'concept_corkage'),
+ ]),
+]),
+unidade('ev_u16', 'Que vinho combina com hoje?', 'Calor, frio, festa ou sofá: aprenda a escolher o tipo de vinho pelo momento, antes mesmo de pensar em uva.', 'taca', [
+ licao('ev_u16_l1', 'Os tipos de vinho', 'Reconhecer os seis tipos de vinho sem decorar nada.', 'Tim-tim! Vem conhecer a família toda.', 'Família apresentada. Qual é a sua cara?', 'concept_wine_colors', [
+  L('Comece fácil: ligue pela aparência.', [('Tinto', 'Vermelho ou roxo'), ('Branco', 'Amarelinho claro'), ('Rosé', 'Cor-de-rosa')], 'Três tipos você já reconhece só de olhar para a taça.'),
+  M('E o vinho que tem bolhinhas?', 'Espumante', ['Tinto', 'Rosé'], 'Espumante é o vinho com gás natural. Champagne, por exemplo, é um espumante.', 'concept_wine_colors sparkling_traditional'),
+  V('Todo espumante é Champagne.', False, 'Champagne é só o espumante feito numa região da França com esse nome. O Brasil faz espumantes ótimos!', 'sparkling_traditional'),
+  M('Vinho "de sobremesa" costuma ser...', 'Doce', ['Salgado', 'Sem álcool'], 'É doce de verdade e servido em dose pequena, no fim da refeição.', 'concept_late_harvest concept_wine_colors'),
+  M('Existe também o vinho "fortificado". Pelo nome, ele tem...', 'Mais álcool', ['Mais bolhas', 'Mais água'], 'Ele recebe um pouco de aguardente de uva e fica mais forte. O vinho do Porto é um deles.', 'concept_fortified_wine'),
+  L('Agora os outros três.', [('Espumante', 'Tem bolhinhas'), ('De sobremesa', 'É bem doce'), ('Fortificado', 'Tem mais álcool')], 'Tinto, branco, rosé, espumante, de sobremesa e fortificado. Pronto: você já sabe os seis!', 'concept_wine_colors concept_fortified_wine concept_late_harvest'),
+ ]),
+ licao('ev_u16_l2', 'A ocasião escolhe', 'Escolher o tipo de vinho pelo clima e pela companhia.', 'Praia, lareira ou festa? Cada uma tem o seu vinho.', 'Você já escolhe pelo momento. Isso é meio caminho!', 'concept_wine_colors concept_pairing_basics', [
+  M('35 graus, pé na areia. Qual vinho refresca mais?', 'Um branco bem gelado', ['Um tinto pesado', 'Um vinho do Porto'], 'No calor, a boca pede frescor. Branco, rosé e espumante gelados são os reis da praia.', 'concept_wine_colors concept_serving_temperature still_white_dry'),
+  M('Noite fria e carne assada no forno. O que aquece?', 'Um tinto encorpado', ['Um rosé geladinho', 'Um branco leve'], 'Comida forte e frio pedem um vinho com mais peso na boca.', 'concept_wine_colors concept_body'),
+  V('Espumante só serve para brindar no Ano-Novo.', False, 'Ele vai bem com fritura, com sushi e até com feijoada. É um dos vinhos mais fáceis de combinar.', 'sparkling_traditional concept_pairing_basics'),
+  M('Tarde de sol, queijinho e uma turma que gosta de coisas diferentes. Um meio-termo?', 'Rosé', ['Fortificado', 'Vinho de sobremesa'], 'O rosé tem o frescor do branco e um pouco da fruta do tinto. Agrada quase todo mundo.'),
+  L('Ligue o momento ao vinho.', [('Bolo de aniversário', 'Vinho doce'), ('Churrasco', 'Tinto'), ('Brinde de casamento', 'Espumante')], 'Doce com doce, carne com tinto, festa com bolhas.'),
+  F('Para escolher sem errar, primeiro pense na ___.', 'ocasião', ['rolha', 'garrafa', 'nota do crítico'], 'Momento primeiro, tipo de vinho depois. A uva vem por último.'),
+ ]),
+ licao('ev_u16_l3', 'Seco ou doce?', 'Saber o que "seco" quer dizer e não levar para casa o vinho errado.', 'Seco não é o contrário de molhado, viu?', 'Nunca mais você leva doce achando que é seco!', 'concept_sugar_and_alcohol', [
+  M('No vinho, o contrário de "doce" é...', 'Seco', ['Molhado', 'Fraco'], 'Vinho seco é só um vinho que não é doce. Nada a ver com deixar a boca seca.'),
+  M('Você não gosta de bebida doce. Que palavra procurar no rótulo?', 'Seco', ['Suave', 'Doce'], 'No Brasil, "suave" quer dizer doce! É a confusão mais comum da prateleira.', 'concept_sugar_and_alcohol concept_wine_label'),
+  V('Vinho "suave" é um vinho sem açúcar.', False, 'É o contrário: no rótulo brasileiro, suave é docinho.', 'concept_sugar_and_alcohol concept_wine_label'),
+  M('Um tinto seco pode ter gosto de fruta madura?', 'Pode: gosto de fruta não é açúcar', ['Não: fruta é sempre doce', 'Só se misturar com suco'], 'O nariz sente fruta e a gente pensa em doce. Mas quase não há açúcar ali.', 'concept_sugar_and_alcohol concept_primary_aromas'),
+  O('Do menos doce ao mais doce.', ['Seco', 'Meio-seco', 'Doce'], 'Meio-seco, ou demi-sec, fica bem no meio: um docinho leve.'),
+  M('No espumante, a palavra "brut" quer dizer que ele é...', 'Seco', ['Muito doce', 'Rosé'], 'Brut é o estilo seco mais comum nos espumantes. Se quer docinho, procure demi-sec ou moscatel.', 'sparkling_traditional concept_sugar_and_alcohol'),
+ ]),
+]),
+unidade('ev_u09', 'Na mesa e em casa', 'Combinar com a comida, gelar na medida, abrir sem susto e guardar o que sobrou. No fim, a Prova do básico abre os Desafios.', 'garrafa', [
+ licao('ev_u09_l1', 'Vinho com comida', 'Usar duas ou três ideias simples para combinar qualquer prato.', 'Fome? Ótimo. Hoje a aula é na mesa!', 'Você já combina prato e vinho. Que chique!', 'concept_pairing_rules', [
+  M('Uma salada levinha pede um vinho...', 'Leve', ['Bem pesado', 'Bem doce'], 'Regra número 1: peso com peso. Prato leve, vinho leve.'),
+  M('E uma costela que cozinhou por horas?', 'Tinto encorpado', ['Branco bem leve', 'Rosé delicado'], 'Prato forte com vinho leve: o vinho some. Peso com peso de novo!', 'concept_pairing_rules concept_body'),
+  H('Um branco fresquinho, que lembra limão. Qual petisco ele deixa mais gostoso?', 'sauvignon_blanc', 'Pastel frito', ['Bolo de chocolate', 'Brigadeiro'], 'Sabe o limão no pastel? O vinho fresco faz igual: limpa a gordura da boca.', 'concept_pairing_rules concept_acidity'),
+  M('Sobremesa bem doce. O vinho deve ser...', 'Doce também', ['Bem seco', 'Sem gosto'], 'Doce com vinho seco faz o vinho parecer azedo. Doce com doce funciona.', 'concept_pairing_rules concept_late_harvest'),
+  L('Ligue o prato ao vinho.', [('Churrasco', 'Tinto encorpado'), ('Peixe grelhado', 'Branco leve'), ('Pudim', 'Vinho doce')], 'Peso com peso, doce com doce. Com isso você já resolve quase tudo.'),
+  V('Se você gosta da combinação, ela está certa.', True, 'As regras são um atalho, não uma lei. Quem manda é o seu paladar.', 'concept_pairing_basics'),
+ ]),
+ licao('ar10_lesson_pairing_temp', 'Gelado na medida', 'Servir cada vinho numa temperatura gostosa, mesmo no calor brasileiro.', 'Trinta graus lá fora? Vem cá que eu te ajudo a gelar.', 'Temperatura no ponto. O vinho agradece!', 'concept_serving_temperature', [
+  M('Qual destes deve ir mais gelado para a mesa?', 'Espumante', ['Tinto encorpado', 'Vinho do Porto'], 'Bolhas adoram frio. Quente, o espumante espuma demais e perde a graça.', 'concept_serving_temperature sparkling_traditional'),
+  V('Tinto deve ser servido na temperatura ambiente, mesmo num dia de 35 graus.', False, 'Essa regra nasceu em casas frias da Europa. No nosso calor, uns 20 minutos de geladeira fazem bem ao tinto.', 'concept_serving_temperature concept_wine_myths'),
+  M('Um tinto servido quente demais parece...', 'Mais alcoólico e pesado', ['Mais fresco', 'Mais doce e com bolhas'], 'O calor joga o cheiro de álcool para cima. Refrescou, melhorou.', 'concept_serving_temperature concept_sugar_and_alcohol'),
+  O('Do mais gelado ao menos gelado.', ['Espumante', 'Branco', 'Tinto'], 'Quanto mais leve e fresco o vinho, mais gelado ele pode ir.'),
+  M('As visitas chegaram e o branco está quente. O jeito mais rápido?', 'Balde com gelo e água', ['Colocar gelo dentro da taça', 'Deixar na varanda'], 'Água com gelo encosta na garrafa inteira e gela bem mais rápido do que só gelo.'),
+  M('Por que segurar a taça pela haste, aquela perninha?', 'Para a mão não esquentar o vinho', ['Porque é proibido segurar no bojo', 'Para a taça não quebrar'], 'A mão é quente! E a taça ainda fica limpinha.', 'concept_glassware concept_serving_temperature'),
+ ]),
+ licao('ev_u09_l3', 'Abrir, servir e guardar', 'Abrir a garrafa sem medo e aproveitar o vinho que sobrou.', 'POP! Assim, não. Vou te mostrar com calma.', 'Garrafa aberta, servida e guardada. Missão cumprida!', 'concept_opened_bottle', [
+  M('Ao abrir um espumante, o mais seguro é...', 'Girar a garrafa devagar, segurando a rolha', ['Balançar bem antes', 'Apontar a rolha para o lustre'], 'A rolha sai com muita força. Segure firme, longe do rosto, e deixe sair só um suspiro.', 'concept_opened_bottle sparkling_traditional'),
+  M('Quanto vinho colocar na taça?', 'Mais ou menos um terço', ['Até a borda', 'Só três gotas'], 'O espaço vazio serve para o cheiro se espalhar, e para girar sem molhar a camisa.', 'concept_glassware'),
+  M('Sobrou meia garrafa. E agora?', 'Fechar bem e pôr na geladeira', ['Jogar fora', 'Deixar aberta na mesa'], 'Fechado e gelado, dura uns 3 a 5 dias. Vale para o tinto também!'),
+  V('O ar vai mudando o gosto do vinho depois que a garrafa é aberta.', True, 'É parecido com a maçã cortada que escurece. Por isso a gente fecha logo.', 'concept_opened_bottle concept_oxidation'),
+  M('Onde guardar as garrafas fechadas em casa?', 'Num armário fresco e escuro', ['Em cima da geladeira', 'Na janela, pegando sol'], 'Calor e luz são os inimigos do vinho. Longe do fogão também!', 'concept_opened_bottle concept_bottle_aging'),
+  F('Vinho aberto se guarda fechado e na ___.', 'geladeira', ['janela', 'estante', 'churrasqueira'], 'O frio faz tudo andar mais devagar, até o estrago.'),
+ ]),
+]),
+]

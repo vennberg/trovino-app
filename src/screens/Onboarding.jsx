@@ -109,7 +109,7 @@ export default function Onboarding({ who }) {
                   <span className="pcard-visa"><I.passport size={22} />Visto Nº 01<b>Mendoza</b></span>
                 </PassportCard>
               </motion.div>
-              <p className="note"><I.school size={20} /> <span>Primeira parada: <b>Argentina</b>, a escola do vinho. Dez unidades, do zero.</span></p>
+              <p className="note"><I.school size={20} /> <span>Primeira parada: a <b>Escola do Vinho</b>. Você já começa escolhendo um vinho no restaurante, sem precisar estudar antes.</span></p>
             </motion.div>
           )}
         </AnimatePresence>

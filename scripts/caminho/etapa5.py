@@ -1,0 +1,81 @@
+from dsl import *
+UNIDADES = [
+unidade('ev_u03', 'A planta por trás da taça', 'O ano da videira, contado como a vida de qualquer planta do quintal.', 'uva', [
+ licao('ev_u03_l1', 'Um ano na videira', 'Acompanhar a planta do inverno à colheita.', 'Quer ver minha foto de bebê? Vem!', 'Você me viu crescer. Emocionei!', 'concept_vine_cycle', [
+  M('No inverno, muitas plantas perdem as folhas. A videira...', 'Também descansa', ['Dá mais uva', 'Morre'], 'Ela dorme no frio para acordar com energia.', 'concept_vine_cycle'),
+  M('Na primavera, a videira acorda. O que aparece primeiro?', 'Os brotos', ['As uvas maduras', 'Os cachos roxos'], 'Broto, flor, uvinha verde, uva madura.', 'concept_vine_cycle'),
+  O('Coloque o ano da videira em ordem.', ['Dormir', 'Brotar', 'Florir', 'Amadurecer'], 'E depois da colheita, sono de novo.', 'concept_vine_cycle'),
+  M('Uma geada bem na hora dos brotos é...', 'Um perigo: queima os brotos', ['Ótima para a doçura', 'Indiferente'], 'Sem broto, não há cacho. Por isso o produtor dorme mal na primavera.', 'concept_vine_cycle concept_climate'),
+  M('No verão, a uva escura muda de verde para...', 'Roxa', ['Amarela', 'Azul-clara'], 'É sinal de que ela começou a ficar doce.', 'concept_vine_cycle concept_ripeness'),
+  F('Depois da colheita, a videira volta a ___.', 'descansar', ['florir', 'brotar', 'amadurecer'], 'Um ciclo por ano. Por isso cada safra é única.', 'concept_vine_cycle concept_vintage'),
+ ]),
+ licao('ev_u03_l2', 'Cuidando da videira', 'Entender o que podar e apoiar a planta muda no vinho.', 'Hora do corte de cabelo. Capricha!', 'Podada, arrumada e pronta para a foto!', 'concept_pruning_yield concept_training_systems', [
+  M('Se a planta tiver cachos demais, o que acontece com o sabor?', 'Fica dividido e mais fraco', ['Fica mais forte', 'Vira doce de leite'], 'A energia da planta é uma só. Muitos filhos, menos para cada um.', 'concept_pruning_yield'),
+  M('Então para que serve podar?', 'Para ter menos uvas e mais sabor', ['Para a planta ficar bonita', 'Para matar os insetos'], 'Menos quantidade, mais concentração. E a planta fica saudável.', 'concept_pruning_yield'),
+  M('Videira é uma trepadeira. Sem apoio, ela...', 'Se espalha pelo chão', ['Vira árvore', 'Para de crescer'], 'Por isso usamos postes e arames.', 'concept_training_systems'),
+  L('Ligue o apoio ao efeito.', [('Fileira em pé', 'Mais sol no cacho'), ('Teto de folhas', 'Mais sombra')], 'O teto de folhas chama latada ou parreiral. Você já deve ter visto num quintal!', 'concept_training_systems concept_sun_and_heat'),
+  M('Num lugar de sol muito forte, a sombra das folhas...', 'Protege a uva de queimar', ['Estraga a uva', 'Congela a uva'], 'Uva também pega insolação!', 'concept_training_systems concept_sun_and_heat'),
+  V('Colher mais uva por planta sempre dá um vinho melhor.', False, 'Em geral é o contrário, mas também não adianta exagerar para menos. Tudo é equilíbrio.', 'concept_pruning_yield concept_balance'),
+ ]),
+ licao('ev_u03_l3', 'Raízes emprestadas', 'Conhecer o truque que salvou o vinho no mundo.', 'Uma história de terror... com final feliz!', 'Raiz forte, final feliz. Ufa!', 'concept_grafting', [
+  M('Um inseto minúsculo atacou os vinhedos da Europa no século 19. Ele comia...', 'As raízes', ['As rolhas', 'Os barris'], 'O nome dele é filoxera. Quase acabou com o vinho europeu.', 'concept_grafting'),
+  M('As videiras americanas aguentavam o ataque. Qual foi a ideia?', 'Usar a raiz delas', ['Parar de fazer vinho', 'Plantar no gelo'], 'Raiz resistente embaixo, uva saborosa em cima.', 'concept_grafting'),
+  M('Juntar duas plantas numa só se chama...', 'Enxerto', ['Poda', 'Colheita'], 'O mesmo truque é usado em roseiras e laranjeiras.', 'concept_grafting'),
+  V('Com o enxerto, a uva passa a ter o gosto da planta da raiz.', False, 'A uva continua sendo a da parte de cima. Merlot segue sendo Merlot.', 'concept_grafting merlot'),
+  L('Ligue a parte ao trabalho dela.', [('Raiz', 'Resiste ao inseto'), ('Parte de cima', 'Dá a uva')], 'Trabalho em equipe até na planta.', 'concept_grafting'),
+  V('Videiras muito velhas costumam dar menos uvas, com sabor mais concentrado.', True, 'Por isso alguns rótulos dizem "vinhas velhas" com orgulho.', 'concept_pruning_yield concept_wine_label'),
+ ]),
+]),
+unidade('ev_u05', 'A hora de colher', 'Cedo, tarde, à mão ou com máquina: a decisão que muda a taça inteira.', 'uva', [
+ licao('ev_u05_l1', 'No ponto certo', 'Entender o que muda enquanto a uva amadurece.', 'Já estou madura? Prova aí e me diz!', 'No ponto! Nem verde, nem passada.', 'concept_ripeness', [
+  M('Enquanto a uva amadurece, o açúcar...', 'Sobe', ['Desce', 'Fica igual'], 'Mais açúcar, mais álcool possível no vinho.', 'concept_ripeness concept_sugar_and_alcohol'),
+  M('E a acidez?', 'Desce', ['Sobe', 'Vira tanino'], 'Pense na fruta verde, azeda, que vai adoçando.', 'concept_ripeness concept_acidity'),
+  L('Ligue a hora da colheita ao vinho.', [('Mais cedo', 'Fresco e leve'), ('Mais tarde', 'Maduro e forte')], 'A data da colheita é uma escolha de estilo.', 'concept_ripeness concept_harvest'),
+  M('Para um espumante bem fresco, melhor colher...', 'Mais cedo', ['Mais tarde', 'Só no inverno'], 'Mais acidez, menos açúcar: a base perfeita para as bolhas.', 'concept_ripeness sparkling_traditional'),
+  M('Além do açúcar, o produtor mastiga a casca e a semente. Por quê?', 'Para sentir se o tanino está maduro', ['Para matar a fome', 'Para contar as sementes'], 'Tanino verde é áspero. Maduro, é macio.', 'concept_ripeness concept_tannin'),
+  V('Uva mais doce sempre faz vinho melhor.', False, 'Sem acidez, o vinho fica pesado e sem graça. O segredo é o equilíbrio.', 'concept_ripeness concept_balance'),
+ ]),
+ licao('ev_u05_l2', 'Mão ou máquina?', 'Comparar dois jeitos de colher sem preconceito.', 'Me pega com carinho, tá?', 'Colhida com cuidado. Gratidão!', 'concept_hand_vs_machine', [
+  M('Qual é a grande vantagem de colher à mão?', 'Escolher os melhores cachos', ['Ser muito mais rápido', 'Gastar menos'], 'O olho humano separa o que está bom.', 'concept_hand_vs_machine'),
+  M('E da máquina?', 'Rapidez', ['Delicadeza com cada cacho', 'Subir morro íngreme'], 'Em poucas horas ela colhe o que levaria dias.', 'concept_hand_vs_machine'),
+  M('Vem chuva forte amanhã e o vinhedo é enorme e plano. O que ajuda?', 'A máquina', ['Esperar a chuva', 'Uma pessoa só'], 'Chuva na hora da colheita pode apodrecer e aguar a uva. Correr é cuidar.', 'concept_hand_vs_machine concept_rain_and_humidity'),
+  M('E num morro muito inclinado?', 'Colher à mão', ['Usar a máquina grande', 'Não plantar nada'], 'Lá a máquina não sobe. Só gente com fôlego!', 'concept_hand_vs_machine'),
+  V('Vinho de uva colhida à máquina é sempre ruim.', False, 'Máquinas modernas são cuidadosas. Muito vinho gostoso nasce assim.', 'concept_hand_vs_machine concept_wine_myths'),
+  L('Ligue ao melhor jeito.', [('Morro íngreme', 'À mão'), ('Campo grande e plano', 'Máquina')], 'Não há vilão: há o jeito certo para cada lugar.', 'concept_hand_vs_machine'),
+ ]),
+ licao('ev_u05_l3', 'Cada ano é um ano', 'Ver como o tempo do ano muda a safra.', 'Teve ano que eu tomei tanta chuva...', 'Agora você lê o ano e já imagina o vinho!', 'concept_vintage concept_harvest', [
+  M('Por que o vinho muda de um ano para outro?', 'Porque o tempo muda', ['Porque a uva cansa', 'Porque trocam o rótulo'], 'Sol, chuva e frio nunca se repetem iguais.', 'concept_vintage'),
+  M('Ano muito quente: o vinho tende a ficar...', 'Mais forte e maduro', ['Mais leve e azedinho', 'Sem cor'], 'Calor, açúcar, álcool. Você já domina essa conta.', 'concept_vintage concept_sun_and_heat'),
+  M('Ano fresco?', 'Mais leve e com mais acidez', ['Mais doce e pesado', 'Com bolhas'], 'Nem melhor nem pior: diferente.', 'concept_vintage concept_acidity'),
+  M('Muita chuva perto da colheita pode...', 'Aguar o sabor da uva', ['Deixar a uva mais doce', 'Dar cor à uva branca'], 'A uva incha de água e o sabor se dilui.', 'concept_rain_and_humidity concept_harvest'),
+  V('Num vinho simples do dia a dia, a safra perfeita faz toda a diferença.', False, 'Para o dia a dia, basta ser recente. A safra pesa mais nos vinhos de guarda.', 'concept_vintage concept_bottle_aging'),
+  O('Do vinho mais leve ao mais encorpado, com a mesma uva.', ['Ano fresco', 'Ano normal', 'Ano muito quente'], 'O calor do ano aparece na taça.', 'concept_vintage concept_body'),
+ ]),
+]),
+unidade('ev_u04', 'O lugar entra na taça', 'Para que serve o solo, por que a montanha ajuda e o que quer dizer "terroir". Sem decorar região nenhuma.', 'garrafa', [
+ licao('ev_u04_l1', 'Para que serve o solo', 'Entender o que o chão faz pela videira.', 'Pé na terra! Hoje a gente cava.', 'Agora você sabe o que o chão faz!', 'concept_soil concept_drainage', [
+  M('Um vaso de planta sem furo embaixo. O que acontece com a raiz?', 'Fica encharcada e apodrece', ['Cresce mais forte', 'Dá flor mais cedo'], 'A videira também odeia pé molhado. O chão precisa deixar a água escorrer.', 'concept_drainage'),
+  M('Chão com pedra e areia deixa a água...', 'Escorrer rápido', ['Parada na superfície', 'Virar gelo'], 'Isso se chama drenagem. Para a videira, é uma maravilha.', 'concept_drainage concept_soil_types'),
+  M('E o chão de argila, aquele barro que gruda no sapato?', 'Segura mais água', ['Não segura nada', 'Seca em um minuto'], 'Bom em lugar seco: guarda água para a planta beber depois.', 'concept_soil_types concept_soil'),
+  M('Com um pouquinho de sede, a videira faz uvas menores. O sabor fica...', 'Mais concentrado', ['Mais aguado', 'Sem cor'], 'Um pouco de dificuldade faz bem. Sede demais, não!', 'concept_vine_stress concept_soil'),
+  L('Ligue o chão ao que ele faz com a água.', [('Areia e pedra', 'Deixa escorrer'), ('Argila', 'Guarda')], 'Pronto: você já sabe para que serve o solo.', 'concept_soil_types concept_drainage'),
+  V('O solo dá ao vinho o gosto da pedra que está nele.', False, 'A raiz não leva pedaço de pedra para a uva. O solo age pela água e pelos nutrientes.', 'concept_minerality_myth concept_soil'),
+ ]),
+ licao('ev_u04_l2', 'Sol, frio e montanha', 'Usar o clima e a altura para entender o vinho.', 'Leva casaco e protetor solar. Vamos subir!', 'Previsão do tempo: chance alta de vinho bom!', 'concept_climate concept_altitude', [
+  M('Subindo a serra, a temperatura...', 'Cai', ['Sobe', 'Fica igual'], 'Em média, uns 6 graus a cada mil metros.', 'concept_lapse_rate concept_altitude'),
+  M('Então, num país quente, plantar no alto ajuda a...', 'Guardar o frescor da uva', ['Deixar a uva mais mole', 'Fazer vinho doce'], 'Frio guarda acidez, lembra? A altura vira uma geladeira natural.', 'concept_altitude concept_acidity'),
+  M('Dia quente e noite fria. O que cada um faz?', 'O dia adoça, a noite refresca', ['O dia refresca, a noite adoça', 'Nenhum faz nada'], 'Essa diferença se chama amplitude térmica. A uva adora!', 'concept_diurnal_range'),
+  L('Ligue o tempo ao efeito.', [('Muita chuva', 'Risco de fungo'), ('Vento', 'Seca as folhas'), ('Sol', 'Amadurece')], 'O vento é um secador natural contra doenças.', 'concept_wind concept_rain_and_humidity concept_sun_and_heat'),
+  M('A maioria dos vinhedos fica entre o calor dos trópicos e o frio dos polos. Por quê?', 'Precisam de calor e de descanso no frio', ['Só ali existe terra', 'Só ali se bebe vinho'], 'São as faixas do vinho, uma em cada metade do planeta. Mas há exceções, como o Nordeste brasileiro!', 'concept_wine_belt concept_vine_cycle'),
+  V('Fora dessas faixas, é impossível fazer vinho.', False, 'Com altura, irrigação e jeito, dá! No calor do Nordeste, há até mais de uma colheita por ano.', 'concept_wine_belt concept_altitude'),
+ ]),
+ licao('ev_u04_l3', 'Terroir, a palavra chique', 'Juntar tudo numa palavra só, sem complicar.', 'Terro... o quê? Calma, é fácil!', 'Terroir explicado. Agora os Desafios vão ficar divertidos!', 'concept_terroir', [
+  M('A mesma receita de bolo em duas cozinhas sai...', 'Um pouco diferente', ['Sempre igual', 'Sempre ruim'], 'Forno, ingredientes, mão de quem faz. Com vinho também!', 'concept_terroir'),
+  M('Terroir é a soma de...', 'Lugar, clima e gente', ['Preço, rótulo e rolha', 'Só o tipo de terra'], 'Se fala "terroár". É o jeito que só aquele canto tem.', 'concept_terroir concept_human_hand'),
+  L('Que parte do terroir é esta?', [('Argila', 'Solo'), ('Noite fria', 'Clima'), ('Data da colheita', 'Gente')], 'Três peças de um quebra-cabeça.', 'concept_terroir concept_human_hand concept_soil'),
+  M('Chão que guarda água, num lugar bem seco: bom ou ruim?', 'Bom: a planta não morre de sede', ['Ruim: vai apodrecer sempre', 'Tanto faz'], 'O solo certo depende do clima. É assim que o expert pensa!', 'concept_soil concept_climate'),
+  M('E num lugar que chove muito, melhor um chão...', 'Que escorra bem', ['Que segure tudo', 'Sem nenhum nutriente'], 'Chuva pede drenagem. Você acabou de escolher um terreno!', 'concept_drainage concept_rain_and_humidity'),
+  M('Dois Malbecs: um do alto e frio, outro de baixo e quente. Qual tende a ser mais fresco?', 'O do alto', ['O de baixo', 'Os dois iguais'], 'Você respondeu sem saber o nome do lugar. Isso é entender terroir!', 'concept_terroir concept_altitude malbec'),
+ ]),
+]),
+]
