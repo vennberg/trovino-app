@@ -1,5 +1,5 @@
-import { LayoutGroup, Reorder, motion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { aromaBySlug, img, nameOf } from '../game/content.js';
 import { placeOn } from '../game/mapas.js';
 import MapNames from '../components/MapNames';
@@ -96,87 +96,161 @@ function TrueFalse({ ex, phase, register }) {
   );
 }
 
-/* ---------- ligar pares ---------- */
+/* ---------- ligar pares: uma pista por vez, até 3 respostas ---------- */
+const MATCH_CHOICES = 3;
+const MATCH_SLIPS = 1; // um tropeço ainda vale o acerto
+/** o lado mais comprido vira a pista e o mais curto vira a resposta: sobra menos texto para ler e comparar */
+const matchCards = pairs => {
+  const L = pairs.map(p => p.left.text), R = pairs.map(p => p.right.text);
+  const repeats = a => new Set(a).size < a.length;
+  const size = a => a.join('').length;
+  const answerRight = repeats(R) || (!repeats(L) && size(R) <= size(L));
+  return pairs.map((_, i) => ({ i, clue: answerRight ? L[i] : R[i], answer: answerRight ? R[i] : L[i] }));
+};
 function Match({ ex, phase, submit }) {
-  const pairs = ex.p.pairs;
-  const left = useMemo(() => shuffle(pairs.map((p, i) => ({ i, text: p.left.text }))), [ex.id]);
-  const right = useMemo(() => shuffledDifferent(pairs.map((p, i) => ({ i, text: p.right.text }))), [ex.id]);
-  const [pick, setPick] = useState({ l: null, r: null });
-  const [done, setDone] = useState([]);
-  const [bad, setBad] = useState(null);
-  const [miss, setMiss] = useState(0);
-  const tap = (side, i) => {
-    if (phase === 'checked' || done.includes(i) || bad) return;
-    const next = { ...pick, [side]: pick[side] === i ? null : i };
-    sfx('tap');
-    if (next.l != null && next.r != null) {
-      if (next.l === next.r) {
-        const d = [...done, next.l];
-        setDone(d);
-        setPick({ l: null, r: null });
-        sfx('coin', d.length); buzz(10);
-        if (d.length === pairs.length) setTimeout(() => submit({ ok: miss === 0, answer: pairs.map(p => `${p.left.text} → ${p.right.text}`).join(' · ') }), 450);
-      } else {
-        setBad(next);
-        setMiss(m => m + 1);
-        sfx('no');
-        buzz(30);
-        setTimeout(() => { setBad(null); setPick({ l: null, r: null }); }, 420);
-      }
-    } else setPick(next);
+  const { cards, answers, repeated } = useMemo(() => {
+    const c = shuffle(matchCards(ex.p.pairs));
+    const a = shuffle([...new Set(c.map(x => x.answer))]);
+    return { cards: c, answers: a, repeated: a.length < c.length };
+  }, [ex.id]);
+  const [at, setAt] = useState(0);
+  const [hit, setHit] = useState(false);
+  const [out, setOut] = useState([]); // respostas já descartadas nesta pista
+  const [slips, setSlips] = useState([]); // uma entrada (índice do par) por tropeço
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const card = cards[at];
+  const opts = useMemo(() => {
+    if (!card) return [];
+    // com respostas repetidas (ex.: "Mito"/"Verdade") todas continuam valendo; sem repetição, as já usadas saem
+    const pool = (repeated ? answers : cards.slice(at).map(c => c.answer)).filter(a => a !== card.answer);
+    const keep = new Set([card.answer, ...shuffle(pool).slice(0, MATCH_CHOICES - 1)]);
+    return answers.filter(a => keep.has(a));
+  }, [at]);
+  const finished = phase === 'checked' || !card;
+  const tap = a => {
+    if (hit || finished || out.includes(a)) return;
+    if (a !== card.answer) {
+      setOut([...out, a]);
+      setSlips([...slips, card.i]);
+      sfx('tap');
+      buzz(30);
+      return;
+    }
+    setHit(true);
+    sfx('coin', at + 1);
+    buzz(10);
+    timer.current = setTimeout(() => {
+      // a última pista só teria uma resposta possível: ela se liga sozinha
+      const next = !repeated && at + 2 === cards.length ? cards.length : at + 1;
+      setHit(false);
+      setOut([]);
+      setAt(next);
+      if (next === cards.length) submit({ ok: slips.length <= MATCH_SLIPS });
+    }, 850);
   };
-  const cls = (side, i) => (done.includes(i) ? ' ok paired' : bad && bad[side] === i ? ' no t-shake' : pick[side] === i ? ' sel' : '');
+  const lastOut = out[out.length - 1];
   return (
     <>
       <Prompt>{ex.prompt}</Prompt>
-      <div className="match">
-        <div className="mcol">{left.map((o, n) => <motion.button key={o.i} {...stagger(n)} className={'opt mopt' + cls('l', o.i)} onClick={() => tap('l', o.i)}>{o.text}</motion.button>)}</div>
-        <div className="mcol">{right.map((o, n) => <motion.button key={o.i} {...stagger(n + 1)} className={'opt mopt' + cls('r', o.i)} onClick={() => tap('r', o.i)}>{o.text}</motion.button>)}</div>
-      </div>
-      <p className="hint">{miss ? `${miss} ${miss === 1 ? 'tropeço' : 'tropeços'}` : 'Toque em um de cada lado.'}</p>
+      {finished ? (
+        <ul className="mpairs">
+          {cards.map((c, n) => (
+            <motion.li key={c.i} {...stagger(n)} className={slips.includes(c.i) ? 'slip' : ''}>
+              <b>{c.answer}</b>
+              <span>{c.clue}</span>
+            </motion.li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <div className="msteps" role="img" aria-label={`Par ${at + 1} de ${cards.length}`}>
+            {cards.map((c, n) => <i key={c.i} className={n < at || (n === at && hit) ? 'done' : n === at ? 'now' : ''} />)}
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={card.i} className={'mclue' + (hit ? ' ok' : '')} aria-live="polite"
+              initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.2, ease: EASE }}>
+              <small>O que combina com</small>
+              <b>{card.clue}</b>
+            </motion.div>
+          </AnimatePresence>
+          <div className="opts">
+            {opts.map((a, n) => {
+              const st = hit ? (a === card.answer ? ' ok' : ' dim') : out.includes(a) ? ' no t-shake' : '';
+              return (
+                <motion.button key={at + a} {...stagger(n)} className={'opt' + st} disabled={hit || out.includes(a)} onClick={() => tap(a)}>
+                  <span className="t">{a}</span>
+                  <span className="mark">{hit && a === card.answer ? <I.check size={18} /> : out.includes(a) ? <I.x size={18} /> : null}</span>
+                </motion.button>
+              );
+            })}
+          </div>
+          <p className="mhint" aria-live="polite">
+            {hit ? 'Combinou!' : lastOut ? <><b>{lastOut}</b> combina com: {cards.find(c => c.answer === lastOut).clue}. Tente outra.</> : 'Toque na resposta que combina.'}
+          </p>
+        </>
+      )}
     </>
   );
 }
 
-/* ---------- ordenar (arrastar) ---------- */
+/* ---------- ordenar: tocar nos cartões na sequência ---------- */
+/** "do MAIS LEVE ao MAIS INTENSO" → ['mais leve', 'mais intenso'], para marcar as pontas da fila */
+const orderEnds = prompt => {
+  const m = prompt.match(/\b((?:mais|menos)\b[^,.:]*?) (?:ao|à|para [oa]) ((?:mais|menos)\b[^,.:(]*)/i);
+  if (!m) return null;
+  let [from, to] = [m[1], m[2].split(/ (?:para|que|segundo|no|na) /i)[0]].map(s => s.trim().toLowerCase());
+  if (!from.includes(' ')) from += to.slice(to.indexOf(' ')); // "da menos para a mais tânica"
+  return Math.max(from.length, to.length) <= 26 ? [from, to] : null;
+};
 function Ordering({ ex, phase, register }) {
+  const goal = ex.p.correct_order;
   const byId = useMemo(() => Object.fromEntries(ex.p.items.map(x => [x.id, x])), [ex.id]);
-  const [order, setOrder] = useState(() => shuffledDifferent(ex.p.correct_order));
-  const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    register(() => ({ ok: order.every((id, i) => id === ex.p.correct_order[i]), answer: ex.p.correct_order.map(id => byId[id].text).join(' → ') }));
-  }, [order]);
+  const cards = useMemo(() => shuffledDifferent(goal), [ex.id]);
+  const ends = useMemo(() => orderEnds(ex.prompt), [ex.id]);
+  const [slots, setSlots] = useState(() => goal.map(() => null));
   const checked = phase === 'checked';
-  const move = (i, d) => {
-    const j = i + d;
-    if (j < 0 || j >= order.length) return;
-    const a = [...order];
-    [a[i], a[j]] = [a[j], a[i]];
-    setOrder(a);
-    setTouched(true);
+  const loose = cards.filter(id => !slots.includes(id));
+  const full = !loose.length;
+  useEffect(() => { register(full ? () => ({ ok: slots.every((id, i) => id === goal[i]) }) : null); }, [slots]);
+  const place = id => {
+    const next = [...slots];
+    next[next.indexOf(null)] = id;
+    const rest = cards.filter(x => !next.includes(x));
+    if (rest.length === 1) next[next.indexOf(null)] = rest[0]; // o último só tem um lugar possível
+    setSlots(next);
     sfx('flip');
+    buzz(6);
   };
+  const lift = id => { setSlots(slots.map(x => (x === id ? null : x))); sfx('tap'); };
+  const tail = slots.reduce((n, id, i) => (id ? i + 1 : n), 0); // depois do último ocupado não há buraco a mostrar
+  const row = (id, i) => {
+    const placed = i != null;
+    const st = checked ? (slots[i] === id ? ' ok' : ' no') : placed ? ' placed' : '';
+    return (
+      <motion.li key={id} layout transition={{ type: 'spring', stiffness: 480, damping: 36 }}>
+        <button className={'oitem' + st} disabled={checked} onClick={() => (placed ? lift(id) : place(id))} aria-label={placed ? `${i + 1}º: ${byId[id].text}. Tirar da fila` : `${byId[id].text}. Colocar na fila`}>
+          <span className="onum num">{placed ? i + 1 : ''}</span>
+          <span className="ot">{byId[id].text}</span>
+        </button>
+      </motion.li>
+    );
+  };
+  const nth = slots.indexOf(null) + 1;
   return (
     <>
       <Prompt>{ex.prompt}</Prompt>
-      <Reorder.Group axis="y" values={order} onReorder={v => { if (!checked) { setOrder(v); setTouched(true); } }} className="order" as="ol">
-        {order.map((id, i) => {
-          const right = checked && id === ex.p.correct_order[i];
-          return (
-            <Reorder.Item key={id} value={id} className={'oitem' + (checked ? (right ? ' ok' : ' no') : '')} dragListener={!checked} whileDrag={{ scale: 1.04, boxShadow: '0 20px 40px -10px rgba(0,0,0,.8)', zIndex: 5 }} transition={{ type: 'spring', stiffness: 500, damping: 34 }}>
-              <span className="onum num">{i + 1}</span>
-              <span className="ot">{byId[id].text}</span>
-              {!checked && (
-                <span className="oarrows">
-                  <button onClick={() => move(i, -1)} disabled={i === 0} aria-label="Subir"><I.up size={20} /></button>
-                  <button onClick={() => move(i, 1)} disabled={i === order.length - 1} aria-label="Descer"><I.down size={20} /></button>
-                </span>
-              )}
-            </Reorder.Item>
-          );
-        })}
-      </Reorder.Group>
-      <p className="hint">{touched ? 'Do primeiro ao último, de cima para baixo.' : 'Arraste os cartões ou use as setas.'}</p>
+      <p className="mhint" aria-live="polite">
+        {checked ? (slots.every((id, i) => id === goal[i]) ? 'Ordem certa!' : 'A ordem certa é esta. Em rosa, os que estavam fora do lugar.')
+          : full ? 'Quer trocar? Toque num cartão para tirar da fila.'
+          : nth === 1 ? <>Toque nos cartões na ordem. Comece por: <b>{ends ? ends[0] : 'o que vem primeiro'}</b>.</>
+          : <>Agora, qual é o <b>{nth}º</b>?</>}
+      </p>
+      <ol className="order">
+        {(checked ? goal : slots.slice(0, tail)).map((id, i) => (id ? row(id, i) : <motion.li key={'hole' + i} layout className="ohole" aria-hidden="true"><span className="onum num">{i + 1}</span></motion.li>))}
+        {!checked && loose.map(id => row(id))}
+      </ol>
+      {ends && <p className="oends"><span>1 = {ends[0]}</span><span>{goal.length} = {ends[1]}</span></p>}
     </>
   );
 }

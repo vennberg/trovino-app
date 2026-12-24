@@ -65,21 +65,36 @@
 .tf-ico.f { background: var(--terra); box-shadow: 0 3px 0 #6f2c1a; }
 
 /* ---------- ligar pares ---------- */
-.match { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.mcol { display: grid; gap: 10px; align-content: start; }
-.mopt { justify-content: center; text-align: center; min-height: 68px; padding: 8px 10px; font-size: 15.5px; line-height: 1.25; }
-.mopt.paired { opacity: 0.6; box-shadow: 0 1px 0 var(--olive); transform: translateY(3px); pointer-events: none; }
+.msteps { display: flex; gap: 6px; }
+.msteps i { flex: 1; height: 6px; border-radius: 99px; background: var(--s-high); transition: background var(--duration-fast); }
+.msteps i.now { background: var(--wine-tint); }
+.msteps i.done { background: var(--olive); }
+.mclue { display: grid; gap: 6px; align-content: center; min-height: 112px; padding: 18px; border-radius: 22px; background: var(--pz-peach); color: var(--ink); transition: background var(--duration-fast); }
+.mclue.ok { background: var(--olive-pale); }
+.mclue small { font: 600 13px var(--label); color: var(--ink-2); }
+.mclue b { font: 600 20px/1.28 var(--head); }
+.mhint { font: 500 15.5px/1.4 var(--body); color: var(--ink-2); }
+.mhint b { color: var(--ink); font-weight: 700; }
+.mpairs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mpairs li { display: grid; gap: 2px; padding: 11px 14px; border-radius: 14px; background: var(--olive-pale); border: 1.5px solid var(--olive); }
+.mpairs li.slip { background: #fff; border-color: var(--deckle); }
+.mpairs b { font: 700 16px/1.3 var(--body); color: var(--ink); }
+.mpairs span { font: 400 15px/1.35 var(--body); color: var(--ink-2); }
+.lfoot.bare { padding-top: 0; background: none; box-shadow: none; }
 .hint { text-align: center; font: 600 11.5px var(--label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--outline); }
 .hint.warn { color: var(--terra); }
 
 /* ---------- ordenar ---------- */
 .order { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.oitem { position: relative; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 8px 8px 12px; border-radius: 14px; background: #fff; border: 1.5px solid var(--deckle); box-shadow: 0 4px 0 var(--outline-2); font: 500 16.5px/1.3 var(--body); cursor: grab; touch-action: none; }
-.oitem .onum { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--label); color: #fff; background: var(--wine); box-shadow: 0 2px 0 var(--wine-deep); }
+.oitem { appearance: none; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 14px 8px 12px; border-radius: 14px; color: var(--ink); text-align: left; background: #fff; border: 1.5px solid var(--deckle); box-shadow: 0 4px 0 var(--outline-2); font: 500 16.5px/1.3 var(--body); cursor: pointer; }
+.oitem:disabled { cursor: default; }
+.oitem.placed { border-color: var(--wine); background: #fff8f8; box-shadow: 0 4px 0 var(--wine); }
+.onum { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--label); color: #fff; background: var(--wine); box-shadow: 0 2px 0 var(--wine-deep); }
+.oitem:not(.placed, .ok, .no) .onum { background: none; box-shadow: inset 0 0 0 2px var(--outline-2); }
+.ohole { display: flex; align-items: center; min-height: 62px; padding-left: 13px; border-radius: 14px; border: 1.5px dashed var(--outline-2); }
+.ohole .onum { color: var(--ink-2); background: none; box-shadow: inset 0 0 0 2px var(--outline-2); }
+.oends { display: flex; justify-content: space-between; gap: 12px; font: 600 13px var(--label); color: var(--ink-2); }
 .oitem .ot { flex: 1; min-width: 0; }
-.oarrows { display: grid; flex: none; }
-.oarrows button { appearance: none; border: 0; background: none; cursor: pointer; width: 36px; height: 24px; display: grid; place-items: center; color: var(--ink-2); }
-.oarrows button:disabled { opacity: 0.25; }
 .oitem.ok { border-color: var(--olive); background: var(--olive-pale); box-shadow: 0 4px 0 var(--olive); }
 .oitem.ok .onum { background: var(--olive); box-shadow: none; }
 .oitem.no { border-color: var(--terra); background: var(--err-pale); box-shadow: 0 4px 0 var(--terra); }
