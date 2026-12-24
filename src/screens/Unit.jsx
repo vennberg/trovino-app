@@ -1,8 +1,8 @@
 import { motion } from 'motion/react';
 import Slide from '../components/Slide';
 import { useState } from 'react';
-import { game, img, unitByCode, unitsOf } from '../game/content.js';
-import { PASS, lessonDone, lessonUnlocked, mastered, unitProgress } from '../game/rules.js';
+import { SCHOOL, game, img, school, unitByCode, unitsOf } from '../game/content.js';
+import { LEVELS, PASS, lessonDone, lessonUnlocked, mastered, unitProgress, unitUnlocked, xpPerHit } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, Sheet, sfx, useToast } from '../ui/kit.jsx';
@@ -15,18 +15,20 @@ export default function Unit({ nav, code }) {
   const n = unitsOf(u.country).indexOf(u) + 1;
   const firstOpen = u.lessons.findIndex((l, i) => lessonUnlocked(s, u, i) && !lessonDone(s, l.id));
   const [sel, setSel] = useState(null);
+  const isSchool = u.country === SCHOOL;
   const concepts = game.concepts.filter(c => c.unit === code);
   const pages = game.pages.filter(p => (concepts.length ? p.unit === code : p.region === u.region));
   // os 3 pinos pintados no mapa; lições extras (prova final) ficam acima da faixa do nome
   const pos = i => (u.pins[i] ? { x: u.pins[i].x, y: u.pins[i].y - 2.8 } : { x: 50, y: (u.banner?.y || 86) - 11 });
 
   const open = i => {
-    if (!lessonUnlocked(s, u, i)) return toast({ icon: <I.lock size={18} />, text: 'Termine a lição anterior primeiro.' });
+    if (!lessonUnlocked(s, u, i)) return toast({ icon: <I.lock size={18} />, text: unitUnlocked(s, u) || isSchool ? 'Termine a lição anterior primeiro.' : 'O desafio final abre quando você concluir os outros deste país.' });
     sfx('tap');
     setSel(i);
   };
   const L = sel != null ? u.lessons[sel] : null;
   const rec = L ? s.lessons[L.id] : null;
+  const basics = L?.id === school.gate?.lesson;
 
   return (
     <>
@@ -43,7 +45,7 @@ export default function Unit({ nav, code }) {
               onClick={() => open(i)} aria-label={`Lição ${i + 1}: ${l.title}${done ? ', concluída' : ok ? '' : ', bloqueada'}`}>
               {i === firstOpen && <i className="halo" />}
               <span className="lpin-core">{done ? <I.checkc size={26} /> : ok ? (boss ? <I.passport size={26} /> : <I.nav size={26} />) : <I.lock size={22} />}</span>
-              <span className="lpin-tag">{boss ? 'Prova final' : `Lição ${i + 1}`}</span>
+              <span className="lpin-tag">{boss ? 'Prova' : `Lição ${i + 1}`}</span>
             </motion.button>
           );
         })}
@@ -53,18 +55,18 @@ export default function Unit({ nav, code }) {
       <header className="appbar clear float">
         <button className="iconbtn on-map" onClick={() => nav.pop()} aria-label="Voltar"><I.back /></button>
         <span className="sp" />
-        <span className="chip" style={{ background: 'rgba(253,249,240,.94)', boxShadow: 'var(--sh-1)' }}><I.compass /> Unidade {n} · {up.done}/{up.total}</span>
+        <span className="chip" style={{ background: 'rgba(253,249,240,.94)', boxShadow: 'var(--sh-1)' }}><I.compass /> {isSchool ? `Unidade ${n}` : 'Desafio'} · {up.done}/{up.total}</span>
       </header>
 
       <motion.div className="card white unit-card" initial={{ y: 120, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5, delay: 0.3, ease: EASE }}>
-        <span className="eyebrow row" style={{ gap: 6 }}><i className="dotmark gold" /> {up.complete ? 'Unidade concluída' : 'Trilha da unidade'}</span>
+        <span className="eyebrow row" style={{ gap: 6 }}><i className="dotmark gold" /> {isSchool ? (up.complete ? 'Unidade concluída' : 'Trilha da unidade') : `${up.complete ? 'Desafio vencido' : 'Desafio'}${LEVELS[u.level] ? ` · nível ${LEVELS[u.level].name.toLowerCase()}` : ''}`}</span>
         <h1 className="h1" style={{ marginTop: 4 }}>{u.title}</h1>
         {u.summary && <p className="small muted clamp2" style={{ marginTop: 6 }}>{u.summary}</p>}
         <div className="row" style={{ marginTop: 14 }}>
           {firstOpen >= 0
-            ? <button className="btn" onClick={() => open(firstOpen)}><I.playc /> {u.lessons[firstOpen].kind === 'checkpoint' ? 'Fazer a prova final' : `Lição ${firstOpen + 1}`}</button>
+            ? <button className="btn" onClick={() => open(firstOpen)}><I.playc /> {u.lessons[firstOpen].kind === 'checkpoint' ? 'Fazer a prova' : `Lição ${firstOpen + 1}`}</button>
             : <button className="btn tonal" onClick={() => open(0)}><I.refresh /> Praticar de novo</button>}
-          {pages.length > 0 && <button className="btn tonal sm sq" onClick={e => nav.push('reader', { title: u.title, ids: pages.map(p => p.id) }, { kind: 'push', event: e })} aria-label="Ler antes de jogar"><I.book size={22} /></button>}
+          {pages.length > 0 && <button className="btn tonal sm sq" onClick={e => nav.push('reader', { title: u.title, ids: pages.map(p => p.id) }, { kind: 'push', event: e })} aria-label="Saiba mais (leitura opcional)"><I.book size={22} /></button>}
         </div>
         {concepts.length > 0 && (
           <div className="concept-strip">
@@ -77,16 +79,16 @@ export default function Unit({ nav, code }) {
       <Sheet open={!!L} onClose={() => setSel(null)}>
         {L && (
           <div className="t-reveal" style={{ paddingBottom: 4 }}>
-            <span className="eyebrow">{L.kind === 'checkpoint' ? (u.country === 'escola' ? 'Diploma da Escola' : 'Desafio do Passaporte') : `Lição ${sel + 1} de ${u.lessons.length}`}</span>
+            <span className="eyebrow">{L.kind === 'checkpoint' ? (basics ? 'Prova do básico' : isSchool ? 'Diploma da Escola' : 'Desafio do Passaporte') : `Lição ${sel + 1} de ${u.lessons.length}`}</span>
             <h2 className="h1" style={{ marginTop: 6 }}>{L.title}</h2>
             {L.objective && <p className="body" style={{ marginTop: 8 }}>{L.objective}</p>}
             <div className="chips" style={{ marginTop: 14 }}>
               <span className="chip"><I.clock /> {L.minutes} min</span>
               <span className="chip">{L.exercises.length} perguntas</span>
-              <span className="chip gold"><I.cellar /> até {L.exercises.length * 10 + L.xp + 20} XP</span>
+              <span className="chip gold"><I.cellar /> até {L.exercises.length * xpPerHit(u) + L.xp + 20} XP</span>
               {rec && <span className="chip line">Melhor: {rec.best}%</span>}
             </div>
-            {L.kind === 'checkpoint' && <p className="note" style={{ marginTop: 14 }}><I.shield size={20} /><span>Sem segunda chance por pergunta. Você precisa de <b>{PASS}%</b> para {u.country === 'escola' ? 'ganhar o diploma' : 'carimbar o passaporte'}.</span></p>}
+            {L.kind === 'checkpoint' && <p className="note" style={{ marginTop: 14 }}><I.shield size={20} /><span>Sem segunda chance por pergunta. Você precisa de <b>{PASS}%</b> para {basics ? 'abrir os Desafios' : isSchool ? 'ganhar o diploma' : 'carimbar o passaporte'}.</span></p>}
             <Slide style={{ marginTop: 20 }} label={rec ? 'Deslize para jogar de novo' : L.kind === 'checkpoint' ? 'Deslize para a prova' : 'Deslize para começar'} done="Valendo!" busy="Servindo" go={() => { setSel(null); nav.push('lesson', { lessonId: L.id }, { kind: 'pour' }); }} />
           </div>
         )}

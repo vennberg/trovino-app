@@ -2,7 +2,7 @@
 import { SCHOOL, game, units, unitsOf, unitByCode, lessonIndex, regionBySlug } from './content.js';
 
 export const PASS = 80;
-export const XP = { correct: 10, combo: 2, perfect: 20, unit: 50, firstUnitFloor: 300 };
+export const XP = { correct: 10, challenge: 5, combo: 2, perfect: 20, unit: 50, firstUnitFloor: 300 };
 
 // XP acumulado para chegar ao nível n: 5n² + 45n − 50 (nível 1 = 0)
 export const xpForLevel = n => 5 * n * n + 45 * n - 50;
@@ -48,8 +48,8 @@ export const countryProgress = (s, c) => {
   const done = ls.filter(l => lessonDone(s, l.id)).length;
   return { done, total: ls.length, pct: ls.length ? done / ls.length : 0, complete: ls.length > 0 && done === ls.length, units: us.filter(u => unitProgress(s, u).complete).length, unitTotal: us.length };
 };
-// Trilhas: a Escola do Vinho vem primeiro; os países abrem todos juntos quando a pessoa passa na prova do básico
-// (school.gate). Sem gate, vale o antigo: terminar a unidade 1 da escola.
+// A Escola do Vinho é o caminho principal, em etapas (school.stages). Os países são Desafios à parte: opcionais,
+// abrem todos juntos quando a pessoa passa na prova do básico (school.gate) e valem mais pontos. Sem gate, vale o antigo: terminar a unidade 1 da escola.
 export const CHAIN = ['ar', 'br', 'cl'];
 export const TRACKS = [SCHOOL, ...CHAIN];
 export const atlasOpen = s => {
@@ -59,20 +59,37 @@ export const atlasOpen = s => {
   return !u || unitProgress(s, u).complete;
 };
 export const countryUnlocked = (s, c) => (c === SCHOOL ? true : CHAIN.includes(c) && atlasOpen(s));
+/** desafio final do país: a unidade que traz a prova do passaporte */
+export const isFinal = u => u.country !== SCHOOL && u.lessons.some(l => l.kind === 'checkpoint');
+/** pontos por acerto: os Desafios pagam mais que o caminho principal */
+export const xpPerHit = u => XP.correct + (u && u.country !== SCHOOL ? XP.challenge : 0);
+export const LEVELS = {
+  1: { name: 'Leve', tip: 'Dá para encarar assim que passar na Prova do básico.' },
+  2: { name: 'Médio', tip: 'Fica mais fácil depois da etapa 3 da Escola.' },
+  3: { name: 'Expert', tip: 'Fica mais fácil depois da etapa 5 da Escola, a do vinhedo.' }
+};
+// na Escola, uma unidade abre a outra; nos países, a ordem é livre e só o desafio final espera os demais
 export const unitUnlocked = (s, u) => {
   if (!countryUnlocked(s, u.country)) return false;
   const us = unitsOf(u.country);
+  if (u.country !== SCHOOL) return !isFinal(u) || us.every(x => x === u || unitProgress(s, x).complete);
   const i = us.indexOf(u);
   return i === 0 || unitProgress(s, us[i - 1]).complete;
 };
 export const lessonUnlocked = (s, u, i) => unitUnlocked(s, u) && (i === 0 || lessonDone(s, u.lessons[i - 1].id));
+/** primeira lição por fazer de uma unidade aberta */
+export const nextInUnit = (s, u) => {
+  if (!unitUnlocked(s, u)) return null;
+  const index = u.lessons.findIndex(l => !lessonDone(s, l.id));
+  return index < 0 ? null : { unit: u, lesson: u.lessons[index], index };
+};
 const firstOpenIn = (s, c) => {
-  for (const u of unitsOf(c)) for (let i = 0; i < u.lessons.length; i++) if (!lessonDone(s, u.lessons[i].id)) return unitUnlocked(s, u) ? { unit: u, lesson: u.lessons[i], index: i } : null;
+  for (const u of unitsOf(c)) { const n = nextInUnit(s, u); if (n) return n; }
   return null;
 };
-/** próxima lição: na trilha ativa (s.track, a última jogada), senão na escola, senão no primeiro país em aberto */
+/** próxima lição do jogador: segue a Escola, a não ser que a pessoa tenha escolhido um país (s.focus) */
 export const nextLesson = (s, track) => {
-  const order = [...new Set([track || s.track, SCHOOL, ...CHAIN].filter(Boolean))];
+  const order = [...new Set([track || s.focus, SCHOOL, ...CHAIN].filter(Boolean))];
   for (const c of order) if (countryUnlocked(s, c)) { const n = firstOpenIn(s, c); if (n) return n; }
   return null;
 };
