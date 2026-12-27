@@ -25,6 +25,7 @@ import Buddy from './mascots/Buddy.jsx';
 import AgeGate from './screens/AgeGate.jsx';
 import { LegalHost } from './screens/Legal.jsx';
 import { ageStatus, syncReminder } from './game/compliance.js';
+import { consumePendingRoute, syncWidgets } from './game/widgets.js';
 import './styles/compliance.css';
 
 /* seções que saíram da barra de abas e abrem a partir do Progresso, com botão de voltar */
@@ -102,7 +103,7 @@ function Navigator() {
     };
   }, [pour]);
 
-  useEffect(() => { window.__trovinoNav = nav; }, [nav]);
+  useEffect(() => { window.__trovinoNav = nav; consumePendingRoute(); }, [nav]);
   // voltou do Google/Apple depois de vincular a conta (web): reabre o Perfil para mostrar o resultado
   useEffect(() => { if (pendingLink()) nav.home('perfil', { silent: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const top = stack[stack.length - 1];
@@ -127,6 +128,13 @@ export default function App() {
 
   // lembrete diário da sequência: reagenda a cada mudança da chama
   useEffect(() => { if (game.profile) syncReminder(game.streak); }, [game.profile, game.streak?.count, game.streak?.last]); // eslint-disable-line react-hooks/exhaustive-deps
+  // widgets do iPhone: manda o progresso a cada mudança e, ao voltar ao app, busca o XP da Pergunta do dia
+  useEffect(() => { if (game.profile) syncWidgets(); }, [game]);
+  useEffect(() => {
+    const back = () => { if (document.visibilityState === 'visible') syncWidgets(true); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
 
   useEffect(() => {
     let live = true;

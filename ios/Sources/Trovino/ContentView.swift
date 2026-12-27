@@ -23,6 +23,8 @@ struct ContentView: View {
             TrovinoWebView(loading: $loading, failed: $failed, reloadToken: reloadToken)
                 .ignoresSafeArea(edges: .bottom)
                 .opacity(failed ? 0 : 1)
+                // toque num widget ou na Atividade ao Vivo: trovino://open/licao | trilha | inicio
+                .onOpenURL { url in WidgetBridge.handle(url: url, bridge: NativeBridge.current) }
             if loading && !failed {
                 VStack(spacing: 14) {
                     ProgressView().tint(bordo)
