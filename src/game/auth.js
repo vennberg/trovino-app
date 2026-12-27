@@ -6,7 +6,8 @@ import { createClient } from '@supabase/supabase-js';
 import { hydrate, setRemoteSave, getState, resetLocal } from './store.js';
 import { isNative, post } from './native.js';
 
-const URL = 'https://yhdrhezjhuvpgdxettyv.supabase.co';
+// SB_URL (não URL): um const chamado URL escondia o construtor global e quebrava new URL(...) no login do Google.
+const SB_URL = 'https://yhdrhezjhuvpgdxettyv.supabase.co';
 const KEY = 'sb_publishable_utQOrmbL57vNag92NTDiNg_wBBb33Cm';
 const DOMAIN = 'usuarios.trovino.app';
 const GUEST = 'trovino3-guest';
@@ -18,7 +19,7 @@ const ls = {
 export const PREVIEW = import.meta.env.VITE_PREVIEW === '1';
 
 // PKCE: o Google/Apple devolvem ?code=... e o supabase-js troca pela sessão (web e app).
-export const sb = createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, flowType: 'pkce', detectSessionInUrl: true } });
+export const sb = createClient(SB_URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, flowType: 'pkce', detectSessionInUrl: true } });
 let session = null;
 // mantém a sessão em dia (renovação do token, vínculo de conta)
 sb.auth.onAuthStateChange((ev, s) => { if (session && s && s.user.id === session.user.id) session = s; });
@@ -84,7 +85,7 @@ export async function signIn(username, password) {
 }
 
 export async function signUp(username, password) {
-  const r = await withTimeout(fetch(`${URL}/functions/v1/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ username: clean(username), password, adult: true }) }));
+  const r = await withTimeout(fetch(`${SB_URL}/functions/v1/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify({ username: clean(username), password, adult: true }) }));
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'Não foi possível criar a conta.');
   return signIn(username, password);
