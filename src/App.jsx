@@ -12,6 +12,7 @@ import Unit from './screens/Unit.jsx';
 import Lesson from './screens/Lesson.jsx';
 import Reward from './screens/Reward.jsx';
 import Reader from './screens/Reader.jsx';
+import Guide from './screens/Guide.jsx';
 import Chest from './screens/Chest.jsx';
 import Missions from './screens/Missions.jsx';
 import Scan from './screens/Scan.jsx';
@@ -40,7 +41,7 @@ import { syncLeague } from './game/ranking.js';
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
 const SUB = { caderno: sub(Notebook), passaporte: sub(Passport), progresso: sub(Progress), ranking: sub(Ranking) };
 
-const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, chest: Chest, missoes: Missions, scan: Scan, offers: Offers, premium: Premium, ...SUB, adega: sub(Cellar), perfil: sub(Profile) };
+const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, guia: Guide, chest: Chest, missoes: Missions, scan: Scan, offers: Offers, premium: Premium, ...SUB, adega: sub(Cellar), perfil: sub(Profile) };
 
 /* Variantes de transição entre telas.
    push/pop: profundidade (escala + desfoque), como se a câmera entrasse na cena.
@@ -137,7 +138,7 @@ function Navigator() {
           <Screen nav={nav} tab={tab} {...top.params} />
         </motion.div>
       </AnimatePresence>
-      {top.name !== 'premium' && <Buddy screen={top.name} tab={tab} params={top.params} />}
+      {top.name !== 'premium' && top.name !== 'guia' && <Buddy screen={top.name} tab={tab} params={top.params} />}
     </div>
   );
 }

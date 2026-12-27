@@ -7,6 +7,7 @@ import './styles/lesson.css';
 
 createRoot(document.getElementById('root')).render(<App />);
 import './styles/pastel.css';
+import './styles/guias.css';
 
 /* Telas grandes de toque (iPhone Duo aberto, iPad): o jogo é ampliado pelo tamanho real da tela,
    para ocupar a tela toda em vez de ficar numa coluna pequena. Recalcula ao dobrar/desdobrar. */

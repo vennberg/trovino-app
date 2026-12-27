@@ -10,7 +10,8 @@ import copy, json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts/caminho'))
 sys.dont_write_bytecode = True
-import etapa1, etapa2, etapa4, etapa5, etapa6, paises_ar, paises_br, paises_cl
+import etapa1, etapa2, etapa4, etapa5, etapa6, paises_ar, paises_br, paises_cl, uvas
+from extras import EXTRAS
 
 P = ROOT / 'src/data/game.json'
 G = json.loads(P.read_text())
@@ -40,9 +41,19 @@ BASICO = [('ev_u10_l1', 1), ('ev_u10_l2', 2), ('ev_u10_l3', 3), ('ev_u16_l1', 4)
 DIPLOMA = [('ev_u16_l3', 6), ('ev_u09_l1', 4), ('ar10_lesson_structure', 4), ('ar_u02_l3', 2), ('ev_u17_l1', 6), ('ev_u11_l1', 4), ('ar_u01_l2', 2), ('ar_u08_l3', 1), ('ev_u12_l2', 2),
            ('ar9_lesson_inox_oak', 2), ('ev_u05_l1', 3), ('ev_u04_l1', 5), ('ev_u04_l2', 2), ('ev_u13_l1', 1), ('ev_u15_l2', 3)]
 
+# ---------- fichas de uva ----------
+novos = {g['slug'] for g in uvas.NOVAS}
+G['grapes'] = [g for g in G['grapes'] if g['slug'] not in novos] + copy.deepcopy(uvas.NOVAS)
+for g in G['grapes']:
+    jeito, corpo, tanino, acidez, temp, pratos, prima = uvas.FICHA[g['slug']]
+    g.update(jeito=jeito, corpo=corpo, tanino=tanino, acidez=acidez, temp=temp, pratos=pratos, prima=prima)
+    G['names'][g['slug']] = g['name']
+G['grapes'].sort(key=lambda g: g['name'])
+
 # ---------- Escola ----------
 PAISES = (paises_ar, paises_br, paises_cl)
 novas = {u['code']: u for m in (etapa1, etapa2, etapa4, etapa5, etapa6, *PAISES) for u in m.UNIDADES}
+for code, l in EXTRAS: novas[code]['lessons'].append({**l, 'extra': True})
 for u in novas.values():
     for l in u['lessons']:
         for n, q in enumerate(l['exercises'], 1):
@@ -133,6 +144,12 @@ for u in G['units']:
                     if r not in refs_ok: erros.append(f'{q["id"]}: aroma {r}')
 for c in G['concepts']:
     if c['unit'] in novas and conta.get(c['slug'], 0) < 2: erros.append(f'conceito com menos de 2 perguntas: {c["slug"]}')
+slugs = {g['slug'] for g in G['grapes']}
+for g in G['grapes']:
+    if g['prima'] not in slugs or g['prima'] == g['slug']: erros.append(f'{g["slug"]}: uva parecida inválida')
+    erros += [f'{g["slug"]}: aroma {a}' for a in g['aromas'] if a not in refs_ok]
+    for pasta, n in [('uvas', g['slug'])]:
+        if not (ROOT / f'public/img/{pasta}/{n}.webp').exists(): erros.append(f'falta a arte {pasta}/{n}')
 print(f'{len(vistos)} perguntas; resposta certa é a mais longa em {longas}/{total} ({100 * longas // total}%)')
 if erros: sys.exit('\n'.join(erros))
 
@@ -151,7 +168,7 @@ md = ['# Revisão de especialista: Escola do Vinho e Desafios', '', 'Gerado por 
       '## Olhar com mais atenção', '',
       '- Temperaturas e prazos: branco e espumante gelados, tinto uns 20 minutos na geladeira, vinho aberto de 3 a 5 dias.', '- Queda de cerca de 6 graus a cada mil metros de altura.',
       '- Fortificados entre 15% e 22% de álcool.', '- "Suave" como doce no rótulo brasileiro e "brut" como seco.', '- Saúde: sulfitos, asma e dor de cabeça (Etapa 6, "E a dor de cabeça?").',
-      '- Harmonizações brasileiras: feijoada, moqueca, pão de queijo, brigadeiro.', '- Bonarda e Syrah como próximas do Malbec; Carménère como próxima da Merlot.',
+      '- Harmonizações brasileiras: feijoada, moqueca, pão de queijo, brigadeiro.', '- Fichas de uva: jeito, níveis de corpo, tanino e acidez, temperatura e uva parecida (seção Fichas de uva, no fim).', '- Cor e idade, escada do espumante, vinho fino e de mesa, vinho colonial, regra dos 75% (lições extras).', '- Bonarda e Syrah como próximas do Malbec; Carménère como próxima da Merlot.',
       '- Desafios: porcentagens de rótulo (75% no Chile, 85% na Campanha), datas de fundação e "a mais antiga", "a primeira", "a mais plantada".',
       '- Desafios: argila com vinho mais encorpado, pedra com vinho mais fresco, e a acidez como origem da sensação "mineral".', '']
 porcod = {u['code']: u for u in G['units']}
@@ -167,5 +184,8 @@ for titulo, codes in blocos:
             md += [f'### {porcod[c]["title"]} · {l["title"]}', '']
             for n, q in enumerate(l['exercises'], 1): md.append(f'{n}. {q["prompt"]} **R:** {resposta(q)}. _{q["explanation"]}_{ficha(q)}')
             md.append('')
+md += ['## Fichas de uva', '']
+for g in G['grapes']: md.append(f'- **{g["name"]}**: {g["jeito"]} Corpo {g["corpo"]}, tanino {g["tanino"]}, acidez {g["acidez"]} (de 5). {g["temp"]}. Pratos: {", ".join(g["pratos"])}. Parecida: {G["names"][g["prima"]]}. _{g["summary"]}_')
+md.append('')
 (ROOT / 'docs/revisao-conteudo-caminho.md').write_text('\n'.join(md))
 P.write_text(json.dumps(G, ensure_ascii=False, separators=(',', ':')))

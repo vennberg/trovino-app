@@ -1,0 +1,88 @@
+/* Guias ilustrados e fichas de uva com desenho */
+.guia { padding-bottom: calc(var(--safe-b) + 24px); }
+.g-capa { width: 100%; aspect-ratio: 4 / 3; max-height: 46vh; overflow: hidden; }
+.g-capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.g-corpo { position: relative; margin-top: -28px; padding-top: 24px; border-radius: 32px 32px 0 0; background: var(--surface); }
+.g-corpo > .display { margin: 4px 0 6px; }
+.g-corpo section { margin-top: 28px; }
+.g-corpo section > .h2 { margin-bottom: 12px; }
+.g-txt { display: block; font: 400 15px/1.45 var(--body); color: var(--ink-2); margin-top: 2px; text-wrap: pretty; }
+.g-itens { display: grid; gap: 10px; }
+.g-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: 22px; background: #fff; }
+.g-item.plain { padding: 14px 18px; }
+.g-pic { flex: none; width: 68px; height: 68px; border-radius: 18px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.g-pic img { width: 100%; height: 100%; object-fit: contain; }
+.g-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.g-passos li { display: flex; gap: 14px; align-items: flex-start; position: relative; }
+.g-passos li:not(:last-child)::after { content: ''; position: absolute; left: 17px; top: 38px; bottom: -14px; width: 2px; background: var(--deckle); }
+.g-n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--pz-lilac-pale); color: #4338a8; font: 800 16px/1 var(--head); }
+.g-pares { margin: 0; border-radius: 22px; background: #fff; overflow: hidden; }
+.g-pares > div { display: grid; grid-template-columns: 42% 1fr; gap: 12px; padding: 13px 18px; align-items: baseline; }
+.g-pares > div + div { border-top: 1px solid var(--deckle); }
+.g-pares dt { font: 700 15px/1.35 var(--head); color: var(--ink); overflow-wrap: anywhere; }
+.g-pares dd { margin: 0; font: 400 15px/1.4 var(--body); color: var(--ink-2); }
+.g-escala, .g-calc, .g-meses { padding: 18px; border-radius: 26px; background: #fff; }
+.g-now { display: flex; align-items: flex-start; gap: 14px; min-height: 104px; }
+.g-gota { flex: none; width: 44px; height: 54px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; box-shadow: inset 0 0 0 1px rgba(30, 26, 29, 0.08); }
+.g-medida { display: block; font: 600 14px/1.4 var(--label); color: #4f45b8; }
+.g-trilho { position: relative; height: 14px; border-radius: 99px; background: linear-gradient(90deg, var(--pz-mint), var(--pz-yellow), var(--rose)); margin: 8px 12px 0; }
+.g-pino { position: absolute; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #fff; border: 5px solid var(--ink); }
+.g-pontas { display: flex; justify-content: space-between; margin: 12px 0 14px; font: 500 12.5px/1.3 var(--label); color: var(--ink-2); }
+.g-degraus { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-degraus .chip { appearance: none; border: 0; cursor: pointer; min-height: 40px; padding: 0 14px; font-size: 13px; }
+.g-galeria { display: grid; gap: 16px; padding: 18px; border-radius: 26px; background: #fff; }
+.g-fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.g-fila figure { margin: 0; text-align: center; }
+.g-fila .g-pic { width: 100%; height: auto; aspect-ratio: 1; max-width: 84px; margin: 0 auto; }
+.g-fila figcaption { font: 500 12px/1.25 var(--label); color: var(--ink-2); margin-top: 4px; }
+.g-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.g-grade button { appearance: none; border: 0; cursor: pointer; height: 46px; border-radius: 14px; font: 700 14px/1 var(--label); color: var(--ink); opacity: 0.55; transition: opacity 0.2s; }
+.g-grade button.fase { opacity: 1; }
+.g-grade button.on { box-shadow: inset 0 0 0 3px var(--ink); }
+.g-linha { gap: 10px; margin-bottom: 14px; }
+.g-linha .iconbtn { background: var(--pz-lilac-pale); font: 700 22px/1 var(--head); flex: none; }
+.g-linha .num { min-width: 44px; text-align: center; }
+.g-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 12px; }
+.g-conta > span { padding: 16px; border-radius: 20px; background: var(--rose-pale); font: 600 15px/1.3 var(--label); color: var(--ink); }
+.g-conta > span + span { background: var(--olive-pale); }
+.g-conta .display { display: block; } .g-conta small { display: block; font: 400 13px/1.35 var(--body); color: var(--ink-2); margin-top: 2px; }
+.g-dica { display: flex; align-items: center; gap: 12px; margin-top: 30px; padding: 14px 18px 14px 10px; border-radius: 26px; background: var(--pz-yellow); }
+.g-dica img { width: 84px; height: 84px; object-fit: contain; flex: none; }
+.g-dica p { margin: 3px 0 0; font: 500 15.5px/1.4 var(--body); color: var(--ink); text-wrap: pretty; }
+.g-next { appearance: none; border: 0; cursor: pointer; width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; color: inherit; margin-top: 14px; padding: 10px 18px 10px 10px; }
+.g-next img { width: 92px; height: 69px; border-radius: 16px; object-fit: cover; flex: none; }
+.g-next b { display: block; }
+
+/* Caderno: vitrine de guias */
+.gv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gv { appearance: none; border: 0; cursor: pointer; display: grid; align-content: start; text-align: left; color: inherit; padding: 0 0 14px; border-radius: 24px; overflow: hidden; background: #fff; }
+.rail .gv { flex: 0 0 216px; }
+.gv-pic { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; }
+.gv-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gv-pic .chip { position: absolute; right: 8px; top: 8px; }
+.gv b { padding: 10px 14px 0; font: 700 16px/1.2 var(--head); }
+.gv .small { padding: 3px 14px 0; }
+.gv-group { margin-top: 26px; }
+
+/* fichas de uva */
+.uvapic { flex: none; width: 78px; height: 78px; border-radius: 20px; background: #fff; overflow: hidden; }
+.uvapic img { width: 100%; height: 100%; object-fit: contain; }
+.uva-top { display: flex; align-items: center; gap: 16px; }
+.uva-top .uvapic { width: 112px; height: 112px; border-radius: 28px; }
+.uva-jeito { font: 600 18px/1.35 var(--body); color: var(--ink); margin-top: 14px; }
+.uva-niveis { display: grid; gap: 12px; margin-top: 16px; padding: 16px 18px; border-radius: 22px; background: #fff; }
+.uva-niveis > div { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; font: 600 14px/1 var(--label); }
+.uva-niveis .pts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.uva-niveis .pts i { height: 10px; border-radius: 99px; background: var(--deckle); }
+.uva-niveis .pts i.on { background: var(--c); }
+.uva-niveis small { font: 500 13px/1 var(--label); color: var(--ink-2); min-width: 40px; text-align: right; }
+.uva-aromas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.uva-aromas figure { margin: 0; text-align: center; } .uva-aromas img { width: 100%; max-width: 76px; aspect-ratio: 1; border-radius: 18px; background: #fff; object-fit: contain; }
+.uva-aromas figcaption { font: 500 12px/1.25 var(--label); color: var(--ink-2); margin-top: 4px; }
+
+/* botão do guia na unidade */
+.unit-guia { appearance: none; border: 0; cursor: pointer; width: calc(100% - 66px); display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 8px 14px 8px 8px; border-radius: 20px; background: var(--pz-lilac-pale); color: var(--ink); text-align: left; }
+.unit-guia img { width: 60px; height: 45px; border-radius: 13px; object-fit: cover; flex: none; }
+.unit-guia b { display: block; font: 700 15px/1.2 var(--head); }
+@media (min-width: 700px) { .g-corpo { max-width: 680px; margin-inline: auto; } .gv-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 340px) { .g-pares > div { grid-template-columns: 1fr; gap: 2px; } }

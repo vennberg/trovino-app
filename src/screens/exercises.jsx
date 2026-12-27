@@ -330,13 +330,15 @@ function AromaWheel({ ex, phase, register }) {
             const a0 = start + i * step + gap, a1 = start + (i + 1) * step - gap, mid = (a0 + a1) / 2;
             const on = sel.includes(l.slug), isT = targets.includes(l.slug);
             const st = checked ? (isT ? ' ok' : on ? ' no' : ' dim') : on ? ' sel' : '';
-            const lx = 120 + 86 * Math.cos(mid), ly = 120 + 86 * Math.sin(mid);
+            const lx = 120 + 87 * Math.cos(mid), ly = 120 + 87 * Math.sin(mid) + 13, iy = ly - 21;
             const words = l.a.name.split(' ');
             return (
               <g key={l.slug} className={'wseg' + st} onClick={() => toggle(l.slug)} role="checkbox" aria-checked={on} aria-label={l.a.name} style={{ transformOrigin: '120px 120px' }}>
                 <path d={arc(58, 114, a0, a1)} fill={tint(ROOT_COLOR[l.root.slug] || '#722f37', i % 2 ? 0.18 : 0)} />
-                <text x={lx} y={ly - (words.length - 1) * 5} textAnchor="middle" dominantBaseline="middle">
-                  {words.map((w, k) => <tspan key={k} x={lx} dy={k ? 10.5 : 0}>{w}</tspan>)}
+                <circle cx={lx} cy={iy} r="13" fill="#fff" />
+                <image href={img.aroma(l.slug)} x={lx - 9} y={iy - 9} width="18" height="18" />
+                <text x={lx} y={ly - (words.length - 1) * 3} textAnchor="middle" dominantBaseline="middle">
+                  {words.map((w, k) => <tspan key={k} x={lx} dy={k ? 9 : 0}>{w}</tspan>)}
                 </text>
               </g>
             );

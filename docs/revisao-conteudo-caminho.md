@@ -11,6 +11,8 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 - "Suave" como doce no rótulo brasileiro e "brut" como seco.
 - Saúde: sulfitos, asma e dor de cabeça (Etapa 6, "E a dor de cabeça?").
 - Harmonizações brasileiras: feijoada, moqueca, pão de queijo, brigadeiro.
+- Fichas de uva: jeito, níveis de corpo, tanino e acidez, temperatura e uva parecida (seção Fichas de uva, no fim).
+- Cor e idade, escada do espumante, vinho fino e de mesa, vinho colonial, regra dos 75% (lições extras).
 - Bonarda e Syrah como próximas do Malbec; Carménère como próxima da Merlot.
 - Desafios: porcentagens de rótulo (75% no Chile, 85% na Campanha), datas de fundação e "a mais antiga", "a primeira", "a mais plantada".
 - Desafios: argila com vinho mais encorpado, pedra com vinho mais fresco, e a acidez como origem da sensação "mineral".
@@ -127,6 +129,15 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 5. Verdadeiro ou falso: um vinho mais velho pode cheirar a couro e a fruta seca, e isso ser bom. **R:** Verdadeiro. _Com os anos, a fruta fresca dá lugar a cheiros mais calmos. É o charme da idade._
 6. Cheiro de papelão molhado é... **R:** Um defeito. _Você já viu esse no restaurante! É aquele caso de pedir outra garrafa._
 
+### Olhe, cheire, prove · A cor conta a idade
+
+1. Corte uma maçã e deixe na mesa. O que acontece com a cor? **R:** Ela escurece. _É o ar trabalhando. Com o vinho branco é parecido: com os anos, ele escurece._
+2. Do branco mais jovem ao mais velho. **R:** Amarelo bem claro > Dourado > Âmbar. _O branco ganha cor com a idade. O de barril também pode nascer mais dourado._
+3. Com o tinto é o contrário. Com os anos, a cor dele... **R:** Vai clareando. _O pigmento perde força aos poucos e uma parte desce para o fundo da garrafa._
+4. Ligue a borda do tinto à idade. **R:** Violeta = Jovem; Tijolo = Mais velho. _Incline a taça sobre algo branco e olhe a beirada. É ali que a idade aparece._
+5. Um branco simples e novo está marrom. O que pensar? **R:** Pode ter pegado ar demais. _Marrom em vinho novo é aviso. Cheire: se lembrar maçã passada, oxidou._
+6. Verdadeiro ou falso: tinto mais escuro é sempre melhor. **R:** Falso. _A cor fala da uva e da idade, não da qualidade. Pinot Noir é clarinho e pode ser incrível._
+
 ### A uva manda · Uva é igual maçã
 
 1. Maçã tem gala, fuji, verde... E a uva? **R:** Também tem muitos tipos. _São milhares! Merlot, Malbec e Chardonnay são tipos da mesma espécie, a Vitis vinifera, a videira do vinho fino._
@@ -183,6 +194,24 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 5. Quer sair do Malbec e continuar num tinto cheio de fruta e corpo? **R:** Bonarda ou Syrah. _As duas têm fruta escura e boa presença. Boas primas do Malbec._
 6. Verdadeiro ou falso: gostar de vinho doce ou leve é "gosto errado". **R:** Falso. _Gosto é seu. O jogo aqui é achar mais vinhos que combinem com ele._
 
+### Uvas que abrem portas · Vinho fino e vinho de mesa
+
+1. Aquele vinho com cheiro de suco de uva costuma vir de... **R:** Uvas americanas. _Isabel, Bordô e Niágara têm esse cheiro. São as mesmas do suco e da feira._
+2. No Brasil, "vinho fino" quer dizer que ele... **R:** Vem só de uvas viníferas. _Viníferas são as da espécie Vitis vinifera, como Merlot e Chardonnay. Fala da uva, e não do preço._
+3. E o "vinho de mesa"? **R:** Feito com uvas americanas ou híbridas. _Híbrida é a mistura de espécies. O nome no rótulo já conta a família da uva._
+4. Ligue a uva ao que ela mais faz. **R:** Bordô = Suco e vinho de mesa; Merlot = Vinho fino. _Cada família tem o seu lugar na mesa brasileira._
+5. "Vinho colonial" é o vinho... **R:** De pequena família agricultora. _A família planta a maior parte da uva, produz pouco e vende direto, na propriedade ou em feiras._
+6. Verdadeiro ou falso: quem gosta de vinho de mesa tem mau gosto. **R:** Falso. _Gosto é seu! Agora você sabe de onde vem aquele sabor e pode procurar mais dele._
+
+### Uvas que abrem portas · Mais seis uvas para provar
+
+1. Sangiovese tem acidez alta. Com que prato ela brilha? **R:** Massa ao molho de tomate. _Tomate é ácido e pede vinho ácido. É a uva do Chianti, o tinto italiano famoso._
+2. Prosecco é um espumante feito com qual uva? **R:** Glera. _Glera é leve e frutada. Prosecco é o nome do vinho; Glera, o da uva._
+3. Gewürztraminer é difícil de falar e fácil de reconhecer. Ela cheira a... **R:** Rosa e lichia. _É uma das uvas mais perfumadas que existem. Diga "guevurz-traminer" e pronto._
+4. Tempranillo vem de "temprano", cedo em espanhol. Por quê? **R:** Ela amadurece cedo. _É a grande tinta da Espanha. Lembra cereja e ganha um jeitinho de couro com a idade._
+5. Zinfandel e Primitivo são... **R:** A mesma uva. _O DNA contou a verdade: uma uva, dois nomes. Fruta bem madura e álcool alto._
+6. Ligue a uva ao prato. **R:** Alvarinho = Camarão; Sangiovese = Pizza; Touriga Nacional = Cordeiro. _Fresca com o mar, ácida com o tomate, forte com a carne._
+
 ### Adivinhe antes de abrir · Lugar quente, lugar frio
 
 1. Fruta que pega muito sol e calor fica mais... **R:** Doce e madura. _Isso vale para manga, morango e uva._
@@ -209,6 +238,16 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 4. Branco simples, do dia a dia: melhor uma safra... **R:** Recente. _Esse tipo de vinho é gostoso jovem, enquanto a fruta está fresca._
 5. O que cada pista conta? **R:** 13,5% = Álcool; 2023 = Ano da colheita; Merlot = Uva. _Com esses três, você já imagina o vinho._
 6. Rótulo: "Sauvignon Blanc, 12%, safra recente". Seu palpite? **R:** Branco leve e fresco. _Você acabou de adivinhar um vinho sem abrir a garrafa!_
+
+### Adivinhe antes de abrir · O verso da garrafa
+
+1. Onde costuma estar escrito se o vinho é seco ou suave? **R:** No rótulo de trás. _Vire a garrafa. É a linha que mais evita surpresa na hora de abrir._
+2. No rótulo está "Merlot". Pela regra brasileira, o vinho tem... **R:** Pelo menos 75% de Merlot. _O resto pode ser outra uva, para equilibrar. É normal e costuma ser bom._
+3. Olhe o verso desta garrafa. Que vinho é este? **R:** Um tinto doce. _Suave, no Brasil, é o vinho com bastante açúcar. Não quer dizer "leve"._
+   - Rótulo: Vinícola da Serra · Tinto de mesa · Bordô · Vinho de mesa tinto suave. 10,5% vol. 750 ml
+4. Verdadeiro ou falso: vinho importado traz no verso o nome de quem trouxe para o Brasil. **R:** Verdadeiro. _O importador responde pelo vinho aqui. Gostou de um? Veja o que mais ele traz._
+5. Está escrito "Reserva" num tinto brasileiro. O que isso indica? **R:** Que ele descansou antes da venda. _No Brasil há regra de tempo mínimo. Em outros países, a palavra pode não garantir nada._
+6. Você quer um tinto seco e leve para hoje. Quais pistas procurar? **R:** A palavra "seco" e álcool mais baixo. _Duas linhas pequenas valem mais que um rótulo bonito._
 
 ## Etapa 4: Como nasce o vinho
 
@@ -292,6 +331,15 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 4. Então o vinho laranja tem algo que o branco quase não tem: **R:** Tanino. _Casca, lembra? Ela sempre traz tanino._
 5. Ligue cada vinho ao segredo dele. **R:** Porto = Recebe aguardente; Laranja = Uva branca com casca; Espumante = Gás preso. _Três segredos simples por trás de vinhos "difíceis"._
 6. Verdadeiro ou falso: um vinho do Porto aberto costuma durar mais que um tinto comum aberto. **R:** Verdadeiro. _Álcool e açúcar ajudam a conservar. Dura semanas, e alguns tipos ainda mais._
+
+### Bolhas, doces e fortes · A escada do espumante
+
+1. Você já sabe que "brut" é seco. E "demi-sec"? **R:** É docinho. _O nome engana: quer dizer meio seco, mas na boca é claramente doce._
+2. Do mais seco ao mais doce. **R:** Nature > Brut > Demi-sec > Doce. _Nature quase não tem açúcar. Cada degrau adoça um pouco._
+3. Tem no rótulo "extra-dry" ou "seco". Comparado ao brut, ele é... **R:** Um pouco mais doce. _Pegadinha clássica! No espumante, o "seco" fica um degrau acima do brut em açúcar._
+4. Ligue o momento ao espumante. **R:** Salgadinhos = Brut; Bolo de festa = Moscatel. _Salgado com seco, doce com doce._
+5. Por que o moscatel tem menos álcool que o brut? **R:** A fermentação para antes do fim. _Sobra açúcar da própria uva e nasce menos álcool. Por isso ele é doce e levinho._
+6. Um amigo só gosta de bebida doce. Que espumante você leva? **R:** Moscatel ou demi-sec. _Você leu a escada certinho. Festa salva!_
 
 ### O vinho descansa · Tanque ou madeira?
 
@@ -485,6 +533,33 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 4. "Ganhei um tinto forte e novo. Está muito áspero!" **R:** Decantar e servir com carne. _Ar e proteína amaciam o tanino._
 5. "Qual destes deve ser mais fresco: do alto da serra ou do vale quente?" **R:** Do alto da serra. _Altura traz frio, frio guarda acidez._
 6. "Só tenho 60 reais. Dá para tomar algo bom?" **R:** Dá: procure uva e estilo de que você gosta. _Gosto conhecido vale mais que etiqueta. Belo conselho!_
+
+### Sommelier da turma · Churrasco, corte por corte
+
+1. O churrasco começa com linguiça e pão de alho. O que abrir? **R:** Espumante brut ou rosé. _Gordura e sal pedem bolha e frescor. E o tinto forte fica para depois._
+2. Que ordem de vinhos faz mais sentido no churrasco? **R:** Espumante > Tinto macio > Tinto forte. _Do leve ao encorpado, como a carne. Se começar pelo forte, o leve perde a graça._
+3. Fraldinha é macia e tem menos gordura. Um tinto... **R:** Macio, como o Merlot. _Carne delicada, tinto delicado. Carménère também vai bem._
+4. E a costela, que passou horas no fogo e tem bastante gordura? **R:** Tannat. _Gordura amacia o tanino e o tanino limpa a gordura. Um ajuda o outro._
+5. Ligue o corte ao vinho. **R:** Picanha = Malbec; Frango = Chardonnay; Costela = Tannat. _Quanto mais peso no prato, mais peso na taça._
+6. Churrasco ao meio-dia, sol forte. O que fazer com o tinto? **R:** Gelar uns 20 minutos. _Tinto quente parece só álcool. Um tempinho na geladeira resolve._
+
+### Sommelier da turma · Tábua de queijos
+
+1. Queijo fresco, branquinho e leve. Que vinho? **R:** Branco leve e fresco. _Leve com leve. Um tinto pesado apagaria o queijo._
+2. Brie é cremoso e gruda na boca. O que limpa? **R:** A bolha do espumante. _Bolha e acidez lavam a gordura e pedem outro pedaço._
+3. Queijo duro e curado tem muito sabor e gordura. Pode chamar... **R:** Um tinto encorpado. _Aqui o tinto forte brilha. Cabernet Sauvignon com queijo curado é clássico._
+4. Queijo azul é salgado e intenso. O par famoso é um vinho... **R:** Doce. _Sal com doce, como goiabada com queijo! Porto e gorgonzola são velhos amigos._
+5. Ligue o queijo ao vinho. **R:** Fresco = Sauvignon Blanc; Curado = Cabernet Sauvignon; Azul = Porto. _Leve, forte e salgado: três queijos, três vinhos._
+6. Só dá para abrir uma garrafa para a tábua inteira. Qual? **R:** Espumante brut. _Ele conversa com quase todo queijo. O coringa de sempre!_
+
+### Sommelier da turma · Contas para a festa
+
+1. Uma garrafa tem 750 ml. Quantas taças de 150 ml ela serve? **R:** 5 taças. _750 dividido por 150. Guarde esse número: é a base de toda conta de festa._
+2. Num almoço, calcule umas 2 taças por adulto que bebe. Para 10 pessoas, são... **R:** 20 taças. _Pessoas vezes taças. Agora falta só virar garrafa._
+3. São 20 taças e cada garrafa serve 5. Quantas garrafas? **R:** 4 garrafas. _20 dividido por 5. Leve uma de reserva, caso alguém derrube a taça._
+4. Verdadeiro ou falso: água na mesa faz parte da conta. **R:** Verdadeiro. _Um copo de água para cada taça de vinho. A festa dura mais e o dia seguinte agradece._
+5. Vai abrir vários tipos. Quais servir primeiro? **R:** Os mais leves. _Espumante, branco, tinto e, no fim, o doce. O paladar acompanha._
+6. Um convidado bebeu uma taça e quer dirigir. O certo é... **R:** Chamar um carro. _Café não tira o álcool. Bebeu, não dirija. Bom anfitrião cuida da volta._
 
 ## Desafios: Argentina
 
@@ -1032,3 +1107,43 @@ As frases são simplificadas de propósito ("tende a", "costuma"). O que interes
 4. Do norte ao sul. **R:** Casablanca > Maipo > Colchagua > Itata. _Quatro vales na ponta da língua._
 5. Sauvignon Blanc de Casablanca, fresquinho. O que servir? **R:** Mariscos. _Vinho do mar com comida do mar._
 6. E com um Carménère de Colchagua? **R:** Empanada de carne. _Tinto macio com recheio temperado._
+
+## Fichas de uva
+
+- **Alvarinho**: Fresca, com cheiro de pêssego. Ama o mar. Corpo 3, tanino 1, acidez 5 (de 5). 8 a 10 °C. Pratos: Camarão, Bacalhau, Ostras. Parecida: Sauvignon Blanc. _Branca de bastante frescor e perfume de fruta. É uma das estrelas do Vinho Verde._
+- **Ancellotta**: Quase preta na taça. Corpo 4, tanino 3, acidez 3 (de 5). 16 a 18 °C. Pratos: Massa com ragu, Porco, Queijo curado. Parecida: Marselan. _Tão escura que é usada para dar cor a outros vinhos, como o Lambrusco. No Sul do Brasil também aparece sozinha._
+- **Bonarda**: Suculenta e cheia de fruta, prima de copo do Malbec. Corpo 3, tanino 2, acidez 3 (de 5). 15 a 17 °C. Pratos: Massa com ragu, Hambúrguer, Linguiça. Parecida: Malbec. _Segunda tinta mais plantada da Argentina (17.141 ha em 2023). Cor púrpura profunda, cassis, cereja, erva-doce e figo seco._
+- **Bordô**: Tinge até a taça. Gosto de uva bem forte. Corpo 3, tanino 2, acidez 3 (de 5). 12 a 14 °C. Pratos: Galeto, Polenta frita, Salame. Parecida: Isabel. _Tem cor muito forte e por isso é a queridinha do suco de uva e do vinho de mesa. Não confunda com Bordeaux, a região francesa._
+- **Cabernet Franc**: Mais leve que a filha famosa, a Cabernet Sauvignon. Corpo 3, tanino 3, acidez 4 (de 5). 15 a 17 °C. Pratos: Frango assado, Porco, Legumes grelhados. Parecida: Merlot. _Tinta bordalesa, um dos pais da Cabernet Sauvignon. Mais leve e menos colorida que a Cabernet Sauvignon, com frutas vermelhas e nota vegetal de pimentão, que aumenta quando a uva não amadurece bem. No RS caiu de 384 ha (2003) para 213 ha (2012)._
+- **Cabernet Sauvignon**: Forte, com tanino, para dias de carne. Corpo 5, tanino 5, acidez 3 (de 5). 16 a 18 °C. Pratos: Costela, Picanha, Queijo curado. Parecida: Petit Verdot. _Quarta variedade em área na Argentina (13.472 ha em 2022); 76,5% está em Mendoza._
+- **Carménère**: Macia, com um toque de pimentão. Corpo 4, tanino 3, acidez 2 (de 5). 16 a 18 °C. Pratos: Fraldinha, Empanada de carne, Cordeiro. Parecida: Merlot. _A uva "perdida" de Bordeaux: chegou ao Chile no século XIX e passou mais de um século misturada aos vinhedos de Merlot, até ser identificada pelo ampelógrafo Jean-Michel Boursiquot em novembro de 1994. Amadurece tarde; dá tintos de cor intensa, com fruta vermelha, especiarias e uma nota de pimentão quando a uva não amadurece bem. Em 2023 o Chile tinha 9.962,7 ha (8% dos vinhedos)._
+- **Cereza**: Rosada e simples, para beber jovem. Corpo 2, tanino 1, acidez 3 (de 5). 8 a 10 °C. Pratos: Petiscos, Saladas. Parecida: Cinsault. _A uva mais plantada de San Juan (24,6% dos vinhedos em 2024), destinada principalmente à produção de mosto. Faz vinhos brancos e rosados para consumo jovem._
+- **Chardonnay**: A camaleoa: fresca no inox, cremosa na madeira. Corpo 4, tanino 1, acidez 3 (de 5). 10 a 12 °C. Pratos: Moqueca, Frango com creme, Brie. Parecida: Viognier. _Branca "neutra" que espelha terroir e madeira: maçã verde e cítricos no frio, pêssego e melão no calor. Base dos espumantes ao lado da Pinot Noir. Era a vinífera branca mais plantada do RS em 2015 (1.011 ha)._
+- **Chenin Blanc**: Fresca e versátil: do seco ao doce. Corpo 3, tanino 1, acidez 5 (de 5). 8 a 10 °C. Pratos: Peixe, Porco com fruta, Queijo de cabra. Parecida: Riesling Itálico. _Branca de acidez alta, do Loire, capaz de vinhos secos, doces e espumantes. No Vale do São Francisco é a branca tranquila principal: ~60% dos brancos tranquilos (Embrapa, 2013). Lembra marmelo e maçã; com a idade, mel._
+- **Cinsault**: Tinta leve, boa até geladinha. Corpo 2, tanino 2, acidez 3 (de 5). 12 a 14 °C. Pratos: Salmão, Pizza, Embutidos. Parecida: Pinot Noir. _Tinta muito resistente à seca e ao calor, usada no sul da França em cortes e rosés e mãe da Pinotage (com Pinot Noir). No Chile, chegou em massa ao Itata depois do terremoto de Chillán de 1939; o vale concentra mais de 90% do Cinsault do país. Era "uva de carga" para dar volume; hoje faz tintos leves, de fruta vermelha._
+- **Garnacha (Grenache)**: Clara na cor, quente no álcool. Corpo 4, tanino 2, acidez 2 (de 5). 14 a 16 °C. Pratos: Linguiça, Porco, Paella. Parecida: Zinfandel (Primitivo). _Gosta de calor. Dá vinhos de cor mais clara, cheios de fruta e com álcool generoso, e também ótimos rosés._
+- **Gewürztraminer**: Rosa e lichia na taça. Corpo 4, tanino 1, acidez 2 (de 5). 8 a 10 °C. Pratos: Comida tailandesa, Queijos fortes, Pato. Parecida: Torrontés Riojano. _A casca é rosada, mas o vinho é branco. O perfume lembra rosa e lichia e aparece antes mesmo de girar a taça._
+- **Glera**: Leve e festeira. É a uva do Prosecco. Corpo 2, tanino 1, acidez 3 (de 5). 6 a 8 °C. Pratos: Aperitivos, Presunto cru, Bruschetta. Parecida: Riesling Itálico. _É a uva do Prosecco. Rende espumantes leves e frutados, quase sempre feitos em tanque._
+- **Isabel**: Cheiro de suco de uva da infância. Corpo 2, tanino 2, acidez 3 (de 5). 12 a 14 °C. Pratos: Polenta, Salame, Queijo colonial. Parecida: Bordô. _Durante décadas foi a uva mais plantada da Serra Gaúcha. Faz suco, vinho de mesa e geleia, com aquele cheiro de uva que todo mundo reconhece._
+- **Malbec**: Escura, frutada e macia. A cara do churrasco. Corpo 4, tanino 3, acidez 3 (de 5). 16 a 18 °C. Pratos: Picanha, Hambúrguer, Queijo meia cura. Parecida: Bonarda. _Uva-símbolo da Argentina: ~46,9 mil ha em 2023 (22,9% dos vinhedos do país). Aromas de ameixa, amora, cereja-preta e chocolate; em altitude surgem notas de violeta._
+- **Marselan**: Escura, com fruta e tanino macio. Corpo 4, tanino 3, acidez 3 (de 5). 16 a 18 °C. Pratos: Fraldinha, Cordeiro, Massa com carne. Parecida: Cabernet Sauvignon. _Junta a força de uma mãe com a fruta da outra. Adaptou-se bem ao Sul do Brasil._
+- **Merlot**: Macia e redonda, ótima para começar nos tintos. Corpo 3, tanino 3, acidez 3 (de 5). 15 a 17 °C. Pratos: Fraldinha, Massa ao sugo, Frango assado. Parecida: Carménère. _Tinto elegante e redondo. Na Argentina: 4.706 ha em 2022; Neuquén e Río Negro estão entre as 4 províncias com mais Merlot._
+- **Montepulciano**: Escura e amiga da mesa italiana. Corpo 4, tanino 4, acidez 3 (de 5). 16 a 18 °C. Pratos: Lasanha, Porco assado, Pizza. Parecida: Sangiovese. _Tinta italiana plantada por vinícolas dos vinhos de altitude de Santa Catarina._
+- **Moscatel de Alexandria**: Florida, com gosto de uva fresca. Corpo 3, tanino 1, acidez 2 (de 5). 8 a 10 °C. Pratos: Comida picante, Sobremesa de fruta. Parecida: Moscato Giallo. _Branca aromática, floral, usada como uva de mesa, passa e vinho (incluindo doces). Com a Listán Prieto, é uma das "fundadoras" da viticultura das Américas. No Itata, chegou com missionários jesuítas há cerca de 300 anos e é a grande branca das vinhas velhas._
+- **Moscato Canelli**: A uva do espumante docinho. Corpo 2, tanino 1, acidez 3 (de 5). 6 a 8 °C. Pratos: Bolo de festa, Panetone, Frutas. Parecida: Moscato Giallo. _No Vale do São Francisco é o nome usado para a Muscat Blanc à Petits Grains ("de bagos pequenos"), base do moscatel espumante — o estilo mais produzido da região. Na Itália, é a uva do Asti e do Moscato d'Asti._
+- **Moscato Giallo**: Perfume de flor que enche a sala. Corpo 2, tanino 1, acidez 3 (de 5). 6 a 8 °C. Pratos: Salada de frutas, Bolo simples, Comida picante. Parecida: Moscato Canelli. _Moscatel de casca amarelo-escura e vinho dourado, muito aromático. Na Serra Gaúcha é uma das variedades autorizadas da IP Farroupilha; deixa o moscatel com menos acidez e notas florais mais marcadas._
+- **Niágara**: Cheiro de uva de feira. Corpo 2, tanino 1, acidez 3 (de 5). 6 a 8 °C. Pratos: Pão com geleia, Queijo fresco, Bolo de fubá. Parecida: Isabel. _A uva de mesa mais conhecida do Brasil. A Niágara Rosada nasceu aqui, de uma mutação achada em Louveira (SP), em 1933. É uma uva americana: vira vinho de mesa e suco._
+- **País (Listán Prieto)**: Rústica, leve e refrescante. Corpo 2, tanino 3, acidez 4 (de 5). 12 a 14 °C. Pratos: Embutidos, Feijão, Empanada. Parecida: Cinsault. _A primeira uva do Chile. Um estudo genético (AJEV, 2007) mostrou que País, Criolla Chica, Misión e Mission são a mesma Listán Prieto, uma das "fundadoras" da viticultura americana. No Itata, cresce em vinhas velhas de secano conduzidas em cabeza; fazia o pipeño e a chicha, e hoje dá tintos leves e frescos._
+- **Petit Verdot**: Pequena no nome, enorme na força. Corpo 5, tanino 5, acidez 4 (de 5). 16 a 18 °C. Pratos: Costela, Carne de caça, Queijo curado. Parecida: Tannat. _Amadurece tarde e tem muita cor e tanino. Costuma entrar em pequena dose para dar força ao vinho._
+- **Pinot Grigio**: Leve e fácil, para abrir sem pensar. Corpo 2, tanino 1, acidez 3 (de 5). 8 a 10 °C. Pratos: Salada, Peixe leve, Risoto de legumes. Parecida: Riesling Itálico. _É uma mutação da Pinot Noir, com casca rosada. No estilo italiano dá brancos leves; no francês, mais encorpados._
+- **Pinot Noir**: Clarinha, delicada e perfumada. Corpo 2, tanino 2, acidez 4 (de 5). 12 a 14 °C. Pratos: Salmão, Cogumelos, Frango. Parecida: Cinsault. _Uva de clima frio, difícil de cultivar e de vinificar. Casca fina: vinhos rubi de cor pouco intensa, taninos baixos, frescor e persistência. Na Argentina: 1.936 ha em 2024._
+- **Riesling Itálico**: Discreta e fresca, feita para borbulhar. Corpo 2, tanino 1, acidez 4 (de 5). 6 a 8 °C. Pratos: Salgadinhos, Peixe leve, Saladas. Parecida: Glera. _Apesar do nome, não é parente próxima da Riesling alemã. No Brasil, é uma das bases dos espumantes da Serra Gaúcha._
+- **Sangiovese**: Cereja azedinha que ama tomate. Corpo 3, tanino 4, acidez 5 (de 5). 15 a 17 °C. Pratos: Massa ao sugo, Pizza, Lasanha. Parecida: Tempranillo. _A uva do Chianti. Tem acidez alta, por isso adora molho de tomate._
+- **Sauvignon Blanc**: Cítrica e muito fresca. Corpo 2, tanino 1, acidez 5 (de 5). 8 a 10 °C. Pratos: Peixe frito, Ceviche, Queijo de cabra. Parecida: Alvarinho. _Branca aromática de origem francesa. Em clima frio mostra aromas "verdes" (grama, pimentão), ligados às metoxipirazinas; notas de maracujá se ligam aos tióis. Em São Joaquim é das primeiras a ser colhida (meados de março) e é tida como ícone dos vinhos de altitude._
+- **Syrah**: Escura, com um toque de pimenta. Corpo 5, tanino 4, acidez 3 (de 5). 16 a 18 °C. Pratos: Cordeiro, Costela, Comida defumada. Parecida: Malbec. _10.777 ha na Argentina em 2023 (5,3% dos vinhedos). Mendoza tem 73,3% e San Juan 18,7% (2.013 ha). Aromas de violeta, frutas escuras, chocolate e pimenta-do-reino._
+- **Tannat**: A campeã de tanino. Pede carne com gordura. Corpo 5, tanino 5, acidez 4 (de 5). 16 a 18 °C. Pratos: Costela, Cordeiro, Queijo curado. Parecida: Petit Verdot. _Tinta de muita cor e taninos (daí o nome). A Argentina tinha 831 ha em 2023; Salta é a 3ª província (138 ha), 86,5% em Cafayate._
+- **Tempranillo**: Cereja e couro, equilibrada. Corpo 4, tanino 3, acidez 3 (de 5). 16 a 18 °C. Pratos: Cordeiro, Presunto cru, Porco assado. Parecida: Sangiovese. _O nome vem de "temprano", cedo em espanhol: ela amadurece antes das outras. É a grande tinta da Espanha e, em Portugal, atende por Tinta Roriz ou Aragonez._
+- **Torrontés Riojano**: Cheira a doce, mas costuma ser seca. Corpo 3, tanino 1, acidez 3 (de 5). 8 a 10 °C. Pratos: Empanada, Comida picante, Camarão. Parecida: Moscatel de Alexandria. _Uva branca aromática nascida na Argentina e base do vinho branco emblemático do país. 7.075 ha (2024, provisório): 2ª branca para vinho. Em Salta são 859 ha, 61,5% em Cafayate._
+- **Touriga Nacional**: Escura e com perfume de violeta. Corpo 5, tanino 4, acidez 3 (de 5). 16 a 18 °C. Pratos: Cordeiro, Costela, Queijo curado. Parecida: Syrah. _A tinta mais celebrada de Portugal, presente nos bons vinhos do Porto e do Douro. Dá vinhos escuros e perfumados._
+- **Viognier**: Encorpada e com perfume de pêssego e flor. Corpo 4, tanino 1, acidez 2 (de 5). 10 a 12 °C. Pratos: Moqueca, Frango com curry leve, Lagosta. Parecida: Chardonnay. _Branca perfumada e encorpada, com pouca acidez. Quase sumiu no século XX e voltou à moda._
+- **Zinfandel (Primitivo)**: Fruta bem madura e álcool alto. Corpo 5, tanino 3, acidez 3 (de 5). 16 a 18 °C. Pratos: Costelinha com barbecue, Hambúrguer, Pizza. Parecida: Garnacha (Grenache). _Uma uva, dois nomes famosos: Zinfandel nos Estados Unidos e Primitivo no sul da Itália. O teste de DNA mostrou que é a mesma._
