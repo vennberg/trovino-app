@@ -74,9 +74,10 @@ export const unitUnlocked = (s, u) => {
   const us = unitsOf(u.country);
   if (u.country !== SCHOOL) return !isFinal(u) || us.every(x => x === u || unitProgress(s, x).complete);
   const i = us.indexOf(u);
-  return i === 0 || unitProgress(s, us[i - 1]).complete;
+  // lição extra (extra: true) não trava: quem já tinha passado da unidade continua de onde estava
+  return i === 0 || us[i - 1].lessons.every(l => l.extra || lessonDone(s, l.id));
 };
-export const lessonUnlocked = (s, u, i) => unitUnlocked(s, u) && (i === 0 || lessonDone(s, u.lessons[i - 1].id));
+export const lessonUnlocked = (s, u, i) => unitUnlocked(s, u) && u.lessons.slice(0, i).every(l => l.extra || lessonDone(s, l.id));
 /** primeira lição por fazer de uma unidade aberta */
 export const nextInUnit = (s, u) => {
   if (!unitUnlocked(s, u)) return null;

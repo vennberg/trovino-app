@@ -2,15 +2,27 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import FlipCard from '../bits/FlipCard.jsx';
 import { FLAG, countries, game, grapeBySlug, img, nameOf, unitByCode, units } from '../game/content.js';
+import { GRUPOS, GUIAS } from '../data/guias.js';
 import { countryUnlocked, mastered, unitUnlocked } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, Img, Sheet, sfx, useToast } from '../ui/kit.jsx';
+import { guiaLido } from './Guide.jsx';
 import { TabBar } from './Home.jsx';
 
-const FILTERS = [['todos', 'Todos', I.checkc], ['fund', 'Fundamentos', I.school], ['reg', 'Regiões', I.landscape], ['uvas', 'Uvas', I.grape]];
-const TYPE = { red: 'Varietal tinto', white: 'Varietal branco', pink: 'Varietal rosado' };
+const FILTERS = [['todos', 'Todos', I.checkc], ['guias', 'Guias', I.image], ['uvas', 'Uvas', I.grape], ['fund', 'Fundamentos', I.school], ['reg', 'Regiões', I.landscape]];
+const TYPE = { red: 'Uva tinta', white: 'Uva branca', pink: 'Uva rosada' };
+const NIVEL = ['', 'Baixo', 'Leve', 'Médio', 'Alto', 'Forte'];
 const norm = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function GuiaCard({ g, lido, nav }) {
+  return (
+    <button className="gv" onClick={e => { sfx('tap'); nav.push('guia', { id: g.id }, { kind: 'iris', event: e }); }}>
+      <span className="gv-pic" style={{ background: g.cor }}><Img src={img.guia(g.id, true)} alt="" />{lido && <span className="chip gold"><I.check /> Lido</span>}</span>
+      <b>{g.title}</b><span className="small muted">{g.sub}</span>
+    </button>
+  );
+}
 
 export default function Notebook({ nav }) {
   const s = useGame();
@@ -33,6 +45,8 @@ export default function Notebook({ nav }) {
   const G = grape && grapeBySlug[grape];
   const fRegions = regions.filter(r => hit(r.name));
   const fGrapes = game.grapes.filter(g => hit(g.name));
+  const fGuias = GUIAS.filter(g => hit(g.title) || hit(g.sub));
+  const lido = g => !!s.read[guiaLido(g.id)];
   const fUnits = conceptUnits.filter(u => hit(u.title) || game.concepts.some(c => c.unit === u.code && hit(c.name)));
   const locked = text => toast({ icon: <I.lock size={18} />, text });
 
@@ -67,6 +81,15 @@ export default function Notebook({ nav }) {
                   <p className="small muted">{s.wrong.length ? 'O que você errou volta aqui. Acertando na revisão, a pergunta sai da fila.' : 'Quando você errar uma pergunta, ela aparece aqui para uma releitura rápida.'}</p>
                   <button className="btn" disabled={!s.wrong.length} onClick={() => nav.push('lesson', { review: true }, { kind: 'pour' })}><I.checkc fill={false} /> Revisar agora</button>
                 </div>
+              </section>
+            )}
+
+            {show('guias') && fGuias.length > 0 && (
+              <section style={{ marginTop: 24 }}>
+                <div className="gut sechead"><span className="row" style={{ gap: 8 }}><I.image size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Guias ilustrados</h2></span><span className="label" style={{ color: 'var(--outline)' }}>{GUIAS.filter(lido).length}/{GUIAS.length} lidos</span></div>
+                {nq ? <div className="gut gv-grid">{fGuias.map(g => <GuiaCard key={g.id} g={g} lido={lido(g)} nav={nav} />)}</div>
+                  : f === 'guias' ? GRUPOS.map(([k, t]) => <div key={k} className="gut gv-group"><h3 className="h3" style={{ marginBottom: 10 }}>{t}</h3><div className="gv-grid">{fGuias.filter(g => g.grupo === k).map(g => <GuiaCard key={g.id} g={g} lido={lido(g)} nav={nav} />)}</div></div>)
+                    : <><div className="rail">{[...fGuias].sort((a, b) => lido(a) - lido(b)).slice(0, 6).map(g => <GuiaCard key={g.id} g={g} lido={lido(g)} nav={nav} />)}</div><div className="gut" style={{ marginTop: 12 }}><button className="btn tonal" onClick={() => setF('guias')}>Ver os {GUIAS.length} guias <I.arrow size={18} /></button></div></>}
               </section>
             )}
 
@@ -125,9 +148,9 @@ export default function Notebook({ nav }) {
                     <button key={g.slug} className="card flat ficha" onClick={() => { setGrape(g.slug); sfx('tap'); }}>
                       <span className="row" style={{ alignItems: 'flex-start' }}>
                         <span className="grow"><span className="label" style={{ color: 'var(--terra)' }}>{TYPE[g.color]}{mastered(s, g.slug) ? ' · dominada' : ''}</span><b className="h1" style={{ display: 'block' }}>{g.name}</b></span>
-                        <span className={'grapetok ' + g.color}><I.grape size={24} /></span>
+                        <span className="uvapic"><Img src={img.uva(g.slug)} alt="" /></span>
                       </span>
-                      {g.summary && <span className="small muted clamp2">{g.summary}</span>}
+                      <span className="body muted">{g.jeito}</span>
                       {g.aromas.length > 0 && <span className="chips">{g.aromas.slice(0, 3).map(a => <span key={a} className="chip line plain">{nameOf(a)}</span>)}</span>}
                     </button>
                   ))}
@@ -155,13 +178,23 @@ export default function Notebook({ nav }) {
       <Sheet open={!!G} onClose={() => setGrape(null)}>
         {G && (
           <div className="t-reveal">
-            <span className="label" style={{ color: 'var(--terra)' }}>{TYPE[G.color]}</span>
-            <h2 className="display" style={{ marginTop: 4 }}>{G.name}</h2>
-            {G.summary && <p className="body" style={{ marginTop: 10 }}>{G.summary}</p>}
-            {G.origin && <p className="small muted" style={{ marginTop: 8 }}>{G.origin}</p>}
-            {G.aromas.length > 0 && <><div className="eyebrow" style={{ marginTop: 16 }}>Notas olfativas primárias</div><div className="chips" style={{ marginTop: 8 }}>{G.aromas.map(a => <span key={a} className="chip line plain">{nameOf(a)}</span>)}</div></>}
-            {G.pairings.length > 0 && <><div className="eyebrow" style={{ marginTop: 16 }}>Combina com</div><div className="chips" style={{ marginTop: 8 }}>{G.pairings.map(a => <span key={a} className="chip line plain">{nameOf(a)}</span>)}</div></>}
+            <div className="uva-top">
+              <span className="uvapic"><Img src={img.uva(G.slug)} alt="" /></span>
+              <div><span className="label" style={{ color: 'var(--terra)' }}>{TYPE[G.color]}</span><h2 className="h1" style={{ marginTop: 2 }}>{G.name}</h2><span className="chip line plain" style={{ marginTop: 8 }}><I.wine /> {G.temp}</span></div>
+            </div>
+            <p className="uva-jeito">{G.jeito}</p>
+            <div className="uva-niveis">
+              {[['Corpo', G.corpo, '#7A3E4A'], ['Tanino', G.tanino, '#6C61DA'], ['Acidez', G.acidez, '#2F7A72']].map(([t, n, c]) => (
+                <div key={t} style={{ '--c': c }}><span>{t}</span><span className="pts" aria-hidden="true">{[1, 2, 3, 4, 5].map(k => <i key={k} className={k <= n ? 'on' : ''} />)}</span><small>{NIVEL[n]}</small></div>
+              ))}
+            </div>
+            <div className="eyebrow" style={{ marginTop: 18 }}>Combina com</div><div className="chips" style={{ marginTop: 8 }}>{G.pratos.map(a => <span key={a} className="chip line plain">{a}</span>)}</div>
+            {G.aromas.some(a => a !== 'aroma_floral') && <><div className="eyebrow" style={{ marginTop: 18 }}>Cheira a</div><div className="uva-aromas">{G.aromas.filter(a => a !== 'aroma_floral').slice(0, 4).map(a => <figure key={a}><Img src={img.aroma(a)} alt="" /><figcaption>{nameOf(a)}</figcaption></figure>)}</div></>}
+            <div className="eyebrow" style={{ marginTop: 18 }}>A história dela</div>
+            {G.summary && <p className="body" style={{ marginTop: 6 }}>{G.summary}</p>}
+            {G.origin && <p className="small muted" style={{ marginTop: 6 }}>Origem: {G.origin}</p>}
             {G.regions.length > 0 && <><div className="eyebrow" style={{ marginTop: 16 }}>Onde brilha</div><div className="chips" style={{ marginTop: 8 }}>{G.regions.slice(0, 8).map(a => <span key={a} className="chip line plain"><I.pin /> {nameOf(a)}</span>)}</div></>}
+            <button className="btn tonal" style={{ marginTop: 20 }} onClick={() => { sfx('swish'); setGrape(G.prima); }}>Se gosta desta, prove {nameOf(G.prima)}</button>
             <div style={{ height: 10 }} />
           </div>
         )}

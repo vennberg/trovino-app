@@ -29,6 +29,10 @@ export const img = {
   map: (name, sm) => `img/maps/${name}${sm ? '-sm' : ''}.webp`,
   char: (g, lvl, alt) => `img/chars/${g}${lvl}${alt ? 'b' : ''}.webp`,
   face: (g, lvl) => `img/chars/${g}${lvl}-face.webp`,
+  guia: (id, sm) => `img/guias/${id}${sm ? '-sm' : ''}.webp`,
+  uva: slug => `img/uvas/${slug}.webp`,
+  aroma: slug => `img/aromas/${slug.replace('aroma_', '')}.webp`,
+  prato: id => `img/pratos/${id}.webp`,
   chest: r => `img/chests/${r}.webp`,
   seal: (cat, rarity) => `img/seals/r${SEAL_ROW[cat] || 2}-${rarity}.webp`
 };

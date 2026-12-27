@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import MapNames from '../components/MapNames';
 import Slide from '../components/Slide';
 import { useState } from 'react';
+import { guiasDa } from '../data/guias.js';
 import { SCHOOL, countryBySlug, game, img, school, unitByCode, unitsOf } from '../game/content.js';
 import { pinsOf } from '../game/mapas.js';
 import { LEVELS, PASS, lessonDone, lessonUnlocked, mastered, unitProgress, unitUnlocked, xpPerHit } from '../game/rules.js';
@@ -32,6 +33,9 @@ export default function Unit({ nav, code }) {
     sfx('tap');
     setSel(i);
   };
+  const guias = guiasDa(code);
+  // mostra primeiro o guia que a pessoa ainda não leu
+  const guia = guias.find(g => !s.read['guia_' + g.id]) || guias[0];
   const L = sel != null ? u.lessons[sel] : null;
   const rec = L ? s.lessons[L.id] : null;
   const basics = L?.id === school.gate?.lesson;
@@ -75,6 +79,11 @@ export default function Unit({ nav, code }) {
             : <button className="btn tonal" onClick={() => open(0)}><I.refresh /> Praticar de novo</button>}
           {pages.length > 0 && <button className="btn tonal sm sq" onClick={e => nav.push('reader', { title: u.title, ids: pages.map(p => p.id) }, { kind: 'push', event: e })} aria-label="Saiba mais (leitura opcional)"><I.book size={22} /></button>}
         </div>
+        {guia && (
+          <button className="unit-guia" onClick={e => { sfx('tap'); nav.push('guia', { id: guia.id }, { kind: 'push', event: e }); }}>
+            <Img src={img.guia(guia.id, true)} alt="" /><span className="grow"><span className="label muted">Guia ilustrado</span><b>{guia.title}</b></span><I.chevron size={18} />
+          </button>
+        )}
         {concepts.length > 0 && (
           <div className="concept-strip">
             {concepts.map(c => <span key={c.slug} className={'cdot' + (mastered(s, c.slug) ? ' on' : '')} title={c.name} />)}

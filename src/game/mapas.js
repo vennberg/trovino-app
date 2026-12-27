@@ -109,6 +109,7 @@ const PINS = {
   'cl-colchagua': ['clcg_santa_cruz', 'clcg_apalta', 'clcg_lolol'],
   'cl-itata': ['clit_guarilihue', 'clit_portezuelo', 'clit_ranquil'],
   'cl-maipo': ['clmp_pirque', 'clmp_puente_alto', 'clmp_isla_de_maipo'],
+  ev_u15: [[52, 21], [35, 29], [58, 36], [40, 44], [62, 51], [42, 58], [22, 51]],
   // unidade sem zona própria no mapa do Brasil: Sudeste
   brsd_unit_vinhos_de_inverno: [[66, 34], [45, 38], [58, 47.5]]
 };
