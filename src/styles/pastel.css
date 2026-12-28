@@ -505,10 +505,12 @@ button.wsheet-photo { appearance: none; border: 0; padding: 0; cursor: zoom-in; 
 @media (prefers-reduced-motion: reduce) { .rd-it, .rdock.open .rd-it { transition: opacity .2s ease; transform: none; filter: none; } }
 .rdock.open { z-index: 50; }
 html.rdock-open .buddy { opacity: 0; transition: opacity .15s; }
-/* ícone da aba ativa sempre escuro sobre a pílula rosa */
+/* camadas: ícone em traço (cinza), pílula rosa por cima dele, ícone cheio (escuro) recortado na pílula.
+   A pílula precisa tapar o traço, senão ele aparece nos vãos do ícone cheio. */
 .rdock-icons.base button .mi { z-index: auto; }
+.rdock-ind { z-index: 1; }
 .rdock-icons.top { z-index: 2; }
-.rdock-icons.base button[aria-selected='true'] { color: var(--ink); }
+.rdock .dot { z-index: 3; }
 /* ===== Ficha do vinho, v2 (vitrine + match) ===== */
 .wsh-hero { position: relative; margin: 0 -4px; padding: 58px 18px 22px; border-radius: 34px; background: var(--hbg); }
 .wsh-hero .wfav { top: 14px; right: 14px; background: rgba(255,255,255,.8); }

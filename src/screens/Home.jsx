@@ -1,15 +1,15 @@
-import { motion } from 'motion/react';
-import { FLAG, countryBySlug, game, img, trackOf, unitsOf } from '../game/content.js';
-import { bottleOf, goalOf, lessonDone, lessonUnlocked, levelProgress, nextLesson, streakNow, titleName, titleOf, today, totals, unitProgress, xpToday } from '../game/rules.js';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { SCHOOL, countryBySlug, img } from '../game/content.js';
+import { daysBetween, goalOf, levelProgress, nextLesson, streakNow, titleName, titleOf, today, xpToday } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
 import { EASE, Img, sfx } from '../ui/kit.jsx';
-import { chestsWaiting, fmtProg, leftText, rollQuests } from '../game/missions.js';
-import Crate from '../ui/Crate.jsx';
+import { GUIAS } from '../data/guias.js';
+import { chestsWaiting } from '../game/missions.js';
 
 export const faceOf = s => { const t = titleOf(s.xp); return img.face(t.stage === 6 ? s.profile.gala || s.profile.g : s.profile.g, t.stage); };
-const fmt = n => n.toLocaleString('pt-BR');
 
 /* barra de topo das telas internas: voltar (ou marca), título, nível, baú e avatar */
 export function TabBar({ nav, kicker, title }) {
@@ -49,87 +49,100 @@ export function Greeting({ nav, line }) {
   );
 }
 
-const rise = i => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: 0.05 + i * 0.06, ease: EASE } });
+/* As três portas da Jornada. Cada uma alterna cenas animadas (public/img/cenas, WebP em laço, feitas por scripts/cenas.py);
+   o primeiro quadro (-0) serve de espera e de versão sem movimento.
+   bg: cor da borda da cena, para o cartão continuar o cenário. x: foco horizontal do corte. */
+const SCENES = {
+  aprender: [
+    { id: 'provar', bg: '#FBD5B7' }, { id: 'cor', bg: '#C4E4CD' }, { id: 'churrasco', bg: '#F5D1B3' },
+    { id: 'fermentacao', bg: '#F3C9D0' }, { id: 'estrutura', bg: '#EFC9CF' }
+  ],
+  adega: [{ id: 'guardar', bg: '#F8E9C5', x: 50 }, { id: 'madeira', bg: '#F5D5B6', x: 50 }, { id: 'temperatura', bg: '#CCD3FC', x: 49 }, { id: 'finomesa', bg: '#F3E5BD', x: 42 }],
+  rotulo: [{ id: 'rotulo', bg: '#FADAA5', x: 50 }, { id: 'uvas', bg: '#C6E6D7', x: 42 }, { id: 'defeitos', bg: '#D4C9E9', x: 50 }, { id: 'abrir', bg: '#FDEBCA', x: 48 }]
+};
+const ORDER = Object.keys(SCENES);
+const STILL = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TURN = 5000; // uma porta troca de cena por vez; cada cena fica 3 voltas (15 s)
+let turn = Math.floor(Math.random() * 20) * ORDER.length; // segue de onde parou ao voltar para a aba
 
+function useTurn() {
+  const [n, setN] = useState(turn);
+  useEffect(() => {
+    if (STILL) return;
+    const t = setInterval(() => { if (!document.hidden) setN(turn += 1); }, TURN);
+    return () => clearInterval(t);
+  }, []);
+  return n;
+}
+
+const still = id => `img/cenas/${id}-0.webp`;
+const clip = id => (STILL ? still(id) : `img/cenas/${id}.webp`);
+
+function Door({ name, n, className = '', label, onClick, children }) {
+  const list = SCENES[name], k = ORDER.indexOf(name);
+  const at = Math.floor((n + ORDER.length - 1 - k) / ORDER.length);
+  const sc = list[at % list.length], after = list[(at + 1) % list.length];
+  // a próxima cena baixa antes da troca
+  useEffect(() => { const i = new Image(); i.src = clip(after.id); }, [after.id]);
+  return (
+    <button className={`hm-door ${className}`} style={{ background: sc.bg }} onClick={onClick} aria-label={label}>
+      <AnimatePresence initial={false}>
+        <motion.span key={sc.id} className="hm-scene" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+          <span style={{ '--x': `-${sc.x ?? 41}%`, backgroundImage: `url(${still(sc.id)})` }}><img src={clip(sc.id)} alt="" draggable={false} /></span>
+        </motion.span>
+      </AnimatePresence>
+      {children}
+    </button>
+  );
+}
+
+/* Jornada: três portas ilustradas (aprender, adega, rótulo), sem rolagem. Os números do dia ficam
+   em duas pastilhas no topo; o baú só aparece quando há um para abrir. Embaixo, o Caderno
+   (tudo que a Escola ensina), com o guia ilustrado do dia a um toque. */
 export default function Home({ nav }) {
   const s = useGame();
+  const n = useTurn();
   const next = nextLesson(s);
-  const unit = next?.unit || game.units[game.units.length - 1];
-  const co = countryBySlug[unit.country], us = unitsOf(unit.country), ui = us.indexOf(unit);
-  const tot = totals(s);
-  const streak = streakNow(s), bottle = bottleOf(streak);
-  const dailyDone = s.daily === today();
-  const { q } = rollQuests(s);
-  const waiting = chestsWaiting(s);
-  const quest = q.list.find(x => (q.prog[x.id] || 0) < x.goal);
-  const goal = goalOf(s), got = xpToday(s), goalPct = Math.min(1, got / goal.xp);
+  const streak = streakNow(s), waiting = chestsWaiting(s);
+  const goal = goalOf(s), got = xpToday(s), pct = Math.min(1, got / goal.xp);
+  const bottles = Object.values(s.cellar || {}).reduce((sum, b) => sum + (b.qty || 0), 0);
+  const tip = GUIAS[daysBetween('2026-01-01', today()) % GUIAS.length]; // um guia por dia, em rodízio
   const play = () => { if (!next) return nav.setTab('trilha'); sfx('tap'); nav.push('lesson', { lessonId: next.lesson.id }, { kind: 'pour' }); };
+  const open = to => e => { sfx('tap'); nav.push(to, {}, { kind: 'iris', event: e }); };
+  const kicker = next ? `${next.unit.country === SCHOOL ? 'Escola do Vinho' : countryBySlug[next.unit.country].name} · lição ${next.index + 1} de ${next.unit.lessons.length}` : 'Você terminou todas as lições';
 
   return (
-    <>
-      <div className="scroll pad-dock pz-page">
-        <Greeting nav={nav} />
-
-        <motion.button className="pz-hero" onClick={play} {...rise(0)}>
-          <span className="pz-hero-art" aria-hidden="true"><i /><i /></span>
-          <Img className="pz-hero-char" src={img.char(titleOf(s.xp).stage === 6 ? s.profile.gala || s.profile.g : s.profile.g, titleOf(s.xp).stage)} alt="" />
-          <span className="pz-hero-txt">
-            <small>{FLAG[unit.country]} {co.name}</small>
-            <b>{next ? next.lesson.title : 'Tudo concluído!'}</b>
-            <span>Unidade {ui + 1} · {unit.title}</span>
-          </span>
-          <span className="pz-hero-go"><span className="pz-go"><I.arrow size={24} /></span><em>{next ? (s.stats.total ? `Continuar lição ${next.index + 1}` : 'Começar agora') : 'Ver trilha'}</em></span>
-        </motion.button>
-
-
-        <motion.div className="pz-card line tr-strip" {...rise(1)}>
-          <div className="pz-row">
-            <span className="tr-title"><small>{FLAG[unit.country]} Sua trilha · Unidade {ui + 1} de {us.length}</small><b className="ell">{unit.title}</b></span>
-            <button className="tr-map" onClick={() => { sfx('tap'); nav.setTab('trilha'); }}><I.route size={18} /> Ver trilha</button>
-          </div>
-          <div className="tr-path" role="list">
-            {unit.lessons.map((l, k) => {
-              const done = lessonDone(s, l.id), open = lessonUnlocked(s, unit, k), now = next && next.lesson.id === l.id;
-              const exam = l.kind === 'checkpoint';
-              return (
-                <span key={l.id} role="listitem" className={'tr-node' + (done ? ' done' : now ? ' now' : open ? ' open' : ' lock') + (exam ? ' exam' : '')} style={{ '--y': `${[0, -10, 4, -6, 8][k % 5]}px` }}>
-                  {now && <motion.em className="tr-go" initial={{ y: 4, opacity: 0 }} animate={{ y: [0, -4, 0], opacity: 1 }} transition={{ y: { repeat: Infinity, duration: 1.6 }, opacity: { duration: 0.3 } }}>{s.stats.total ? 'Continuar' : 'Começar'}</motion.em>}
-                  <button onClick={() => { if (now || done) { sfx('tap'); nav.push('lesson', { lessonId: l.id }, { kind: 'pour' }); } else nav.push('unit', { code: unit.code }, { kind: 'push' }); }} aria-label={`${l.title}${done ? ', feita' : now ? ', próxima' : open ? '' : ', bloqueada'}`}>
-                    {done ? <I.check size={22} /> : exam ? <I.medal size={22} /> : now ? <I.star size={24} fill /> : open ? <I.star size={20} /> : <I.lock size={18} />}
-                  </button>
-                </span>
-              );
-            })}
-            <span className={'tr-node chest' + (unitProgress(s, unit).complete ? ' done' : '')} role="listitem" style={{ '--y': '-4px' }}><button onClick={() => nav.push('unit', { code: unit.code })} aria-label="Baú da unidade"><I.chest size={22} /></button></span>
-          </div>
-        </motion.div>
-        <motion.div className="pz-grid2" {...rise(2)}>
-          <div className="pz-stat peach"><span className="pz-ico orange"><I.book size={18} /></span><small>Lições feitas</small><b className="num">{tot.lessons}</b></div>
-          <button type="button" className="pz-stat lilac pz-link" onClick={e => nav.push('progresso', {}, { kind: 'iris', event: e })}><span className="pz-ico violet"><I.sparkle size={18} fill /></span><small>Progresso <I.chevron size={16} /></small><b className="num">{fmt(s.xp)}<em> XP</em></b></button>
-        </motion.div>
-
-        <motion.div className="pz-grid2" {...rise(3)}>
-          <div className={'pz-stat ' + (streak ? 'rose' : 'cream')}><span className="pz-ico pink"><I.wine size={18} /></span><small>Taça cheia</small><b className="num">{streak}<em> {streak === 1 ? 'dia' : 'dias'}</em></b><span className="pz-sub">{bottle.next ? (streak ? `${bottle.left} p/ ${bottle.next.name}` : 'Jogue hoje e encha') : 'Todas as garrafas!'}</span></div>
-          <div className="pz-stat mint"><span className="pz-ico teal"><I.target size={18} /></span><small>Meta do dia</small><b className="num">{Math.min(got, goal.xp)}<em>/{goal.xp} XP</em></b><span className="pz-goalbar"><i style={{ width: `${goalPct * 100}%` }} /></span></div>
-        </motion.div>
-
-        <motion.button className="pz-dark pz-quest" onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }} {...rise(4)}>
-          <span className="grow">
-            <small>{waiting ? `${waiting} ${waiting === 1 ? 'BAÚ PRONTO' : 'BAÚS PRONTOS'} PARA ABRIR` : 'MISSÕES DO DIA'}</small>
-            <b>{waiting ? 'Abrir baú' : quest ? quest.title : 'Missões completas! Volte amanhã'}</b>
-            {quest && !waiting && <span className="pz-qbar"><i style={{ width: `${Math.min(100, (100 * (q.prog[quest.id] || 0)) / quest.goal)}%` }} /><em className="num">{fmtProg(quest, q.prog[quest.id] || 0)}</em></span>}
-            {quest && !waiting && <span className="pz-qleft">{leftText(quest, q.prog[quest.id] || 0)} pro baú</span>}
-          </span>
-          <Crate rarity={quest?.tier || 'rare'} size={70} open={!quest && !waiting} />
-        </motion.button>
-
-        <motion.button className="pz-scan" onClick={e => { sfx('tap'); nav.push('scan', {}, { kind: 'iris', event: e }); }} {...rise(5)}>
-          <span className="pz-ico ink"><I.camera size={20} fill /></span>
-          <span className="grow"><b>Ler um rótulo</b><small>{(s.scans || []).length ? `${s.scans.length} ${s.scans.length === 1 ? 'vinho na sua lista' : 'vinhos na sua lista'}` : 'Fotografe a garrafa e descubra o vinho'}</small></span>
-          <I.chevron />
-        </motion.button>
-        <p className="moderation">Aprecie com moderação</p>
+    <div className="hm-page">
+      <header className="hm-top">
+        <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
+        <span className="grow" />
+        {waiting > 0 && <button className="hm-chip chest" onClick={open('missoes')} aria-label={`${waiting} ${waiting === 1 ? 'baú' : 'baús'} para abrir`}><I.chest size={21} />{waiting}</button>}
+        <button className="hm-chip" onClick={open('progresso')} aria-label={`Taça cheia: ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}. Ver progresso`}><I.wine size={21} fill={streak > 0} />{streak}</button>
+        <button className="hm-chip" onClick={open('progresso')} aria-label={`Meta de hoje: ${got} de ${goal.xp} XP. Ver progresso`}>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" /><circle className="v" cx="11" cy="11" r="8.5" pathLength="1" strokeDasharray={`${pct} 1`} style={pct ? null : { opacity: 0 }} /></svg>
+          {pct >= 1 ? 'Meta feita' : `${got}/${goal.xp}`}
+        </button>
+      </header>
+      <motion.div className="hm-doors" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+        <Door name="aprender" n={n} className="big" onClick={play} label={next ? `${s.stats.total ? 'Continuar' : 'Começar'}: ${next.lesson.title}. ${kicker}` : 'Ver a trilha'}>
+          <span className="hm-txt"><small>{kicker}</small><b>{next ? next.lesson.title : 'Rever a trilha'}</b></span>
+          <span className="hm-play"><I.play size={24} />{next ? (s.stats.total ? 'Continuar' : 'Começar') : 'Abrir'}</span>
+        </Door>
+        <Door name="adega" n={n} onClick={() => { sfx('tap'); nav.setTab('adega'); }} label="Abrir a Adega">
+          <span className="hm-txt"><b>Adega</b><small>{bottles ? `${bottles} ${bottles === 1 ? 'garrafa' : 'garrafas'}` : 'Guarde seus vinhos'}</small></span>
+        </Door>
+        <Door name="rotulo" n={n} onClick={open('scan')} label="Ler um rótulo com a câmera">
+          <span className="hm-txt"><b>Rótulo</b><small>Descubra um vinho</small></span>
+        </Door>
+      </motion.div>
+      <div className="hm-book" style={{ background: tip.cor }}>
+        <button className="hm-book-go" onClick={open('caderno')} aria-label="Abrir o Caderno da Escola: guias, uvas e regiões">
+          <Img src={img.guia(tip.id, true)} alt="" />
+          <span className="grow"><b>Caderno da Escola</b><small>Hoje: {tip.title}</small></span>
+        </button>
+        <button className="hm-read" onClick={e => { sfx('tap'); nav.push('guia', { id: tip.id }, { kind: 'iris', event: e }); }} aria-label={`Ler o guia do dia: ${tip.title}`}>Ler</button>
       </div>
-    </>
+      <p className="moderation">Aprecie com moderação</p>
+    </div>
   );
 }
