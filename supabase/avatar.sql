@@ -66,7 +66,7 @@ language sql stable security definer set search_path = public as $$
   ), mine as (
     select s.div from scored s where s.user_id = auth.uid()
   )
-  select left(s.name, 24), s.pts, s.total, s.g, s.user_id = auth.uid(), s.div, s.avatar
+  select case when public.trovino_is_offensive(s.name) then 'Viajante' else left(s.name, 24) end, s.pts, s.total, s.g, s.user_id = auth.uid(), s.div, s.avatar
   from scored s
   where s.div = coalesce((select m.div from mine m), 0)
     and (s.pts > 0 or s.user_id = auth.uid())
