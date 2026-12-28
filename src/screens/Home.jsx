@@ -56,7 +56,7 @@ const SCENES = {
     { id: 'provar', bg: '#FBD5B7' }, { id: 'cor', bg: '#C4E4CD' }, { id: 'churrasco', bg: '#F5D1B3' },
     { id: 'fermentacao', bg: '#F3C9D0' }, { id: 'estrutura', bg: '#EFC9CF' }
   ],
-  adega: [{ id: 'guardar', bg: '#F8E9C5', x: 50 }, { id: 'madeira', bg: '#F5D5B6', x: 50 }, { id: 'temperatura', bg: '#CCD3FC', x: 49 }, { id: 'finomesa', bg: '#F3E5BD', x: 42 }],
+  adega: [{ id: 'gestor-estoque', bg: '#FAE7C4', x: 50 }, { id: 'gestor-contas', bg: '#F4CDB0', x: 50 }, { id: 'gestor-entrega', bg: '#A8B1E6', x: 50 }, { id: 'gestor-reuniao', bg: '#BDE3D1', x: 50 }],
   rotulo: [{ id: 'rotulo', bg: '#FADAA5', x: 50 }, { id: 'uvas', bg: '#C6E6D7', x: 42 }, { id: 'defeitos', bg: '#D4C9E9', x: 50 }, { id: 'abrir', bg: '#FDEBCA', x: 48 }]
 };
 const ORDER = Object.keys(SCENES);
@@ -127,8 +127,8 @@ export default function Home({ nav }) {
           <span className="hm-txt"><small>{kicker}</small><b>{next ? next.lesson.title : 'Rever a trilha'}</b></span>
           <span className="hm-play"><I.play size={24} />{next ? (s.stats.total ? 'Continuar' : 'Começar') : 'Abrir'}</span>
         </Door>
-        <Door name="adega" n={n} onClick={() => { sfx('tap'); nav.setTab('adega'); }} label="Abrir a Adega">
-          <span className="hm-txt"><b>Adega</b><small>{bottles ? `${bottles} ${bottles === 1 ? 'garrafa' : 'garrafas'}` : 'Guarde seus vinhos'}</small></span>
+        <Door name="adega" n={n} onClick={() => { sfx('tap'); nav.setTab('adega'); }} label="Abrir a Gestão de Adega">
+          <span className="hm-txt"><b>Gestão de Adega</b><small>{bottles ? `${bottles} ${bottles === 1 ? 'garrafa' : 'garrafas'}` : 'Guarde seus vinhos'}</small></span>
         </Door>
         <Door name="rotulo" n={n} onClick={open('scan')} label="Ler um rótulo com a câmera">
           <span className="hm-txt"><b>Rótulo</b><small>Descubra um vinho</small></span>

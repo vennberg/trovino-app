@@ -181,7 +181,7 @@ function Badges({ badges }) {
           </motion.div>
         ))}
       </div>
-      {badges.length > 6 && <p className="small muted" style={{ textAlign: 'center' }}>e mais {badges.length - 6} na sua Adega.</p>}
+      {badges.length > 6 && <p className="small muted" style={{ textAlign: 'center' }}>e mais {badges.length - 6} na Gestão de Adega.</p>}
     </motion.div>
   );
 }

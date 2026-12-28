@@ -18,7 +18,7 @@ const TABS = [
   { id: 'jornada', label: 'Jornada', icon: I.home, C: Home },
   { id: 'trilha', label: 'Trilha', icon: I.map, C: Trail },
   { id: 'rotulo', label: 'Rótulo', icon: I.camera, scan: true },
-  { id: 'adega', label: 'Adega', icon: I.cellar, C: Cellar },
+  { id: 'adega', label: 'Gestão de Adega', icon: I.cellar, C: Cellar },
   { id: 'perfil', label: 'Perfil e configurações', icon: I.tune, C: Profile }
 ];
 /** abas da barra de baixo (o resto abre por cima, com botão de voltar) */

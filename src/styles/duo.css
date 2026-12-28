@@ -51,7 +51,8 @@
   mask: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
 .hm-scene img { display: block; width: 100%; height: 100%; }
 .hm-txt { position: absolute; z-index: 1; left: 18px; right: 14px; top: 16px; display: grid; gap: 3px; }
-.hm-txt b { font: 800 23px/1.05 var(--head); letter-spacing: -0.02em; }
+.hm-txt b { font: 800 19.5px/1.1 var(--head); letter-spacing: -0.03em; }
+@media (max-width: 380px) { .hm-door:not(.big) .hm-txt b { font-size: 17px; } }
 .hm-txt small { font: 500 14px/1.25 var(--label); color: rgba(30, 26, 29, 0.74); }
 .hm-door.big .hm-scene { top: 70px; }
 .hm-door.big .hm-txt { left: 20px; right: 20px; top: 18px; gap: 5px; }

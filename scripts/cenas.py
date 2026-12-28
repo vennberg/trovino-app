@@ -1,5 +1,6 @@
 """Converte os clipes (mp4, primeiro quadro = último) das portas da Jornada em WebP animado.
 Uso: python3 scripts/cenas.py <pasta com provar.mp4, cor.mp4...>
+A ilustração de origem é a do guia de mesmo nome ou um <id>.png ao lado do clipe.
 Gera public/img/cenas/<id>.webp (laço, 12 qps) e <id>-0.webp (primeiro quadro, parado),
 e mostra a cor média da borda de cada cena, para o campo bg em src/screens/Home.jsx."""
 import subprocess, sys
@@ -24,8 +25,9 @@ def convert(mp4):
                           '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE, check=True).stdout
     n = w * h * 3
     frames = [Image.frombytes('RGB', (w, h), raw[i:i + n]) for i in range(0, len(raw) - n + 1, n)][:-1]
+    art = mp4.with_suffix('.png') if mp4.with_suffix('.png').exists() else IMG / f'guias/{mp4.stem}.webp'
     # o clipe sai um pouco mais escuro que a ilustração original: devolve a cor dela
-    gain = [a / b for a, b in zip(wall(Image.open(IMG / f'guias/{mp4.stem}.webp').convert('RGB')), wall(frames[0]))]
+    gain = [a / b for a, b in zip(wall(Image.open(art).convert('RGB')), wall(frames[0]))]
     lut = [min(255, round(v * g)) for g in gain for v in range(256)]
     frames = [f.point(lut) for f in frames]
     out = OUT / f'{mp4.stem}.webp'
