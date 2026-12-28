@@ -1,15 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { SCHOOL, countryBySlug, img } from '../game/content.js';
-import { daysBetween, goalOf, levelProgress, nextLesson, streakNow, titleName, titleOf, today, xpToday } from '../game/rules.js';
+import { daysBetween, goalOf, levelProgress, nextLesson, streakNow, titleName, today, xpToday } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
 import { EASE, Img, sfx } from '../ui/kit.jsx';
+import { Face } from '../avatar/persona.jsx';
 import { GUIAS } from '../data/guias.js';
 import { chestsWaiting } from '../game/missions.js';
-
-export const faceOf = s => { const t = titleOf(s.xp); return img.face(t.stage === 6 ? s.profile.gala || s.profile.g : s.profile.g, t.stage); };
 
 /* barra de topo das telas internas: voltar (ou marca), título, nível, baú e avatar */
 export function TabBar({ nav, kicker, title }) {
@@ -23,7 +22,7 @@ export function TabBar({ nav, kicker, title }) {
         <I.chest size={22} />
         {waiting > 0 && <i className="ping" />}
       </button>
-      <button className="avatar" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
+      <button className="avatar" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Face who={s.profile} xp={s.xp} /></button>
     </header>
   );
 }
@@ -37,7 +36,7 @@ export function Greeting({ nav, line }) {
     <header className="pz-hello">
       {nav.sub
         ? <button className="pz-round" onClick={() => nav.pop()} aria-label="Voltar"><I.back size={22} /></button>
-        : <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>}
+        : <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Face who={s.profile} xp={s.xp} /></button>}
       <div className="grow" style={{ minWidth: 0 }}>
         <b className="ell">Olá, {s.profile.name || 'viajante'}</b>
         <span><I.sparkle size={14} fill /> {line || `Nível ${lv} · ${titleName(s.xp, s.profile.g)}`}</span>
@@ -114,7 +113,7 @@ export default function Home({ nav }) {
   return (
     <div className="hm-page">
       <header className="hm-top">
-        <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
+        <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Face who={s.profile} xp={s.xp} /></button>
         <span className="grow" />
         {waiting > 0 && <button className="hm-chip chest" onClick={open('missoes')} aria-label={`${waiting} ${waiting === 1 ? 'baú' : 'baús'} para abrir`}><I.chest size={21} />{waiting}</button>}
         <button className="hm-chip" onClick={open('progresso')} aria-label={`Taça cheia: ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}. Ver progresso`}><I.wine size={21} fill={streak > 0} />{streak}</button>

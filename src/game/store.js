@@ -1,13 +1,14 @@
 // Estado do jogador: memória + localStorage + sincronização opcional com o Supabase.
 import { useSyncExternalStore } from 'react';
 import { SCHOOL, exerciseIndex, lessonIndex, unitsOf } from './content.js';
+import { pecaDoBau } from '../avatar/catalogo.js';
 import { bumpQuests, rollQuests, TIERS, MONTH_GOAL } from './missions.js';
 import { XP, PASS, levelOf, titleOf, unitProgress, lessonDone, newlyEarnedBadges, newlyEarnedMarks, rollChest, today, daysBetween } from './rules.js';
 
 const KEY = 'trovino3';
 const fresh = () => ({
   v: 3,
-  profile: null, // { name, g: 'm' | 'f', gala: 'm' | 'f' }
+  profile: null, // { name, g: 'm' | 'f', gala: 'm' | 'f', avatar } avatar: ver src/avatar/catalogo.js; sem ele, vale o figurino do título
   xp: 0,
   streak: { count: 0, best: 0, last: null },
   lessons: {}, // id -> { best, perfect, times }
@@ -18,6 +19,7 @@ const fresh = () => ({
   badges: {}, // id -> data
   cards: {}, // slug do vinho -> quantidade
   chests: 0,
+  closet: {}, // peças do avatar que saíram dos baús: { palha: data }
   daily: null, // último dia com lição jogada
   quests: null, // missões do dia e do mês (src/game/missions.js)
   read: {}, // páginas do caderno lidas
@@ -79,6 +81,8 @@ export const hydrate = (remote, { replace = false } = {}) => {
 export const resetLocal = () => { state = fresh(); try { localStorage.removeItem(KEY); } catch {} emit(); };
 
 export const actions = {
+  /** guarda o avatar montado; homem ou mulher vale também para os títulos (Conhecedor, Conhecedora) */
+  setAvatar(avatar) { actions.setProfile({ avatar, g: avatar.sexo, gala: avatar.sexo }); },
   setProfile(profile) { set({ ...state, profile: { ...state.profile, ...profile } }); },
   markRead(id) { if (!state.read[id]) set({ ...state, read: { ...state.read, [id]: 1 } }); },
 
@@ -294,6 +298,9 @@ export const actions = {
     loot = { ...loot, isNew: !s.cards[loot.wine] };
     s.cards[loot.wine] = (s.cards[loot.wine] || 0) + 1;
     s.xp += loot.xp;
+    // o primeiro baú raro e o primeiro épico das missões trazem também um chapéu para o avatar
+    const peca = src.kind === 'quest' && pecaDoBau(src.tier);
+    if (peca && !s.closet?.[peca.v]) { s.closet = { ...s.closet, [peca.v]: today() }; loot.peca = { k: peca.k, v: peca.v }; }
     const badges = newlyEarnedBadges(s);
     for (const b of badges) s.badges[b.id] = today();
     set(s);

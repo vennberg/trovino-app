@@ -1,13 +1,16 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { game, img } from '../game/content.js';
+import { game } from '../game/content.js';
 import { GOALS } from '../game/rules.js';
 import { isNative, notifyRequest } from '../game/native.js';
 import { setReminder } from '../game/compliance.js';
 import { actions } from '../game/store.js';
 import { isOffensive } from '../game/comments.js';
+import Editor from '../avatar/Editor.jsx';
+import { padraoDe } from '../avatar/catalogo.js';
+import { Corpo, Face } from '../avatar/persona.jsx';
 import { I } from '../ui/icons.jsx';
-import { EASE, Img, sfx, usePour } from '../ui/kit.jsx';
+import { EASE, sfx, usePour } from '../ui/kit.jsx';
 
 const LEVELS = [
   { id: 'novo', b: 'Nunca estudei vinho', s: 'Sei que tem tinto e branco, e só.', bars: 1 },
@@ -23,7 +26,7 @@ const step = {
 };
 
 /* cartão do passaporte: usado aqui e na aba Passaporte */
-export function PassportCard({ name, g, stage = 1, title = 'Viajante', children, serial = 'TRV-BR-2026' }) {
+export function PassportCard({ name, who, stage = 1, title = 'Viajante', children, serial = 'TRV-BR-2026' }) {
   return (
     <div className="card wine pcard">
       <span className="pcard-ring" />
@@ -33,7 +36,7 @@ export function PassportCard({ name, g, stage = 1, title = 'Viajante', children,
         <span className="pcard-class">Classe<b>{'I'.repeat(Math.min(stage, 3)) || 'I'}{stage === 4 ? 'V' : ''}</b></span>
       </div>
       <div className="row" style={{ marginTop: 18, gap: 14 }}>
-        <span className="pcard-photo"><Img src={img.face(g, stage)} alt="" /></span>
+        <span className="pcard-photo"><Face who={who} stage={stage} /></span>
         <div className="grow">
           <span className="label" style={{ color: 'var(--gold-soft)' }}>Titular registrado</span>
           <b className="pcard-name">{name || 'Viajante'}</b>
@@ -50,6 +53,8 @@ export default function Onboarding({ who }) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
   const [g, setG] = useState(null);
+  const [avatar, setAvatar] = useState(null);
+  const [monta, setMonta] = useState(false); // editor de avatar aberto por cima da etapa 1
   const [level, setLevel] = useState(null);
   const [goal, setGoal] = useState(5);
   const [remind, setRemind] = useState(true);
@@ -61,7 +66,7 @@ export default function Onboarding({ who }) {
   const finish = () => {
     // quem já entende pode fazer a prova de nivelamento: passar nela abre os países direto
     if (start === 'prova' && gate) window.__trovinoStart = { name: 'lesson', params: { lessonId: gate } };
-    pour(() => actions.setProfile({ name: name.trim() || 'Viajante', g, gala: g, level, goal }));
+    pour(() => actions.setProfile({ name: name.trim() || 'Viajante', g, gala: g, avatar, level, goal }));
   };
   // o lembrete é pedido no momento do compromisso com a meta
   const commit = async () => {
@@ -97,15 +102,15 @@ export default function Onboarding({ who }) {
               <div className="sechead"><span className="label row" style={{ gap: 6 }}><I.compass size={18} style={{ color: 'var(--gold)' }} /> Personagem inicial</span><span className="chip gold">Nível 1: Viajante</span></div>
               <div className="chars">
                 {['m', 'f'].map((k, n) => (
-                  <motion.button key={k} className={'charpick card white' + (g === k ? ' on' : '') + (g && g !== k ? ' off' : '')} onClick={() => { setG(k); sfx('ok'); }} aria-pressed={g === k}
+                  <motion.button key={k} className={'charpick card white' + (g === k ? ' on' : '') + (g && g !== k ? ' off' : '')} onClick={() => { if (g !== k) setAvatar(padraoDe(k)); setG(k); sfx('ok'); }} aria-pressed={g === k}
                     initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 + n * 0.08, ease: EASE }} whileTap={{ scale: 0.98 }}>
-                    <span className="charframe"><Img src={img.char(k, 1)} alt="" /><span className="chip line figtag">Figurino {n ? 'II' : 'I'}</span>{g === k && <span className="pickmark t-pop"><I.check size={18} /></span>}</span>
+                    <span className="charframe"><Corpo who={{ g: k, avatar: g === k && avatar ? avatar : padraoDe(k) }} />{g === k && <span className="pickmark t-pop"><I.check size={18} /></span>}</span>
                     <b className="h2">{k === 'm' ? 'O Explorador' : 'A Exploradora'}</b>
-                    <span className="small muted">{k === 'm' ? 'Mochila, boné e caderno de notas' : 'Mochila, boné e mapa de campo'}</span>
+                    <span className="small muted">Você muda tudo no próximo passo</span>
                   </motion.button>
                 ))}
               </div>
-              <p className="note"><I.medal size={20} /> <span>Seu figurino e suas insígnias evoluem até o status <b>Grand Cru</b> conforme você aprende.</span></p>
+              <p className="note"><I.medal size={20} /> <span>Aprendendo, você libera roupas especiais, até o traje de gala do título <b>Grand Cru</b>.</span></p>
             </motion.div>
           )}
 
@@ -171,7 +176,7 @@ export default function Onboarding({ who }) {
                 <h1 className="h1">Passaporte <em>pronto para emissão</em></h1>
               </div>
               <motion.div style={{ marginTop: 18, perspective: 900 }} initial={{ opacity: 0, rotateX: 40, y: 30 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease: EASE }}>
-                <PassportCard name={name.trim()} g={g} title="Rumo a Mendoza">
+                <PassportCard name={name.trim()} who={{ g, avatar }} title="Rumo a Mendoza">
                   <span className="pcard-visa"><I.passport size={22} />Visto Nº 01<b>Mendoza</b></span>
                 </PassportCard>
               </motion.div>
@@ -190,12 +195,21 @@ export default function Onboarding({ who }) {
 
       <div className="footbar gut">
         {i < 3
-          ? <button className="btn" disabled={!can} onClick={() => go(i + 1)}>Continuar <I.arrow /></button>
+          ? <button className="btn" disabled={!can} onClick={() => (i === 0 ? (setMonta(true), sfx('tap')) : go(i + 1))}>{i === 0 ? 'Montar meu avatar' : 'Continuar'} <I.arrow /></button>
           : i === 3
             ? <button className="btn" onClick={commit}>Combinado: {goal} min por dia <I.arrow /></button>
             : <button className="btn" onClick={finish}><I.premium /> {start === 'prova' && level !== 'novo' ? 'Emitir e fazer a prova' : 'Emitir meu passaporte'} <I.arrow /></button>}
         <p className="moderation" style={{ padding: '10px 0 0' }}>Aprecie com moderação · Conteúdo exclusivo para +18 anos</p>
       </div>
+
+      <AnimatePresence>
+        {monta && (
+          <motion.div key="editor" className="screen" style={{ zIndex: 20 }} initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 0.35, ease: EASE }}>
+            <Editor novo inicial={avatar} jogador={{ xp: 0 }} salvar="Continuar" onSair={() => setMonta(false)}
+              onSalvar={c => { setAvatar(c); setG(c.sexo); setMonta(false); go(1); }} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
