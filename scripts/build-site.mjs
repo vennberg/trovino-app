@@ -4,6 +4,7 @@
 // por enquanto ele roda só no app do iPhone (`npm run build:app`).
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const pub = path.join(root, 'public');
@@ -27,4 +28,24 @@ for (const page of ['index.html', 'pitch/index.html']) {
     if (!fs.existsSync(path.join(dir, m[1]))) missing.push(page + ' → ' + m[1]);
 }
 if (missing.length) throw new Error('Arquivos faltando no site: ' + missing.join(', '));
+// Cada imagem, estilo e script citado nas páginas ganha uma cópia com o conteúdo no nome (site.1a2b3c4d.css).
+// Arquivo que muda tem endereço novo, e nem o navegador nem a CDN mostram a versão antiga que guardaram.
+const versioned = new Map();
+const version = file => {
+  if (!versioned.has(file)) {
+    const { dir, name, ext } = path.parse(file);
+    const hash = createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 8);
+    fs.copyFileSync(file, path.join(dir, `${name}.${hash}${ext}`));
+    versioned.set(file, hash);
+  }
+  return versioned.get(file);
+};
+for (const page of ['index.html', 'pitch/index.html', '404.html']) {
+  const file = path.join(out, page);
+  const html = fs.readFileSync(file, 'utf8').replace(/((?:src|href|srcset|poster)=")((?:\.\.?)?\/[^"#?]+)\.(css|js|webp|svg|jpg|png)"/g, (all, attr, ref, ext) => {
+    const target = ref.startsWith('/') ? path.join(out, ref) : path.join(path.dirname(file), ref);
+    return `${attr}${ref}.${version(`${target}.${ext}`)}.${ext}"`;
+  });
+  fs.writeFileSync(file, html);
+}
 console.log('[trovino] site montado em dist/ (apresentação + documentos legais)');
