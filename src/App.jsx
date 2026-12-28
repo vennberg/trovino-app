@@ -138,7 +138,8 @@ function Navigator() {
           <Screen nav={nav} tab={tab} {...top.params} />
         </motion.div>
       </AnimatePresence>
-      {top.name !== 'premium' && top.name !== 'guia' && <Buddy screen={top.name} tab={tab} params={top.params} />}
+      {/* na Jornada o mascote já mora no cartão da sugestão (Home.jsx): sem balão flutuante por cima do conteúdo */}
+      {top.name !== 'premium' && top.name !== 'guia' && !(top.name === 'main' && tab === 'jornada') && <Buddy screen={top.name} tab={tab} params={top.params} />}
     </div>
   );
 }
