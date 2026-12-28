@@ -41,7 +41,7 @@ export default function Cellar({ nav }) {
       <div className="scroll pad-dock">
         <header className="gut t-reveal" style={{ paddingTop: 14, display: 'grid', gap: 4 }}>
           <span className="eyebrow row" style={{ gap: 6 }}><i className="dotmark gold" /> Reserva pessoal do enófilo</span>
-          <h1 className="h1">Sua adega</h1>
+          <h1 className="h1">Gestão de Adega</h1>
           <p className="small muted">As garrafas que você tem em casa, as cartas dos baús de expedição e a sua folha de selos de campo.</p>
           <div className="chips" style={{ marginTop: 8 }}>
             <span className="chip"><I.cellar /> {bottles} {bottles === 1 ? 'garrafa' : 'garrafas'}</span>

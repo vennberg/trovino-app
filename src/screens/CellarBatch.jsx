@@ -93,7 +93,7 @@ export function BatchSheet({ open, onClose, nav }) {
       actions.cellarAdd({ key: cellarKey(wineKey, v), wineKey, id: w.id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, style: styleOf(w), drink_from: w.drink_from, drink_to: w.drink_to, description: w.description, pairings: w.pairings, vintage: v, qty: r.qty, from: win.from, to: win.to, notify });
     }
     sfx('unlock'); buzz([10, 30, 20]);
-    toast({ kicker: 'Adega', text: `${total} ${total === 1 ? 'garrafa guardada' : 'garrafas guardadas'} de ${chosen.length} ${chosen.length === 1 ? 'vinho' : 'vinhos'}. Eu aviso na hora certa de abrir cada uma.` });
+    toast({ kicker: 'Gestão de Adega', text: `${total} ${total === 1 ? 'garrafa guardada' : 'garrafas guardadas'} de ${chosen.length} ${chosen.length === 1 ? 'vinho' : 'vinhos'}. Eu aviso na hora certa de abrir cada uma.` });
     if (notify) askAlerts();
     close();
   };

@@ -55,7 +55,7 @@ export function KeepSheet({ open, onClose, wine, wineKey, vintage: read }) {
     const key = cellarKey(wineKey, v);
     actions.cellarAdd({ key, wineKey, id: wine.id, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, style: styleOf(wine), drink_from: wine.drink_from, drink_to: wine.drink_to, description: wine.description, pairings: wine.pairings, vintage: v, qty, from: win.from, to: win.to, notify });
     sfx('unlock'); buzz([10, 30, 20]);
-    toast({ kicker: 'Adega', text: `${qty} ${qty === 1 ? 'garrafa guardada' : 'garrafas guardadas'}. ${st.k === 'young' ? `Eu aviso quando entrar no ponto.` : 'Eu aviso antes de passar do ponto.'}` });
+    toast({ kicker: 'Gestão de Adega', text: `${qty} ${qty === 1 ? 'garrafa guardada' : 'garrafas guardadas'}. ${st.k === 'young' ? `Eu aviso quando entrar no ponto.` : 'Eu aviso antes de passar do ponto.'}` });
     onClose();
     if (notify) askAlerts();
   };
