@@ -1,5 +1,6 @@
 -- Trovino · avatar na liga e no ranking (só recria duas funções de leitura; não altera tabelas nem dados).
--- Cole no SQL Editor do projeto Supabase do Trovino e clique em Run. Rode depois de ranking.sql e league.sql.
+-- Cole no SQL Editor do projeto Supabase do Trovino e clique em Run. Rode depois de ranking.sql, league.sql e app-store.sql
+-- (de onde vem o filtro de nomes ofensivos, trovino_is_offensive).
 -- O que muda: as duas funções passam a devolver também a coluna avatar (o que cada pessoa montou no editor,
 -- gravado em player_state.state->'r3'->'profile'->'avatar'). As versões antigas do app ignoram a coluna nova.
 -- O Postgres não troca as colunas de uma função com "create or replace": por isso o drop, na mesma transação.
@@ -27,7 +28,7 @@ language sql stable security definer set search_path = public as $$
       else coalesce((select sum(v::int) from jsonb_each_text(coalesce(b.log, '{}'::jsonb)) as e(k, v), lim where e.k >= lim.since), 0)::int end as pts
     from base b
   )
-  select left(name, 24), pts, total, g, user_id = auth.uid(), avatar
+  select case when public.trovino_is_offensive(name) then 'Viajante' else left(name, 24) end, pts, total, g, user_id = auth.uid(), avatar
   from scored
   where pts > 0 or user_id = auth.uid()
   order by pts desc, total desc
