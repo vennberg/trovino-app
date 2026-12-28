@@ -57,7 +57,7 @@ const SCENES = {
     { id: 'provar', bg: '#FBD5B7' }, { id: 'cor', bg: '#C4E4CD' }, { id: 'churrasco', bg: '#F5D1B3' },
     { id: 'fermentacao', bg: '#F3C9D0' }, { id: 'estrutura', bg: '#EFC9CF' }
   ],
-  adega: [{ id: 'guardar', bg: '#F6E9C7', x: 50 }, { id: 'madeira', bg: '#F5D5B6', x: 50 }, { id: 'temperatura', bg: '#CCD3FC', x: 49 }, { id: 'finomesa', bg: '#F3E5BD', x: 42 }],
+  adega: [{ id: 'guardar', bg: '#F8E9C5', x: 50 }, { id: 'madeira', bg: '#F5D5B6', x: 50 }, { id: 'temperatura', bg: '#CCD3FC', x: 49 }, { id: 'finomesa', bg: '#F3E5BD', x: 42 }],
   rotulo: [{ id: 'rotulo', bg: '#FADAA5', x: 50 }, { id: 'uvas', bg: '#C6E6D7', x: 42 }, { id: 'defeitos', bg: '#D4C9E9', x: 50 }, { id: 'abrir', bg: '#FAECCD', x: 48 }]
 };
 const ORDER = Object.keys(SCENES);
