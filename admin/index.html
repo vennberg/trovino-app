@@ -44,6 +44,17 @@
       <button class="btn" id="new" type="button">+ Novo vinho</button>
     </div>
 
+    <label class="card any-wine">
+      <span class="grow"><b>Busca automática na Amazon</b><small class="muted">Vinho sem link da Amazon ganha no app o botão "Procurar na Amazon", com a sua tag <span id="tag"></span>. Ligue depois que a Amazon aprovar o app.</small></span>
+      <span class="switch"><input type="checkbox" id="any-wine" /><i></i></span>
+    </label>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-view="links" aria-selected="true">Links cadastrados</button>
+      <button type="button" role="tab" data-view="todo" aria-selected="false">Escaneados sem link <span id="n-todo"></span></button>
+    </div>
+    <p class="muted small" id="todo-hint" hidden>Dos mais escaneados para os menos. Procure o vinho na loja, gere o link no seu painel de afiliado e cole aqui: ele vale para todos os usuários. Para ver só os que faltam em uma loja, escolha a loja no filtro.</p>
+
     <div class="tools">
       <input id="q" type="search" placeholder="Buscar por vinho ou produtor" autocomplete="off" />
       <select id="f-store" aria-label="Loja">
@@ -97,9 +108,10 @@
           <label><input type="radio" name="store" value="mercadolivre" /><span>Mercado Livre</span></label>
         </div>
       </div>
-      <label class="field"><span>Link de afiliado *</span><input name="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://amzn.to/…" /></label>
+      <label class="field"><span>Link de afiliado *</span><input name="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://www.amazon.com.br/dp/…" /></label>
+      <p class="hint muted" id="amazon-hint">Pode colar o endereço normal do produto: o painel põe a sua tag. A Amazon não permite preço digitado.</p>
       <div class="grid2">
-        <label class="field"><span>Preço (opcional)</span><input name="price" inputmode="decimal" placeholder="149,90" /></label>
+        <label class="field" id="price-field"><span>Preço (opcional)</span><input name="price" inputmode="decimal" placeholder="149,90" /></label>
         <label class="field check"><input type="checkbox" name="active" checked /><span>Ativo (aparece no app)</span></label>
       </div>
 

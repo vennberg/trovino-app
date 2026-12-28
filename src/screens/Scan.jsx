@@ -12,7 +12,7 @@ import { actions, useGame } from '../game/store.js';
 import { premiumActive, scansLeft, storeAvailable, usePremium } from '../game/premium.js';
 import { share as nativeShare } from '../game/native.js';
 import { wineCard, wineText } from '../game/sharecard.js';
-import { amazonSearch, knownProductPhoto, matchesFor, offersFor, productPhoto, thumbOf, uploadScanPhoto, webProductPhoto, winePhoto } from '../game/wine.js';
+import { knownProductPhoto, matchesFor, offersFor, productPhoto, thumbOf, uploadScanPhoto, webProductPhoto, winePhoto } from '../game/wine.js';
 import { usePersona } from '../avatar/persona.jsx';
 import { I } from '../ui/icons.jsx';
 import { BarricaFacts, InCellar, KeepSheet } from './CellarKit.jsx';
@@ -174,10 +174,10 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
 
       <BarricaFacts wine={wine} learn={learn} />
 
-      {(offers.length > 0 || amazonSearch(wine)) && (
+      {(offers.length > 0 || offers.search) && (
         <motion.button className="wsh-cta" whileTap={{ scale: 0.97 }} onClick={() => { sfx('tap'); buzz(8); document.getElementById('wbuy')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
           <span className="wsh-cart"><I.cart size={28} /></span>
-          <span className="wsh-buy"><b>Onde comprar</b><small>{offers.length ? offers.map(o => STORES[o.store]?.name).filter(Boolean).join(' e ') : 'Procurar na Amazon'}</small></span>
+          <span className="wsh-buy"><b>Onde comprar</b><small>{offers.length ? [...offers.map(o => STORES[o.store]?.name), offers.search && 'Amazon'].filter(Boolean).join(' e ') : 'Procurar na Amazon'}</small></span>
         </motion.button>
       )}
 
@@ -202,7 +202,7 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
           </motion.div>
         )}
       </AnimatePresence>
-      <Buy wine={wine} offers={offers} />
+      <Buy offers={offers} />
       <Comments wine={wine} rating={rating} me={s.profile} />
       <Learn nav={nav} s={s} learn={learn} />
       {wine.status === 'pending' && <p className="small muted" style={{ textAlign: 'center' }}>Ficha gerada pela leitura do rótulo, ainda sem revisão. Pode conter erros.</p>}
@@ -265,8 +265,9 @@ function RowPhoto({ w }) {
 /* Onde comprar: links de afiliado cadastrados em wine_offers (Amazon e Mercado Livre). */
 const STORES = { amazon: { name: 'Amazon', bg: '#FFE6B8', ink: '#7a4a00' }, mercadolivre: { name: 'Mercado Livre', bg: '#FFF5A8', ink: '#2D3277' } };
 const brl = v => (v != null ? Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : null);
-function Buy({ wine, offers }) {
-  const search = !offers.length ? amazonSearch(wine) : null;
+function Buy({ offers }) {
+  const search = offers.search;
+  const amazon = search || offers.some(o => o.store === 'amazon');
   if (!offers.length && !search) return null;
   return (
     <section className="wbuy" id="wbuy">
@@ -289,7 +290,7 @@ function Buy({ wine, offers }) {
           </a>
         )}
       </div>
-      <p className="small muted wbuy-note">Links de parceiros: o Trovino pode receber uma comissão pelas compras, sem custo extra para você. Preços podem mudar na loja.</p>
+      <p className="small muted wbuy-note">Links de parceiros: o Trovino pode receber uma comissão pelas compras, sem custo extra para você. Preços podem mudar na loja.{amazon && ' Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas.'}</p>
     </section>
   );
 }

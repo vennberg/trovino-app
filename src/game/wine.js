@@ -1,4 +1,5 @@
 // Foto real da garrafa e links de compra (ver supabase/wine-photos-offers.sql).
+import { amazonSearchUrl, isAnyWine, norm, offerMatches, withAmazonTag } from './affiliate.js';
 import { PREVIEW, currentUser, sb } from './auth.js';
 
 const BUCKET = 'wine-photos';
@@ -70,49 +71,33 @@ export async function webProductPhoto(wineId) {
 }
 
 /* ---------- ofertas (links de afiliado) ---------- */
-const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const words = s => new Set(norm(s).split(' ').filter(w => w.length > 1));
-const sim = (a, b) => {
-  const A = words(a), B = words(b);
-  if (!A.size || !B.size) return 0;
-  let hit = 0; A.forEach(w => { if (B.has(w)) hit++; });
-  return hit / Math.min(A.size, B.size);
-};
 let offersP = null;
+// a Amazon só deixa mostrar preço que venha dela: o digitado no cadastro não aparece
+const noAmazonPrice = list => list.map(o => (o.store === 'amazon' ? { ...o, price: null } : o));
 const allOffers = () => (offersP ||= (async () => {
-  if (PREVIEW) return window.__trovinoOffers || [];
+  if (PREVIEW) return noAmazonPrice((window.__trovinoOffers || []).filter(o => o.active !== false));
   // com foto de produto (offers-image.sql); se a coluna ainda não existe, sem ela
   let r = await sb.from('wine_offers').select('id, producer, name, store, url, price, wine_id, image_url').eq('active', true).limit(2000);
   if (r.error) r = await sb.from('wine_offers').select('id, producer, name, store, url, price, wine_id').eq('active', true).limit(2000);
   if (r.error) { console.warn('Trovino: ofertas indisponíveis', r.error.message); offersP = null; return []; }
-  return r.data || [];
+  return noAmazonPrice(r.data || []);
 })());
 
-/** Ofertas para um vinho: pelo id do catálogo ou por produtor + nome parecidos. Uma por loja, a mais barata. */
+/** Ofertas para um vinho, uma por loja (a mais barata). `search` = busca na Amazon, quando ele não tem link dela e a busca está ligada. */
 export async function offersFor(wine) {
   if (!wine?.name) return [];
   const list = await allOffers();
-  const id = wine.id || wine.wine_id;
-  const full = `${wine.producer || ''} ${wine.name}`;
-  const hits = list.filter(o => {
-    if (o.wine_id && id && String(o.wine_id) === String(id)) return true;
-    if (o.producer && wine.producer) return sim(o.producer, wine.producer) >= 0.6 && sim(o.name, wine.name) >= 0.75;
-    return sim(`${o.producer || ''} ${o.name}`, full) >= 0.8;
-  });
+  const hits = list.filter(o => offerMatches(o, wine));
   const best = {};
   for (const o of hits) if (!best[o.store] || (o.price ?? 1e9) < (best[o.store].price ?? 1e9)) best[o.store] = o;
   const out = ['amazon', 'mercadolivre'].map(k => best[k]).filter(Boolean);
   out.image = hits.find(o => o.image_url)?.image_url || null; // foto de produto, se alguma oferta tiver
+  const any = !best.amazon && list.find(isAnyWine);
+  out.search = any ? amazonSearchUrl(wine, any.url) : null;
   return out;
 }
 /** Foto de produto cadastrada para o vinho (fundo branco/transparente), ou null. */
 export const productPhoto = async wine => (await offersFor(wine)).image || null;
-
-/** Busca com a tag de afiliado da Amazon, quando o vinho não tem oferta cadastrada (só se VITE_AMAZON_TAG estiver definida). */
-const TAG = import.meta.env.VITE_AMAZON_TAG;
-export const amazonSearch = wine => (TAG && wine?.name
-  ? `https://www.amazon.com.br/s?k=${encodeURIComponent(`vinho ${wine.producer || ''} ${wine.name}`.replace(/\s+/g, ' ').trim())}&i=grocery&tag=${encodeURIComponent(TAG)}`
-  : null);
 
 /* ---------- administração das ofertas (só para quem está em app_admins) ---------- */
 export const resetOffers = () => { offersP = null; };
@@ -129,7 +114,7 @@ export async function listOffers() {
   return data || [];
 }
 export async function saveOffer(o) {
-  const row = { producer: o.producer?.trim() || null, name: o.name.trim(), store: o.store, url: o.url.trim(), price: o.price ?? null, wine_id: o.wine_id || null, active: o.active ?? true };
+  const row = { producer: o.producer?.trim() || null, name: o.name.trim(), store: o.store, url: withAmazonTag(o.url.trim()), price: o.store === 'amazon' ? null : o.price ?? null, wine_id: o.wine_id || null, active: o.active ?? true };
   if (o.image_url !== undefined) row.image_url = o.image_url?.trim() || null;
   if (PREVIEW) { const l = window.__trovinoOffers ||= []; if (o.id) Object.assign(l.find(x => x.id === o.id), row); else l.unshift({ ...row, id: Date.now() }); resetOffers(); return; }
   const q = o.id ? sb.from('wine_offers').update(row).eq('id', o.id) : sb.from('wine_offers').insert(row);

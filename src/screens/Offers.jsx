@@ -1,6 +1,7 @@
 // Administração dos links de compra (afiliados Amazon / Mercado Livre). Só aparece para quem está em app_admins.
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { ANY_WINE } from '../game/affiliate.js';
 import { deleteOffer, listOffers, saveOffer, searchCatalog, uploadProductPhoto } from '../game/wine.js';
 import { I } from '../ui/icons.jsx';
 import { EASE, buzz, sfx, useToast } from '../ui/kit.jsx';
@@ -37,7 +38,7 @@ export default function Offers({ nav }) {
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
   const pickWine = w => { sfx('tap'); setF(x => ({ ...x, wine_id: w.id, producer: w.producer || '', name: w.name, photo: w.photo })); setQ(''); setHits([]); };
   const unpick = () => setF(x => ({ ...x, wine_id: null, photo: null }));
-  const ok = f.name.trim().length > 1 && /^https:\/\/\S+$/.test(f.url.trim());
+  const ok = f.name.trim() !== ANY_WINE && f.name.trim().length > 1 && /^https:\/\/\S+$/.test(f.url.trim());
   const submit = async () => {
     if (!ok || busy) return;
     setBusy(true);
@@ -109,7 +110,9 @@ export default function Offers({ nav }) {
             </div>
           </div>
           <label className="field"><span>Link de afiliado</span><div className="input"><I.open size={20} /><input value={f.url} onChange={e => set('url', e.target.value)} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={f.store === 'amazon' ? 'https://amzn.to/…' : 'https://mercadolivre.com/sec/…'} /></div></label>
-          <label className="field"><span>Preço (opcional)</span><div className="input"><b style={{ color: 'var(--ink-2)' }}>R$</b><input value={f.price} onChange={e => set('price', e.target.value)} inputMode="decimal" placeholder="149,90" /></div></label>
+          {f.store === 'amazon'
+            ? <small className="muted">Pode colar o endereço normal do produto: o app põe a sua tag. A Amazon não deixa mostrar preço digitado, por isso o campo não aparece.</small>
+            : <label className="field"><span>Preço (opcional)</span><div className="input"><b style={{ color: 'var(--ink-2)' }}>R$</b><input value={f.price} onChange={e => set('price', e.target.value)} inputMode="decimal" placeholder="149,90" /></div></label>}
 
           <div className="field"><span>Foto do produto (opcional)</span>
             <div className="of-img">
@@ -135,9 +138,9 @@ export default function Offers({ nav }) {
             {rows?.map(o => (
               <div key={o.id} className={'card white of-row' + (o.active ? '' : ' off')}>
                 <span className={'of-store ' + o.store}>{o.store === 'amazon' ? 'Amazon' : 'Mercado Livre'}</span>
-                <button type="button" className="grow of-main" onClick={() => edit(o)}>
-                  <b className="ell" style={{ display: 'block' }}>{o.name}</b>
-                  <small className="muted ell" style={{ display: 'block' }}>{[o.producer, brl(o.price), o.active ? null : 'pausado'].filter(Boolean).join(' · ')}</small>
+                <button type="button" className="grow of-main" onClick={() => o.name !== ANY_WINE && edit(o)}>
+                  <b className="ell" style={{ display: 'block' }}>{o.name === ANY_WINE ? 'Busca automática (vinhos sem link)' : o.name}</b>
+                  <small className="muted ell" style={{ display: 'block' }}>{[o.producer, o.store === 'amazon' ? null : brl(o.price), o.active ? null : 'pausado'].filter(Boolean).join(' · ')}</small>
                 </button>
                 <button type="button" className={'switch' + (o.active ? ' on' : '')} role="switch" aria-checked={o.active} aria-label={o.active ? 'Pausar' : 'Ativar'} onClick={() => toggle(o)}><i /></button>
                 <button type="button" className="iconbtn" onClick={() => del(o)} aria-label="Apagar"><I.close size={18} /></button>
