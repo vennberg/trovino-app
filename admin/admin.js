@@ -3,7 +3,7 @@
 // public.app_admins passa pelas regras (RLS) de wine_offers (ver supabase/offers-admin.sql).
 // Não há senha nem chave secreta aqui: a chave abaixo é a pública do app.
 import { createClient } from '@supabase/supabase-js';
-import { AMAZON_TAG, amazonSearchUrl, anyWineRow, isAnyWine, mercadoLivreSearchUrl, norm, offerMatches, withAmazonTag } from '../src/game/affiliate.js';
+import { AMAZON_TAG, amazonSearchUrl, anyWineRow, isAnyWine, isPlainAmazonUrl, mercadoLivreSearchUrl, norm, offerMatches, PLAIN_AMAZON_MSG } from '../src/game/affiliate.js';
 
 const SB_URL = 'https://yhdrhezjhuvpgdxettyv.supabase.co';
 const SB_KEY = 'sb_publishable_utQOrmbL57vNag92NTDiNg_wBBb33Cm';
@@ -250,15 +250,15 @@ dlg.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.t
 $('#unpick').addEventListener('click', () => { setPicked(null); form.producer.focus(); });
 form.image_url.addEventListener('input', setPreview);
 $('#clear-img').addEventListener('click', () => { form.image_url.value = ''; setPreview(); });
-// Amazon: sem preço digitado (regra dela) e com a tag posta pelo painel
+// Amazon: sem preço digitado (regra dela)
 function syncStore() {
   const amazon = form.store.value === 'amazon';
   $('#price-field').hidden = amazon; $('#amazon-hint').hidden = !amazon;
-  form.url.placeholder = amazon ? 'https://www.amazon.com.br/dp/…' : 'https://mercadolivre.com/sec/…';
+  form.url.placeholder = amazon ? 'https://amzn.to/…' : 'https://mercadolivre.com/sec/…';
 }
 form.addEventListener('change', syncStore);
 form.url.addEventListener('input', () => { const s = storeOf(form.url.value); if (s) form.store.value = s; syncStore(); });
-form.url.addEventListener('blur', () => { form.url.value = withAmazonTag(form.url.value); });
+form.url.addEventListener('blur', () => { $('#form-err').textContent = isPlainAmazonUrl(form.url.value) ? PLAIN_AMAZON_MSG : ''; });
 
 // busca no catálogo de vinhos escaneados (label_wines)
 let catT;
@@ -298,9 +298,10 @@ $('#file').addEventListener('change', async e => {
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const err = m => ($('#form-err').textContent = m);
-  const name = form.name.value.trim(), url = withAmazonTag(form.url.value.trim()), img = form.image_url.value.trim();
+  const name = form.name.value.trim(), url = form.url.value.trim(), img = form.image_url.value.trim();
   if (name.length < 2) return err('Escreva o nome do vinho.');
   if (!/^https:\/\/\S+$/.test(url)) return err('O link de afiliado precisa começar com https://');
+  if (isPlainAmazonUrl(url)) return err(PLAIN_AMAZON_MSG);
   if (img && !/^https:\/\/\S+$/.test(img)) return err('O link da foto precisa começar com https://');
   const row = {
     producer: form.producer.value.trim() || null, name, store: form.store.value, url,

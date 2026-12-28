@@ -1,5 +1,5 @@
 // Foto real da garrafa e links de compra (ver supabase/wine-photos-offers.sql).
-import { amazonSearchUrl, isAnyWine, norm, offerMatches, withAmazonTag } from './affiliate.js';
+import { amazonSearchUrl, isAnyWine, norm, offerMatches } from './affiliate.js';
 import { PREVIEW, currentUser, sb } from './auth.js';
 
 const BUCKET = 'wine-photos';
@@ -114,7 +114,7 @@ export async function listOffers() {
   return data || [];
 }
 export async function saveOffer(o) {
-  const row = { producer: o.producer?.trim() || null, name: o.name.trim(), store: o.store, url: withAmazonTag(o.url.trim()), price: o.store === 'amazon' ? null : o.price ?? null, wine_id: o.wine_id || null, active: o.active ?? true };
+  const row = { producer: o.producer?.trim() || null, name: o.name.trim(), store: o.store, url: o.url.trim(), price: o.store === 'amazon' ? null : o.price ?? null, wine_id: o.wine_id || null, active: o.active ?? true };
   if (o.image_url !== undefined) row.image_url = o.image_url?.trim() || null;
   if (PREVIEW) { const l = window.__trovinoOffers ||= []; if (o.id) Object.assign(l.find(x => x.id === o.id), row); else l.unshift({ ...row, id: Date.now() }); resetOffers(); return; }
   const q = o.id ? sb.from('wine_offers').update(row).eq('id', o.id) : sb.from('wine_offers').insert(row);

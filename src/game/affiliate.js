@@ -20,7 +20,7 @@ export function offerMatches(o, wine) {
 
 /* A linha de wine_offers com nome "*" vale para todos os vinhos: enquanto está ativa, quem não tem link da Amazon
    ganha a busca com a tag. Fica no banco para ligar e desligar sem lançar versão nova do app
-   (a Amazon precisa aprovar o app antes de ele mostrar links). O "*" nunca casa com um vinho em offerMatches. */
+   (a Amazon precisa aprovar o app e confirmar que aceita este link montado por nós: ver Regulamento de Comissões, 2(h)). O "*" nunca casa com um vinho em offerMatches. */
 export const ANY_WINE = '*';
 export const isAnyWine = o => o.name === ANY_WINE && o.store === 'amazon';
 export const anyWineRow = active => ({ producer: null, name: ANY_WINE, store: 'amazon', url: `https://www.amazon.com.br/s?tag=${AMAZON_TAG}`, price: null, wine_id: null, active });
@@ -37,13 +37,11 @@ export function amazonSearchUrl(wine, base = anyWineRow(true).url) {
 }
 export const mercadoLivreSearchUrl = wine => `https://lista.mercadolivre.com.br/${norm(terms(wine)).replace(/ /g, '-')}`;
 
-/** Endereço comum de produto da amazon.com.br vira link curto com a tag. Links prontos (amzn.to, link.amazon) e de outras lojas ficam como estão. */
-export function withAmazonTag(url) {
+/** Endereço comum da amazon.com.br, sem tag. Em aplicativo, a Amazon só paga comissão por link feito nas ferramentas dela
+    (barra do Associados ou API), então não adianta pôr a tag aqui: o cadastro recusa e pede o link gerado lá. */
+export function isPlainAmazonUrl(url) {
   let u;
-  try { u = new URL(String(url).trim()); } catch { return url; }
-  if (!/^(www\.|m\.)?amazon\.com\.br$/i.test(u.hostname)) return url;
-  const asin = u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?=\/|$)/i)?.[1];
-  if (asin) return `https://www.amazon.com.br/dp/${asin.toUpperCase()}?tag=${AMAZON_TAG}`;
-  u.searchParams.set('tag', AMAZON_TAG);
-  return u.href;
+  try { u = new URL(String(url).trim()); } catch { return false; }
+  return /(^|\.)amazon\.com\.br$/i.test(u.hostname) && !u.searchParams.has('tag');
 }
+export const PLAIN_AMAZON_MSG = 'Este é o endereço comum do produto. Gere o link na barra do Associados da Amazon e cole aqui.';
