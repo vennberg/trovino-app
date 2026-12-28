@@ -137,6 +137,25 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
 .card p { margin-top: 10px; color: var(--ink-2); font-size: 17px; }
 .c-cream { background: var(--cream); } .c-pink { background: var(--rose-pale); } .c-mint { background: var(--mint); } .c-lilac { background: var(--lilac-pale); }
 
+/* 2b. tela principal: três portas */
+.doors { background: #fff; padding-top: 0; }
+.doors-in { display: grid; grid-template-columns: 1.35fr .65fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.doors-lead { margin-top: 20px; font-size: 19px; color: var(--ink-2); max-width: 46ch; }
+.doors-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px; }
+.door { position: relative; display: block; overflow: hidden; border-radius: var(--r-lg); min-height: clamp(300px, 27vw, 370px); text-decoration: none; transition: transform .25s var(--ease); }
+.door:hover { transform: translateY(-4px); }
+.door.big { grid-column: span 2; min-height: 290px; }
+.door picture { position: absolute; right: 0; bottom: 0; left: 0; }
+.door.big picture { left: auto; height: 100%; }
+.door img { width: 100%; }
+.door.big img { width: auto; height: 100%; max-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%); }
+.door:not(.big) img { -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%); }
+.door > span { position: relative; z-index: 1; display: block; padding: 24px 26px; }
+.door b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.door.big b { font-size: 34px; }
+.door small { display: block; margin-top: 6px; font-size: 16px; line-height: 1.3; color: rgba(30, 26, 29, .78); }
+.door.big small { max-width: 18ch; font-size: 18px; }
+
 /* 3. como funciona */
 .how { background: #fff; padding-top: 0; }
 .how h2 { margin-bottom: 48px; max-width: 22ch; }
@@ -150,6 +169,9 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
 .phone { margin: 28px auto 0; width: 78%; max-width: 290px; padding: 10px 10px 0; background: var(--ink); border-radius: 40px 40px 0 0; transform: translateY(14px); transition: transform .4s var(--bounce); }
 .phone img { border-radius: 31px 31px 0 0; aspect-ratio: 600 / 1000; object-fit: cover; object-position: top; width: 100%; }
 .step:hover .phone { transform: translateY(0); }
+.phone.full { padding: 10px; border-radius: 40px; transform: none; width: 100%; box-shadow: 0 30px 60px -30px rgba(30, 26, 29, .55); }
+.phone.full img { border-radius: 31px; aspect-ratio: 600 / 1298; }
+.doors-phone { margin: 0 auto; max-width: 310px; }
 
 /* 3b. adega */
 .cellar { overflow: hidden; }
@@ -176,6 +198,18 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
 .cellar-barrica { position: absolute; z-index: 3; left: -2%; bottom: -10px; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; pointer-events: none; }
 .cellar-barrica img { width: clamp(84px, 9vw, 120px); filter: drop-shadow(0 10px 12px rgba(30, 26, 29, .18)); animation: bob 3.4s ease-in-out infinite; }
 .cellar-barrica p { margin-left: 30px; background: #fff; border: 2.5px solid var(--ink); border-radius: 18px 18px 18px 4px; padding: 8px 14px; font: 700 24px/1.05 var(--hand); color: var(--wine); white-space: nowrap; }
+
+/* 3c. caderno e avatar */
+.extras { padding-top: 0; }
+.extras-in { display: grid; grid-template-columns: 1.25fr .75fr; gap: 20px; }
+.extra { border-radius: var(--r-xl); padding: clamp(28px, 3.4vw, 48px) clamp(24px, 3.4vw, 48px) 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.x-lilac { background: var(--lilac-pale); } .x-peach { background: var(--peach); }
+.extra h2 { font-size: clamp(32px, 3.6vw, 48px); }
+.extra p { margin-top: 16px; font-size: 18px; color: rgba(30, 26, 29, .78); max-width: 44ch; }
+.extra-phones { display: flex; gap: 20px; justify-content: center; align-items: flex-end; margin-top: 36px; }
+.extra-phones .phone { margin: 0; width: 44%; max-width: 260px; transform: none; }
+.extra-phones .phone:first-child:not(:last-child) { margin-bottom: -48px; }
+.extra-phones.one .phone { width: 72%; }
 
 /* 4. atlas */
 .atlas { background: var(--teal); color: var(--cream); border-radius: var(--r-xl); margin: 0 clamp(8px, 1.4vw, 20px); }
@@ -313,11 +347,14 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
   .step { flex-direction: row; gap: 20px; padding-bottom: 0; }
   .step-txt { flex: 1; padding-bottom: 30px; }
   .phone { margin: 0; width: 42%; flex: none; align-self: flex-end; }
-  .atlas-in, .partners-in, .contact-in, .cellar-in { grid-template-columns: 1fr; }
+  .atlas-in, .partners-in, .contact-in, .cellar-in, .doors-in, .extras-in { grid-template-columns: 1fr; }
+  .doors .doors-phone { width: 100%; margin: 0 auto; }
+  .extra-phones.one .phone { width: 44%; }
   .cellar-show { max-width: 640px; margin: 0 auto; width: 100%; }
   .map { max-height: 520px; }
 }
 @media (max-width: 860px) {
+  .door { min-height: 46vw; }
   .links, .nav .btn-sm { display: none; }
   .menu-btn { display: flex; }
 }
@@ -341,6 +378,19 @@ section { padding: clamp(72px, 10vw, 128px) 0; }
   .step { flex-direction: column; }
   .step-txt { padding-bottom: 0; }
   .phone { width: 72%; margin: 22px auto 0; }
+  .doors .doors-phone { width: 78%; }
+  .doors-grid { gap: 12px; margin-top: 28px; }
+  .door { min-height: 0; aspect-ratio: 160 / 215; border-radius: 26px; }
+  .door.big { min-height: 330px; aspect-ratio: auto; }
+  .door.big picture { left: 0; height: auto; }
+  .door.big img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%); }
+  .door > span { padding: 18px; }
+  .door b { font-size: 19px; } .door.big b { font-size: 28px; }
+  .door small { font-size: 14px; } .door.big small { font-size: 16px; max-width: none; }
+  .extra-phones { gap: 12px; }
+  .extra-phones .phone { width: 50%; padding: 6px 6px 0; border-radius: 28px 28px 0 0; }
+  .extra-phones .phone img { border-radius: 23px 23px 0 0; }
+  .extra-phones.one .phone { width: 72%; }
   .cellar-list li { padding: 16px; gap: 14px; }
   .cf-ico { width: 40px; height: 40px; font-size: 21px; }
   .cellar-phones .phone { padding: 6px; border-radius: 28px; }

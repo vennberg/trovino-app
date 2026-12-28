@@ -17,8 +17,6 @@ for (const f of ['privacidade.html', 'termos.html', 'suporte.html', 'legal.css',
 fs.cpSync(path.join(pub, 'fonts'), path.join(out, 'fonts'), { recursive: true });
 for (const d of ['mascots', 'stamps', 'seals', 'chests'])
   fs.cpSync(path.join(pub, 'img', d), path.join(out, 'img', d), { recursive: true });
-fs.mkdirSync(path.join(out, 'img', 'maps'), { recursive: true });
-fs.copyFileSync(path.join(pub, 'img', 'maps', 'world.webp'), path.join(out, 'img', 'maps', 'world.webp'));
 
 // confere que todo arquivo local citado na página existe
 const missing = [];
