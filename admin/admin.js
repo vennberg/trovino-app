@@ -258,7 +258,7 @@ function syncStore() {
 }
 form.addEventListener('change', syncStore);
 form.url.addEventListener('input', () => { const s = storeOf(form.url.value); if (s) form.store.value = s; syncStore(); });
-form.url.addEventListener('blur', () => { $('#form-err').textContent = isPlainAmazonUrl(form.url.value) ? PLAIN_AMAZON_MSG : ''; });
+form.url.addEventListener('input', () => { $('#form-err').textContent = isPlainAmazonUrl(form.url.value) ? PLAIN_AMAZON_MSG : ''; });
 
 // busca no catálogo de vinhos escaneados (label_wines)
 let catT;
