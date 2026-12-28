@@ -20,6 +20,7 @@ const RETRY_DAYS = 30; // não achou? só tenta de novo depois disso (cada busca
 const BUCKET = "wine-photos";
 
 type Cand = { url: string; bytes: Uint8Array; mime: string; title: string };
+const host = (u?: string) => { try { return new URL(u ?? "").hostname; } catch { return ""; } };
 type Hit = { imageUrl: string; imageWidth?: number; imageHeight?: number; title?: string; link?: string; source?: string };
 
 const norm = (s: string | null | undefined) =>
@@ -80,6 +81,8 @@ Deno.serve(async (req: Request) => {
   const matches = (i: Hit) => key.every((t) => hay(i).includes(t));
   // garrafa em pé, alta o bastante (≥ 500 px), com o nome do vinho; as maiores primeiro
   const ok = found
+    // imagem da Amazon não pode ser guardada (regra do Programa de Associados)
+    .filter((i) => !/amazon/i.test(`${host(i.imageUrl)} ${host(i.link)}`))
     .filter((i) => /^https:\/\//.test(i.imageUrl) && matches(i) && (!i.imageWidth || !i.imageHeight || (i.imageHeight >= 1.2 * i.imageWidth && i.imageHeight >= 500)))
     .sort((a, b) => (b.imageHeight ?? 0) - (a.imageHeight ?? 0))
     .slice(0, 10);
