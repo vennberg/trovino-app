@@ -26,72 +26,63 @@
 .tc-week .fut i { background: transparent; box-shadow: inset 0 0 0 2px var(--s-high); }
 .tc-goal { padding: 14px 16px; border-radius: 20px; }
 
-/* ---- Jornada: uma tela, uma ação principal ---- */
-.hm-page { gap: 12px; padding-bottom: calc(var(--safe-b) + 96px); }
-.hm-page button { appearance: none; border: 0; cursor: pointer; font: inherit; }
-.hm-page .pz-hello { padding-top: calc(var(--safe-t) + 12px); }
-.hm-page .moderation { margin: -2px 0 0; }
-.hm-bar { display: block; height: 8px; border-radius: 99px; background: var(--s-high); overflow: hidden; }
-.hm-bar i { display: block; height: 100%; border-radius: 99px; background: var(--pz-teal); transition: width 600ms var(--ease, ease); }
-
-.hm-page .hm-today { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 12px 10px 16px; border-radius: 22px; background: #fff; color: var(--ink); text-align: left; box-shadow: inset 0 0 0 1.5px #EFE7DE; }
-.hm-today > .mi { color: var(--outline); }
-.hm-streak { display: flex; align-items: center; gap: 5px; padding-right: 14px; border-right: 1.5px solid #EFE7DE; }
-.hm-streak .mi { color: #C2334F; }
-.hm-streak b { font: 800 20px/1 var(--head); }
-.hm-today small { font: 500 13.5px var(--label); color: var(--ink-2); }
-.hm-goal { flex: 1; min-width: 0; display: grid; gap: 7px; }
-.hm-goal > span:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.hm-goal b { font: 700 13.5px var(--head); white-space: nowrap; }
-
-.hm-page .hm-hero { flex: 1 0 auto; display: flex; flex-direction: column; min-height: 286px; max-height: 480px; border-radius: 32px; overflow: hidden; background: var(--pz-violet); color: #fff; }
-.hm-stage { position: relative; flex: 1; min-height: 160px; overflow: hidden; }
-.hm-char { position: absolute; right: 2px; top: 16px; height: 330px; width: auto; max-width: none; }
-.hm-txt { position: relative; width: 62%; padding: 22px 0 14px 22px; display: grid; gap: 8px; }
-.hm-txt small { font: 600 14px var(--label); color: var(--pz-yellow); }
-.hm-txt h1 { margin: 0; font: 800 30px/1.1 var(--head); letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
-.hm-txt p { margin: 0; font: 500 14.5px/1.35 var(--label); color: rgba(255, 255, 255, 0.92); }
-.hm-foot { position: relative; padding: 14px 16px 16px; background: #584EC4; display: grid; gap: 12px; }
-.hm-steps { display: flex; align-items: center; gap: 12px; padding: 0 6px; }
-.hm-steps small { flex: none; font: 600 13.5px var(--label); }
-.hm-dots { flex: 1; display: flex; gap: 5px; }
-.hm-dots i { flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.28); }
-.hm-dots i.done { background: var(--pz-yellow); }
-.hm-dots i.now { background: #fff; }
-.hm-cta { display: flex; gap: 10px; }
-.hm-page .hm-cta button { min-height: 54px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 120ms; }
-.hm-cta button:active { transform: scale(0.97); }
-.hm-page .hm-play { flex: 1; background: #fff; color: var(--ink); font: 800 18px var(--head); }
-.hm-page .hm-trail { padding: 0 18px; background: rgba(255, 255, 255, 0.16); color: #fff; font: 700 15px var(--label); }
-
-.hm-nudge { display: flex; align-items: center; gap: 10px; }
-.hm-page .hm-say { position: relative; flex: 1; min-width: 0; min-height: 84px; display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 16px; border-radius: 22px; background: var(--pz-peach); color: var(--ink); text-align: left; }
-.hm-say::before { content: ''; position: absolute; left: -5px; top: 50%; width: 14px; height: 14px; border-radius: 3px; background: inherit; transform: translateY(-50%) rotate(45deg); }
-.hm-say .grow { min-width: 0; }
-.hm-say small { display: block; font: 600 13px var(--label); color: var(--gold-ink); }
-.hm-say b { display: block; font: 700 16px/1.25 var(--head); }
-.hm-say .hm-bar { margin-top: 7px; background: #fff; }
-.hm-say .hm-bar i { background: var(--pz-orange); }
-.hm-sub { display: block; margin-top: 4px; font: 500 13px var(--label); color: var(--ink-2); }
-.hm-line { display: block; font: 500 14.5px/1.35 var(--label); }
-
-/* telas baixas (iPhone Duo, SE): mesmo conteúdo, mais compacto, para caber sem rolar */
+/* ---- Jornada: três portas ilustradas, sem rolagem ---- */
 .screen:has(> .hm-page) { container-type: size; }
+.hm-page { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 760px; margin: 0 auto; padding: calc(var(--safe-t) + 10px) 16px calc(var(--safe-b) + 92px); }
+.hm-page button { appearance: none; border: 0; cursor: pointer; font: inherit; color: var(--ink); text-align: left; }
+.hm-page .moderation { margin: -5px 0 0; line-height: 1; }
+.hm-top { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.hm-page .pz-face { width: 46px; height: 46px; }
+.hm-page .hm-chip { height: 44px; padding: 0 14px 0 11px; border-radius: 99px; background: #fff; display: flex; align-items: center; gap: 6px; font: 700 16px var(--head); white-space: nowrap; }
+.hm-chip .mi { color: #C2334F; }
+.hm-page .hm-chip.chest { background: var(--pz-yellow); }
+.hm-chip.chest .mi { color: var(--ink); }
+.hm-chip svg { transform: rotate(-90deg); }
+.hm-chip circle { fill: none; stroke: #DDEFE9; stroke-width: 4; }
+.hm-chip circle.v { stroke: var(--pz-teal); stroke-linecap: round; transition: stroke-dasharray 600ms var(--ease, ease); }
+
+.hm-doors { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1.45fr) minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hm-page .hm-door { position: relative; overflow: hidden; border-radius: 30px; padding: 0; transition: background-color 600ms, transform 140ms; }
+.hm-door:active { transform: scale(0.98); }
+.hm-door.big { grid-column: 1 / -1; }
+.hm-scene { position: absolute; left: 0; right: 0; bottom: 0; top: 46px; }
+.hm-scene > span { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 4 / 3; transform: translateX(var(--x, -50%)); background-size: 100% 100%;
+  -webkit-mask: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+.hm-scene img { display: block; width: 100%; height: 100%; }
+.hm-txt { position: absolute; z-index: 1; left: 18px; right: 14px; top: 16px; display: grid; gap: 3px; }
+.hm-txt b { font: 800 23px/1.05 var(--head); letter-spacing: -0.02em; }
+.hm-txt small { font: 500 14px/1.25 var(--label); color: rgba(30, 26, 29, 0.74); }
+.hm-door.big .hm-scene { top: 70px; }
+.hm-door.big .hm-txt { left: 20px; right: 20px; top: 18px; gap: 5px; }
+.hm-door.big .hm-txt b { font-size: 31px; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
+.hm-play { position: absolute; z-index: 1; left: 14px; bottom: 14px; height: 52px; padding: 0 22px 0 16px; border-radius: 99px; display: flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; font: 800 17px var(--head); }
+
+/* Caderno da Escola: uma linha, com o guia do dia */
+.hm-book { flex: none; height: 72px; margin-top: -2px; padding-right: 12px; border-radius: 24px; overflow: hidden; display: flex; align-items: center; gap: 8px; }
+.hm-page .hm-book-go { flex: 1; min-width: 0; height: 100%; padding: 0; background: none; display: flex; align-items: center; gap: 10px; }
+.hm-book img { flex: none; width: 92px; height: 100%; object-fit: cover; -webkit-mask: linear-gradient(90deg, #000 78%, transparent); mask: linear-gradient(90deg, #000 78%, transparent); }
+.hm-book .grow { min-width: 0; display: grid; gap: 2px; }
+.hm-book b { font: 800 18px/1.15 var(--head); letter-spacing: -0.015em; white-space: nowrap; }
+.hm-book small { font: 500 13.5px/1.25 var(--label); color: rgba(30, 26, 29, 0.74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-page .hm-read { flex: none; height: 44px; padding: 0 18px; border-radius: 99px; background: #fff; font: 800 15px var(--head); }
+.hm-book button:active { opacity: 0.7; }
+
+/* telas baixas (iPhone Duo, SE): texto à esquerda e cena à direita na porta grande */
 @container (max-height: 720px) {
   .hm-page { gap: 10px; }
-  .hm-page .pz-hello { padding-top: calc(var(--safe-t) + 8px); }
-  .hm-page .pz-face { width: 44px; height: 44px; }
-  .hm-page .hm-today { min-height: 52px; padding-top: 7px; padding-bottom: 7px; }
-  .hm-page .hm-hero { min-height: 232px; }
-  .hm-stage { min-height: 128px; }
-  .hm-char { top: 12px; height: 290px; }
-  .hm-txt { width: 66%; padding: 16px 0 10px 20px; gap: 5px; }
-  .hm-txt h1 { font-size: 25px; }
-  .hm-foot { padding: 11px 14px 12px; gap: 9px; }
-  .hm-page .hm-cta button { min-height: 48px; }
-  .hm-page .hm-say { min-height: 72px; padding-top: 9px; padding-bottom: 9px; }
-  .hm-say .hm-bar { margin-top: 5px; }
-  .hm-sub { margin-top: 3px; }
+  .hm-book { height: 56px; margin-top: 0; padding-right: 7px; border-radius: 20px; }
+  .hm-book img { width: 70px; }
+  .hm-book b { font-size: 16.5px; }
+  .hm-doors { gap: 10px; grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .hm-door.big .hm-txt { right: 50%; }
+  .hm-door.big .hm-txt small { white-space: nowrap; }
+  .hm-door.big .hm-txt b { font-size: 27px; }
+  .hm-door.big .hm-scene { top: 8%; }
+  .hm-door.big .hm-scene > span { left: auto; right: -3%; transform: none; }
+  .hm-door:not(.big) .hm-txt { top: 13px; }
+  .hm-door:not(.big) .hm-txt small { display: none; }
+  .hm-door:not(.big) .hm-scene { top: 22px; }
 }
 
 /* ---- começo: nível e meta diária ---- */

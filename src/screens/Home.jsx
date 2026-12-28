@@ -1,15 +1,13 @@
-import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import { FLAG, countryBySlug, game, img, unitsOf } from '../game/content.js';
-import { goalOf, lessonDone, levelProgress, nextLesson, streakNow, titleName, titleOf, xpToday } from '../game/rules.js';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { SCHOOL, countryBySlug, img } from '../game/content.js';
+import { daysBetween, goalOf, levelProgress, nextLesson, streakNow, titleName, titleOf, today, xpToday } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
-import { EASE, Img, buzz, sfx } from '../ui/kit.jsx';
-import { chestsWaiting, leftText, rollQuests } from '../game/missions.js';
-import Crate from '../ui/Crate.jsx';
-import Mascot, { warmMascots } from '../mascots/Mascot.jsx';
-import { CAST, IDS, lineFor, pick } from '../mascots/cast.js';
+import { EASE, Img, sfx } from '../ui/kit.jsx';
+import { GUIAS } from '../data/guias.js';
+import { chestsWaiting } from '../game/missions.js';
 
 export const faceOf = s => { const t = titleOf(s.xp); return img.face(t.stage === 6 ? s.profile.gala || s.profile.g : s.profile.g, t.stage); };
 
@@ -51,108 +49,99 @@ export function Greeting({ nav, line }) {
   );
 }
 
-const rise = i => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.45, delay: 0.05 + i * 0.06, ease: EASE } });
-
-/* Sugestão do dia: um mascote fala UMA coisa por vez, a mais importante agora.
-   Ordem: baú pronto, missão em andamento, erros para revisar, tudo feito. */
-const nudgeOf = s => {
-  const { q } = rollQuests(s);
-  const waiting = chestsWaiting(s);
-  const quest = q.list.find(x => (q.prog[x.id] || 0) < x.goal);
-  if (waiting) return { to: 'missoes', kicker: 'Baú pronto', title: waiting === 1 ? 'Você tem 1 baú para abrir' : `Você tem ${waiting} baús para abrir`, crate: 'epic', open: true, mood: 'happy' };
-  if (quest) { const v = q.prog[quest.id] || 0; return { to: 'missoes', kicker: 'Missão do dia', title: quest.title, sub: `${leftText(quest, v)} pro baú`, pct: Math.min(1, v / quest.goal), crate: quest.tier }; }
-  if (s.wrong.length) return { to: 'caderno', kicker: 'Revisão', title: s.wrong.length === 1 ? '1 pergunta para revisar' : `${s.wrong.length} perguntas para revisar`, sub: 'Está no seu caderno' };
-  return { to: 'missoes', kicker: 'Missões do dia', title: 'Tudo feito por hoje!', sub: 'Amanhã tem mais', mood: 'happy' };
+/* As três portas da Jornada. Cada uma alterna cenas animadas (public/img/cenas, WebP em laço, feitas por scripts/cenas.py);
+   o primeiro quadro (-0) serve de espera e de versão sem movimento.
+   bg: cor da borda da cena, para o cartão continuar o cenário. x: foco horizontal do corte. */
+const SCENES = {
+  aprender: [
+    { id: 'provar', bg: '#FBD5B7' }, { id: 'cor', bg: '#C4E4CD' }, { id: 'churrasco', bg: '#F5D1B3' },
+    { id: 'fermentacao', bg: '#F3C9D0' }, { id: 'estrutura', bg: '#EFC9CF' }
+  ],
+  adega: [{ id: 'guardar', bg: '#F6E9C7', x: 50 }, { id: 'madeira', bg: '#F5D5B6', x: 50 }, { id: 'temperatura', bg: '#CCD3FC', x: 49 }, { id: 'finomesa', bg: '#F3E5BD', x: 42 }],
+  rotulo: [{ id: 'rotulo', bg: '#FADAA5', x: 50 }, { id: 'uvas', bg: '#C6E6D7', x: 42 }, { id: 'defeitos', bg: '#D4C9E9', x: 50 }, { id: 'abrir', bg: '#FAECCD', x: 48 }]
 };
+const ORDER = Object.keys(SCENES);
+const STILL = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TURN = 5000; // uma porta troca de cena por vez; cada cena fica 3 voltas (15 s)
+let turn = Math.floor(Math.random() * 20) * ORDER.length; // segue de onde parou ao voltar para a aba
 
-function Nudge({ nav }) {
-  const s = useGame();
-  const n = nudgeOf(s);
-  const [id] = useState(() => pick(IDS));
-  const [act, setAct] = useState(null); // toque no mascote: { mood, line }
-  const [beat, setBeat] = useState(0);
-  const timer = useRef(0);
-  useEffect(() => { warmMascots(); return () => clearTimeout(timer.current); }, []);
-  const poke = () => {
-    sfx('pop'); buzz(8);
-    setAct({ mood: 'happy', line: lineFor('poke', id) }); setBeat(b => b + 1);
-    clearTimeout(timer.current); timer.current = setTimeout(() => setAct(null), 3400);
-  };
+function useTurn() {
+  const [n, setN] = useState(turn);
+  useEffect(() => {
+    if (STILL) return;
+    const t = setInterval(() => { if (!document.hidden) setN(turn += 1); }, TURN);
+    return () => clearInterval(t);
+  }, []);
+  return n;
+}
+
+const still = id => `img/cenas/${id}-0.webp`;
+const clip = id => (STILL ? still(id) : `img/cenas/${id}.webp`);
+
+function Door({ name, n, className = '', label, onClick, children }) {
+  const list = SCENES[name], k = ORDER.indexOf(name);
+  const at = Math.floor((n + ORDER.length - 1 - k) / ORDER.length);
+  const sc = list[at % list.length], after = list[(at + 1) % list.length];
+  // a próxima cena baixa antes da troca
+  useEffect(() => { const i = new Image(); i.src = clip(after.id); }, [after.id]);
   return (
-    <motion.div className="hm-nudge" {...rise(2)}>
-      <Mascot id={id} mood={act?.mood || n.mood || 'idle'} beat={beat} size={76} onClick={poke} />
-      <button className="hm-say" onClick={e => { sfx('tap'); nav.push(n.to, {}, { kind: 'iris', event: e }); }}>
-        {act ? <span className="grow"><small>{CAST[id].name}</small><span className="hm-line">{act.line}</span></span> : (
-          <span className="grow">
-            <small>{n.kicker}</small>
-            <b>{n.title}</b>
-            {n.pct != null && <span className="hm-bar"><i style={{ width: `${n.pct * 100}%` }} /></span>}
-            {n.sub && <span className="hm-sub">{n.sub}</span>}
-          </span>
-        )}
-        {n.crate && !act ? <Crate rarity={n.crate} size={50} open={n.open} /> : <I.chevron size={22} />}
-      </button>
-    </motion.div>
+    <button className={`hm-door ${className}`} style={{ background: sc.bg }} onClick={onClick} aria-label={label}>
+      <AnimatePresence initial={false}>
+        <motion.span key={sc.id} className="hm-scene" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
+          <span style={{ '--x': `-${sc.x ?? 41}%`, backgroundImage: `url(${still(sc.id)})` }}><img src={clip(sc.id)} alt="" draggable={false} /></span>
+        </motion.span>
+      </AnimatePresence>
+      {children}
+    </button>
   );
 }
 
-/* Jornada: uma tela sem rolagem com uma ação principal (a próxima lição), o dia de hoje em uma
-   linha e uma sugestão. Números detalhados ficam no Progresso; o scanner, na câmera da barra. */
+/* Jornada: três portas ilustradas (aprender, adega, rótulo), sem rolagem. Os números do dia ficam
+   em duas pastilhas no topo; o baú só aparece quando há um para abrir. Embaixo, o Caderno
+   (tudo que a Escola ensina), com o guia ilustrado do dia a um toque. */
 export default function Home({ nav }) {
   const s = useGame();
+  const n = useTurn();
   const next = nextLesson(s);
-  const unit = next?.unit || game.units[game.units.length - 1];
-  const co = countryBySlug[unit.country], us = unitsOf(unit.country), ui = us.indexOf(unit);
-  const streak = streakNow(s);
-  const goal = goalOf(s), got = xpToday(s), goalPct = Math.min(1, got / goal.xp);
-  const title = titleOf(s.xp);
+  const streak = streakNow(s), waiting = chestsWaiting(s);
+  const goal = goalOf(s), got = xpToday(s), pct = Math.min(1, got / goal.xp);
+  const bottles = Object.values(s.cellar || {}).reduce((sum, b) => sum + (b.qty || 0), 0);
+  const tip = GUIAS[daysBetween('2026-01-01', today()) % GUIAS.length]; // um guia por dia, em rodízio
   const play = () => { if (!next) return nav.setTab('trilha'); sfx('tap'); nav.push('lesson', { lessonId: next.lesson.id }, { kind: 'pour' }); };
+  const open = to => e => { sfx('tap'); nav.push(to, {}, { kind: 'iris', event: e }); };
+  const kicker = next ? `${next.unit.country === SCHOOL ? 'Escola do Vinho' : countryBySlug[next.unit.country].name} · lição ${next.index + 1} de ${next.unit.lessons.length}` : 'Você terminou todas as lições';
 
   return (
-    <div className="scroll pad-dock pz-page hm-page">
-      <header className="pz-hello">
+    <div className="hm-page">
+      <header className="hm-top">
         <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Img src={faceOf(s)} alt="" /></button>
-        <div className="grow" style={{ minWidth: 0 }}>
-          <b className="ell">Olá, {s.profile.name || 'viajante'}</b>
-          <span>Nível {levelProgress(s.xp).level} · {titleName(s.xp, s.profile.g)}</span>
-        </div>
+        <span className="grow" />
+        {waiting > 0 && <button className="hm-chip chest" onClick={open('missoes')} aria-label={`${waiting} ${waiting === 1 ? 'baú' : 'baús'} para abrir`}><I.chest size={21} />{waiting}</button>}
+        <button className="hm-chip" onClick={open('progresso')} aria-label={`Taça cheia: ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}. Ver progresso`}><I.wine size={21} fill={streak > 0} />{streak}</button>
+        <button className="hm-chip" onClick={open('progresso')} aria-label={`Meta de hoje: ${got} de ${goal.xp} XP. Ver progresso`}>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" /><circle className="v" cx="11" cy="11" r="8.5" pathLength="1" strokeDasharray={`${pct} 1`} style={pct ? null : { opacity: 0 }} /></svg>
+          {pct >= 1 ? 'Meta feita' : `${got}/${goal.xp}`}
+        </button>
       </header>
-
-      <motion.button className="hm-today" onClick={e => { sfx('tap'); nav.push('progresso', {}, { kind: 'iris', event: e }); }} {...rise(0)}
-        aria-label={`Taça cheia: ${streak} ${streak === 1 ? 'dia' : 'dias'}. Meta de hoje: ${got} de ${goal.xp} XP. Ver progresso`}>
-        <span className="hm-streak"><I.wine size={22} fill={streak > 0} /><b className="num">{streak}</b><small>{streak === 1 ? 'dia' : 'dias'}</small></span>
-        <span className="hm-goal">
-          <span><small>{goalPct >= 1 ? 'Meta de hoje batida!' : 'Meta de hoje'}</small><b className="num">{got}/{goal.xp} XP</b></span>
-          <span className="hm-bar"><i style={{ width: `${goalPct * 100}%` }} /></span>
-        </span>
-        <I.chevron size={20} />
-      </motion.button>
-
-      <motion.section className="hm-hero" {...rise(1)}>
-        <div className="hm-stage">
-          <span className="pz-hero-art" aria-hidden="true"><i /><i /></span>
-          <Img className="hm-char" src={img.char(title.stage === 6 ? s.profile.gala || s.profile.g : s.profile.g, title.stage)} alt="" />
-          <div className="hm-txt">
-            <small>{FLAG[unit.country]} {co.name}</small>
-            <h1>{next ? next.lesson.title : 'Tudo concluído!'}</h1>
-            <p>Unidade {ui + 1} · {unit.title}</p>
-          </div>
-        </div>
-        <div className="hm-foot">
-          {next && (
-            <div className="hm-steps">
-              <span className="hm-dots" aria-hidden="true">{unit.lessons.map(l => <i key={l.id} className={lessonDone(s, l.id) ? 'done' : l.id === next.lesson.id ? 'now' : ''} />)}</span>
-              <small>Lição {next.index + 1} de {unit.lessons.length}</small>
-            </div>
-          )}
-          <div className="hm-cta">
-            <button className="hm-play" onClick={play}>{next ? <><I.play size={24} /> {s.stats.total ? 'Continuar' : 'Começar'}</> : 'Rever a trilha'}</button>
-            {next && <button className="hm-trail" onClick={() => { sfx('tap'); nav.setTab('trilha'); }} aria-label="Ver trilha"><I.route size={20} /> Trilha</button>}
-          </div>
-        </div>
-      </motion.section>
-
-      <Nudge nav={nav} />
+      <motion.div className="hm-doors" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+        <Door name="aprender" n={n} className="big" onClick={play} label={next ? `${s.stats.total ? 'Continuar' : 'Começar'}: ${next.lesson.title}. ${kicker}` : 'Ver a trilha'}>
+          <span className="hm-txt"><small>{kicker}</small><b>{next ? next.lesson.title : 'Rever a trilha'}</b></span>
+          <span className="hm-play"><I.play size={24} />{next ? (s.stats.total ? 'Continuar' : 'Começar') : 'Abrir'}</span>
+        </Door>
+        <Door name="adega" n={n} onClick={() => { sfx('tap'); nav.setTab('adega'); }} label="Abrir a Adega">
+          <span className="hm-txt"><b>Adega</b><small>{bottles ? `${bottles} ${bottles === 1 ? 'garrafa' : 'garrafas'}` : 'Guarde seus vinhos'}</small></span>
+        </Door>
+        <Door name="rotulo" n={n} onClick={open('scan')} label="Ler um rótulo com a câmera">
+          <span className="hm-txt"><b>Rótulo</b><small>Descubra um vinho</small></span>
+        </Door>
+      </motion.div>
+      <div className="hm-book" style={{ background: tip.cor }}>
+        <button className="hm-book-go" onClick={open('caderno')} aria-label="Abrir o Caderno da Escola: guias, uvas e regiões">
+          <Img src={img.guia(tip.id, true)} alt="" />
+          <span className="grow"><b>Caderno da Escola</b><small>Hoje: {tip.title}</small></span>
+        </button>
+        <button className="hm-read" onClick={e => { sfx('tap'); nav.push('guia', { id: tip.id }, { kind: 'iris', event: e }); }} aria-label={`Ler o guia do dia: ${tip.title}`}>Ler</button>
+      </div>
       <p className="moderation">Aprecie com moderação</p>
     </div>
   );
