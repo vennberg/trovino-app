@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
+import { usePersona } from '../avatar/persona.jsx';
 import Slide from '../components/Slide';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ClickSpark from '../bits/ClickSpark.jsx';
-import { TYPE_PT, exerciseIndex, img, lessonIndex } from '../game/content.js';
+import { TYPE_PT, exerciseIndex, lessonIndex } from '../game/content.js';
 import { titleOf, xpPerHit } from '../game/rules.js';
 import { actions, getState } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
@@ -35,10 +36,8 @@ export default function Lesson({ nav, lessonId, review }) {
   const started = useRef(Date.now());
   const host = useMemo(() => hostOf(review ? null : info?.lesson, review ? { code: 'review' } : info?.unit), [lessonId, review]);
   const introLine = useMemo(() => lineOf(host, 'intro', review ? null : info?.lesson), [host]);
-  const face = useMemo(() => {
-    const s = getState(), t = titleOf(s.xp), g = s.profile?.g || 'm';
-    return img.face(t.stage === 6 ? s.profile?.gala || g : g, t.stage);
-  }, []);
+  const me = useMemo(() => getState(), []);
+  const face = usePersona(me.profile || { g: 'm' }, titleOf(me.xp).stage, 'rosto');
 
   const [queue, setQueue] = useState(() => base.map(ex => ({ ex, key: ex.id + '-0', retry: false })));
   const [at, setAt] = useState(0);

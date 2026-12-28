@@ -1,17 +1,16 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { img } from '../game/content.js';
 import { cachedLeague, cachedRanking, loadLeague, loadRanking, syncLeague } from '../game/ranking.js';
-import { LEAGUES, leagueZones, monthStart, titleOf, weekStart, xpSince } from '../game/rules.js';
+import { LEAGUES, leagueZones, monthStart, weekStart, xpSince } from '../game/rules.js';
 import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
-import { EASE, Img, sfx } from '../ui/kit.jsx';
-import { Greeting, faceOf } from './Home.jsx';
+import { EASE, sfx } from '../ui/kit.jsx';
+import { Face } from '../avatar/persona.jsx';
+import { Greeting } from './Home.jsx';
 
 const fmt = n => (n || 0).toLocaleString('pt-BR');
 const PERIODS = [['week', 'Liga'], ['month', 'Mês'], ['all', 'Geral']];
 const PILL = ['#F7A8B8', '#A9A3F2', '#F4A340'];
-const faceFor = r => img.face(r.g === 'f' ? 'f' : 'm', titleOf(r.total || 0).stage);
 
 export default function Ranking({ nav }) {
   const s = useGame();
@@ -74,7 +73,7 @@ export default function Ranking({ nav }) {
 
       <motion.div className="pz-me" key={period} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
         <div className="grow"><small>Sua posição</small><b className="num">{myPos}º</b><span>{fmt(mine)} XP {period === 'week' ? 'nesta semana' : period === 'month' ? 'neste mês' : 'no total'}</span></div>
-        <Img className="pz-me-char" src={faceOf(s)} alt="" />
+        <Face className="pz-me-char" who={s.profile} xp={s.xp} />
       </motion.div>
 
       <AnimatePresence mode="wait">
@@ -83,7 +82,7 @@ export default function Ranking({ nav }) {
             <motion.div key={i} className={'pz-pillrow' + (r.is_me ? ' me' : '')} style={{ background: PILL[i], width: `${100 - i * 9}%` }}
               initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.5, delay: 0.08 * i, ease: EASE }}>
               <span className="pos num">{i + 1}</span>
-              <Img className="face" src={r.is_me ? faceOf(s) : faceFor(r)} alt="" />
+              <Face className="face" who={r.is_me ? s.profile : r} xp={r.is_me ? s.xp : r.total || 0} />
               <b className="ell">{r.is_me ? 'Você' : r.name}</b>
               <span className="pts num">{fmt(r.pts)}</span>
             </motion.div>
@@ -93,7 +92,7 @@ export default function Ranking({ nav }) {
               {rest.map((r, i) => (
                 <div key={i} className={'pz-li' + (r.is_me ? ' me' : '') + (zoneOf(i + 4) ? ' z-' + zoneOf(i + 4) : '') + (zones.up && i + 4 === zones.up + 1 ? ' cut-up' : '') + (zones.down && i + 4 === rows.length - zones.down + 1 ? ' cut-down' : '')}>
                   <span className="pos num">{i + 4}</span>
-                  <Img className="face" src={r.is_me ? faceOf(s) : faceFor(r)} alt="" />
+                  <Face className="face" who={r.is_me ? s.profile : r} xp={r.is_me ? s.xp : r.total || 0} />
                   <b className="ell grow">{r.is_me ? 'Você' : r.name}</b>
                   <span className="num">{fmt(r.pts)} XP</span>
                 </div>

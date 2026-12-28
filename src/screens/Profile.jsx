@@ -1,16 +1,18 @@
 import { motion } from 'motion/react';
 import Slide from '../components/Slide';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { isAdmin } from '../game/wine.js';
 import Counter from '../bits/Counter.jsx';
 import { PREVIEW, currentUser, isGuest, linkWith, linkedProviders, providerLabel, takeAuthError, takeLinking, unlinkProvider } from '../game/auth.js';
 import { ProviderLogo } from '../ui/providers.jsx';
-import { game, img } from '../game/content.js';
+import { ESPECIAIS, certo, padraoDe, presa, valida } from '../avatar/catalogo.js';
+import { Corpo, Face } from '../avatar/persona.jsx';
+import { game } from '../game/content.js';
 import { TITLES, levelProgress, markEarned, titleOf, totals } from '../game/rules.js';
-import { actions, useGame } from '../game/store.js';
+import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { storeAvailable, usePremium } from '../game/premium.js';
-import { EASE, Img, Sheet, Tube, isMuted, setMuted, sfx, useToast } from '../ui/kit.jsx';
+import { EASE, Sheet, Tube, isMuted, setMuted, sfx, useToast } from '../ui/kit.jsx';
 import { TabBar } from './Home.jsx';
 import { useLegal } from './Legal.jsx';
 import { CONTACT_EMAIL, aiConsent, deleteAccount, forgetLocal, mailto, reminder, setAiConsent, setReminder, syncReminder } from '../game/compliance.js';
@@ -19,14 +21,12 @@ import { isNative, notifyRequest, openExternal } from '../game/native.js';
 const HOURS = [[9, 'Manhã · 9h'], [12, 'Almoço · 12h'], [19, 'Noite · 19h'], [21, 'Antes de dormir · 21h']];
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-const OUTFIT = ['Mochila, boné e caderno de campo.', 'Camisa de linho e bolsa transversal.', 'Blazer casual e lenço de seda.', 'Colete, gravata e tastevin no peito.', 'Terno escuro e avental de sommelier.', 'Traje de gala com broche dourado.'];
 
 export default function Profile({ nav }) {
   const s = useGame();
   const prem = usePremium();
   const g = s.profile.g, t = titleOf(s.xp), lv = levelProgress(s.xp), tot = totals(s);
   const [mute, setMute] = useState(isMuted());
-  const [edit, setEdit] = useState(false);
   const [out, setOut] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [ai, setAi] = useState(aiConsent());
@@ -73,7 +73,8 @@ export default function Profile({ nav }) {
     catch (e) { toast({ kicker: 'Desvincular', text: e.message }); sfx('no'); }
     setLinking(null);
   };
-  const gala = s.profile.gala || g;
+  const meu = useMemo(() => valida(s.profile.avatar), [s.profile.avatar]);
+  const abreAvatar = (event, provar) => { sfx('tap'); nav.push('avatar', { provar }, { kind: 'iris', event }); };
   const acc = s.stats.total ? Math.round((100 * s.stats.correct) / s.stats.total) : 0;
   const user = currentUser();
   const visas = game.marks.filter(m => markEarned(s, m)).length;
@@ -87,7 +88,7 @@ export default function Profile({ nav }) {
           <motion.div className="card flat pf-head" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}>
             <span className="pf-diamond" />
             <div className="row" style={{ gap: 14 }}>
-              <span className="pf-avatar"><Img src={img.face(t.stage === 6 ? gala : g, t.stage)} alt="" /><i>Nív. <Counter value={lv.level} fontSize={11} fontWeight={700} /></i></span>
+              <span className="pf-avatar"><Face who={s.profile} xp={s.xp} /><i>Nív. <Counter value={lv.level} fontSize={11} fontWeight={700} /></i></span>
               <div className="grow">
                 <span className="eyebrow row" style={{ gap: 4 }}><I.seal size={15} /> {t.title[g]} · Grau {ROMAN[t.index]}</span>
                 <b className="h1" style={{ display: 'block' }}>{s.profile.name}</b>
@@ -108,22 +109,29 @@ export default function Profile({ nav }) {
         </section>
 
         <section style={{ marginTop: 24 }}>
-          <div className="gut sechead"><span className="row" style={{ gap: 8 }}><I.styler size={20} style={{ color: 'var(--gold)' }} /><h2 className="h2">Guarda-roupa da expedição</h2></span><span className="chip gold">{t.stage} / 6 ativos</span></div>
-          <p className="gut small muted" style={{ marginTop: -4, marginBottom: 12 }}>Sua vestimenta evolui conforme você domina novos terroirs pelo mundo.</p>
+          <div className="gut">
+            <div className="av-card">
+              <Corpo who={{ g, avatar: meu || padraoDe(g) }} />
+              <div>
+                <h3>{meu ? 'Seu avatar' : 'Monte seu avatar'}</h3>
+                <p>{meu ? 'É assim que você aparece no app e na liga.' : 'Escolha rosto, corpo, cabelo e roupas do seu jeito.'}</p>
+                <button className="btn" onClick={e => abreAvatar(e)}>{meu ? 'Editar' : 'Montar'}</button>
+              </div>
+            </div>
+          </div>
+          <div className="gut sechead" style={{ marginTop: 22 }}><h2 className="h2">Peças especiais</h2><span className="chip gold">{ESPECIAIS.filter(o => !presa(o, s)).length} de {ESPECIAIS.length}</span></div>
           <div className="rail">
-            {TITLES.map((ti, i) => {
-              const got = i <= t.index, here = i === t.index;
+            {ESPECIAIS.map(o => {
+              const cad = presa(o, s);
               return (
-                <div key={i} className={'card white outfit' + (got ? ' got' : '') + (here ? ' here' : '')}>
-                  <span className="charframe"><Img src={img.char(i === 5 ? gala : g, i + 1)} alt="" />{here && <span className="chip wine figtag top">Em uso</span>}{!got && <span className="outfit-lock"><I.lock size={22} /><b className="label num">{ti.xp.toLocaleString('pt-BR')} XP</b></span>}</span>
-                  <b className="row" style={{ gap: 4 }}>{got && <I.checkc size={16} fill={false} style={{ color: 'var(--olive)' }} />}{ROMAN[i]}. {ti[g]}</b>
-                  <span className="small muted">{OUTFIT[i]}</span>
-                  <span className="outfit-foot">{here ? `Título ${i + 1} · atual` : got ? 'Conquistado' : `Título ${i + 1}`}</span>
-                </div>
+                <button key={o.v} className={'av-esp' + (cad ? ' presa' : '')} onClick={e => abreAvatar(e, { k: o.k, v: o.v })}>
+                  <span className="foto"><Corpo who={{ g, avatar: certo({ ...(meu || padraoDe(g)), [o.k]: o.v }) }} modo={o.k === 'chapeu' ? 'rosto' : 'busto'} />{cad && <i className="av-cad"><I.lock size={17} /></i>}</span>
+                  <b>{o.l}</b>
+                  <small>{!cad ? 'No seu guarda-roupa' : o.trava.titulo ? `${TITLES[o.trava.titulo - 1].xp.toLocaleString('pt-BR')} XP · ${TITLES[o.trava.titulo - 1][g]}` : `Baú ${o.trava.bau === 'rare' ? 'raro' : 'épico'} das missões`}</small>
+                </button>
               );
             })}
           </div>
-          <div className="gut" style={{ marginTop: 12 }}><button className="btn tonal" onClick={() => { setEdit(true); sfx('tap'); }}><I.swap /> Trocar personagem</button></div>
         </section>
 
         <section className="gut" style={{ marginTop: 26 }}>
@@ -188,31 +196,6 @@ export default function Profile({ nav }) {
         </section>
         <p className="moderation"><I.shield size={14} style={{ verticalAlign: -2 }} /> Consumo consciente<br />Aprecie com moderação. Conteúdo educacional exclusivo para maiores de 18 anos.</p>
       </div>
-
-      <Sheet open={edit} onClose={() => setEdit(false)}>
-        <div className="t-reveal">
-          <h2 className="h1">Seu personagem</h2>
-          <p className="body" style={{ marginTop: 6 }}>O progresso continua o mesmo.</p>
-          <div className="chars" style={{ marginTop: 16 }}>
-            {['m', 'f'].map(k => (
-              <button key={k} className={'charpick card white' + (g === k ? ' on' : '')} onClick={() => { actions.setProfile({ g: k, gala: k }); sfx('ok'); }}>
-                <span className="charframe"><Img src={img.char(k, Math.min(t.stage, 5))} alt="" />{g === k && <span className="pickmark"><I.check size={18} /></span>}</span>
-                <b className="h2">{TITLES[t.index][k]}</b>
-              </button>
-            ))}
-          </div>
-          {t.stage === 6 && (
-            <>
-              <div className="eyebrow" style={{ marginTop: 18 }}>Traje de gala</div>
-              <div className="row" style={{ marginTop: 10 }}>
-                <button className={'btn sm ' + (gala === 'm' ? '' : 'tonal')} style={{ flex: 1 }} onClick={() => actions.setProfile({ gala: 'm' })}>Smoking</button>
-                <button className={'btn sm ' + (gala === 'f' ? '' : 'tonal')} style={{ flex: 1 }} onClick={() => actions.setProfile({ gala: 'f' })}>Vestido</button>
-              </div>
-            </>
-          )}
-          <button className="btn" style={{ marginTop: 20 }} onClick={() => setEdit(false)}>Pronto</button>
-        </div>
-      </Sheet>
 
       <Sheet open={del} onClose={() => setDel(false)}>
         <div className="t-reveal">

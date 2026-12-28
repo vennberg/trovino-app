@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { FLAG, aromaBySlug, countryBySlug, game, img, nameOf, regionBySlug } from '../game/content.js';
-import { countryUnlocked } from '../game/rules.js';
+import { countryUnlocked, titleOf } from '../game/rules.js';
 import { PAIR_TINT, pairIcon } from '../game/pairing.js';
 import { addComment, blockAuthor, cachedComments, loadComments, removeComment, reportComment } from '../game/comments.js';
 import { aiConsent, setAiConsent } from '../game/compliance.js';
@@ -13,6 +13,7 @@ import { premiumActive, scansLeft, storeAvailable, usePremium } from '../game/pr
 import { share as nativeShare } from '../game/native.js';
 import { wineCard, wineText } from '../game/sharecard.js';
 import { amazonSearch, knownProductPhoto, matchesFor, offersFor, productPhoto, thumbOf, uploadScanPhoto, webProductPhoto, winePhoto } from '../game/wine.js';
+import { usePersona } from '../avatar/persona.jsx';
 import { I } from '../ui/icons.jsx';
 import { BarricaFacts, InCellar, KeepSheet } from './CellarKit.jsx';
 import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx, useToast } from '../ui/kit.jsx';
@@ -305,6 +306,8 @@ function Comments({ wine, rating, me }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [flag, setFlag] = useState(null);
+  const s = useGame();
+  const meuRosto = usePersona(s.profile, titleOf(s.xp).stage, 'rosto');
   const reload = () => loadComments(key).then(setSt);
   useEffect(() => { reload(); }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = async () => {
@@ -323,7 +326,7 @@ function Comments({ wine, rating, me }) {
     rating: c.rating || 0,
     name: c.is_me ? `${c.name} (você)` : c.name,
     role: c.is_me ? null : 'Explorador Trovino',
-    avatar: img.face(c.g === 'f' ? 'f' : 'm', 1),
+    avatar: c.is_me ? meuRosto : img.face(c.g === 'f' ? 'f' : 'm', 1),
     quote: c.body,
     action: c.is_me
       ? <button type="button" className="wc-del" onClick={() => del(c.id)} aria-label="Apagar meu comentário"><I.close size={16} /></button>

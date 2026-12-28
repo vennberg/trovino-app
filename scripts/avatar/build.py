@@ -1,10 +1,12 @@
-# gera os recortes do editor: /home/user/ed/p/*.webp e manifesto pecas.json
+# gera os recortes do avatar: public/img/avatar/*.webp e o manifesto src/avatar/pecas.json.
+# Rode na pasta com as imagens pintadas em cor-chave (ver plan.py e names.json).
 # unidade das caixas: tela de 768x1360. Roupa em 1x, cabeça e corpo em 1,5x.
 import numpy as np, json, sys
 from PIL import Image
 from scipy import ndimage as nd
 from multiprocessing import Pool
-OUT='/home/user/ed/p/'
+import os
+REPO=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..')); OUT=REPO+'/public/img/avatar/'; PECAS=REPO+'/src/avatar/pecas.json'
 def load(n,k): return np.asarray(Image.open(n+'.png').convert('RGB').resize((int(768*k),int(1360*k)),Image.LANCZOS)).astype(np.float32)
 def fundo(a):
     """alfa 1 = pessoa, 0 = papel branco"""
@@ -141,8 +143,8 @@ if __name__=='__main__':
     N=json.load(open('names.json'))+['m1-camisa','m1-calca','m2-camisa','m2-calca','hm-curto','hf-ondulado','f2-vestido','xm-barba']
     T=[('corpo',s) for s in('m0','m1','m2','f0','f1','f2')]+[('roupa' if n[0] in'mf' else 'rosto' if n[0]=='r' else 'cabeca',n) for n in N]
     if len(sys.argv)>1: T=[t for t in T if t[1].startswith(tuple(sys.argv[1:]))]
-    try: R=json.load(open('pecas.json'))
+    try: R=json.load(open(PECAS))
     except Exception: R={}
     with Pool() as p:
         for r in p.imap_unordered(faz,T): R.update(r)
-    json.dump(R,open('pecas.json','w'),separators=(',',':'),sort_keys=True); print(len(R))
+    json.dump(R,open(PECAS,'w'),separators=(',',':'),sort_keys=True); print(len(R))

@@ -5,8 +5,10 @@ import WineGlass from '../brim/WineGlass.jsx';
 import { RARITY_PT, SCHOOL, game, img, lessonIndex, unitsOf } from '../game/content.js';
 import { BOTTLES, PASS, TITLES, bottleOf, levelProgress, nextInUnit, titleOf, totals, weekDays } from '../game/rules.js';
 import { askReview, share } from '../game/native.js';
-import { useGame } from '../game/store.js';
+import { actions, useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
+import { certo, pecaDoTitulo, valida } from '../avatar/catalogo.js';
+import { Face, usePersona } from '../avatar/persona.jsx';
 import { BOUNCE, Confetti, EASE, Img, PopNumber, Tube, buzz, sfx } from '../ui/kit.jsx';
 import Bonbon from '../components/bonbon/Bonbon.jsx';
 import { EDITION, badgeCard, markCard } from '../ui/packs.jsx';
@@ -84,11 +86,11 @@ function Score({ sum, profile }) {
       <div className="card flat rw-evo">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <div><span className="eyebrow">Evolução do explorador</span><b className="h1" style={{ display: 'block' }}>Nível <PopNumber key={lv.level} value={lv.level} /> · {t.title[g]}</b></div>
-          <span className="avatar" style={{ width: 52, height: 52 }}><Img src={img.face(t.stage === 6 ? profile.gala || g : g, t.stage)} alt="" /></span>
+          <span className="avatar" style={{ width: 52, height: 52 }}><Face who={profile} stage={t.stage} /></span>
         </div>
         <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}><span className="label num" style={{ color: 'var(--ink-2)' }}>{sum.after.xp.toLocaleString('pt-BR')} XP</span>{leveled ? <span className="chip amber t-pop"><I.sparkle /> Subiu de nível</span> : t.next && <span className="label num" style={{ color: 'var(--gold-ink)' }}>Meta: {t.next.xp.toLocaleString('pt-BR')} XP</span>}</div>
         <Tube pct={t.pct} style={{ marginTop: 8 }} />
-        {t.next && <p className="note" style={{ marginTop: 12 }}><I.styler size={20} /><span>Faltam <b>{(t.next.xp - sum.after.xp).toLocaleString('pt-BR')} XP</b> para o título <b>{t.next[g]}</b> e um figurino novo.</span></p>}
+        {t.next && <p className="note" style={{ marginTop: 12 }}><I.styler size={20} /><span>Faltam <b>{(t.next.xp - sum.after.xp).toLocaleString('pt-BR')} XP</b> para o título <b>{t.next[g]}</b>{!profile.avatar ? ' e um figurino novo' : pecaDoTitulo(t.stage + 1) ? ' e uma roupa nova para o avatar' : ''}.</span></p>}
       </div>
 
       {sum.fixed > 0 && <p className="note" style={{ marginTop: 12 }}><I.history size={20} /><span>{sum.fixed === 1 ? 'Um erro antigo foi corrigido' : `${sum.fixed} erros antigos foram corrigidos`} e saiu do seu caderno.</span></p>}
@@ -187,7 +189,13 @@ function Badges({ badges }) {
 function TitleUp({ sum, profile }) {
   const [flip, setFlip] = useState(false);
   const from = sum.before.title + 1, to = sum.after.title + 1;
-  const g = profile.g, gala = to === 6 ? profile.gala || g : g;
+  const g = profile.g;
+  // com avatar montado, o título novo veste a peça especial dele (colete, sommelier, gala); os outros títulos só celebram
+  const meu = valida(profile.avatar), peca = meu && pecaDoTitulo(to);
+  const novo = useMemo(() => (peca ? certo({ ...meu, [peca.k]: peca.v }) : profile.avatar), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [vestiu, setVestiu] = useState(false);
+  const [de] = useState(profile); // o de antes não muda quando a pessoa veste a peça
+  const antes = usePersona(de, from, 'inteiro'), depois = usePersona({ ...profile, avatar: novo }, to, 'inteiro');
   useEffect(() => {
     const t = setTimeout(() => { setFlip(true); sfx('chest'); buzz([20, 40, 80]); }, 1100);
     return () => clearTimeout(t);
@@ -195,15 +203,16 @@ function TitleUp({ sum, profile }) {
   return (
     <motion.div className="rw-step" variants={stepV} initial="initial" animate="animate" exit="exit">
       <Head chip={<><I.styler /> Guarda-roupa da expedição</>} title={<>Agora você é <em>{TITLES[to - 1][g]}</em></>} sub={TITLES[to - 1].line} />
-      <div className="card white evo">
+      <div className="card white evo" style={peca ? { height: '37dvh' } : null}>
         <span className="evo-rays" />
         <span className={'evo-flash' + (flip ? ' on' : '')} />
         <AnimatePresence mode="wait">
-          <motion.img key={flip ? 'b' : 'a'} src={img.char(flip ? gala : g, flip ? to : from)} alt="" className="evo-char"
+          <motion.img key={flip ? 'b' : 'a'} src={flip ? depois : antes} alt="" className="evo-char"
             initial={{ opacity: 0, scale: 0.85, filter: 'brightness(2.5) blur(8px)' }} animate={{ opacity: 1, scale: 1, filter: 'brightness(1) blur(0px)' }} exit={{ opacity: 0, scale: 1.08, filter: 'brightness(3) blur(10px)' }} transition={{ duration: 0.5, ease: EASE }} />
         </AnimatePresence>
-        <span className="chip line figtag">Figurino {['I', 'II', 'III', 'IV', 'V', 'VI'][(flip ? to : from) - 1]}</span>
+        {meu ? flip && peca && <span className="chip amber figtag">{peca.l} no guarda-roupa</span> : <span className="chip line figtag">Figurino {['I', 'II', 'III', 'IV', 'V', 'VI'][(flip ? to : from) - 1]}</span>}
       </div>
+      {peca && <button className="btn tonal" style={{ marginTop: 14 }} disabled={vestiu} onClick={() => { actions.setAvatar(novo); setVestiu(true); sfx('ok'); }}>{vestiu ? 'Já está no seu avatar' : `Vestir ${peca.l.toLowerCase()}`}</button>}
     </motion.div>
   );
 }
@@ -315,7 +324,7 @@ export default function Reward({ nav, summary: sum }) {
       <header className="appbar centered">
         <button className="iconbtn" onClick={() => nav.pop()} aria-label="Fechar"><I.close /></button>
         <div className="ttl"><small>Jornada Trovino</small><b>Celebração e conclusão</b></div>
-        <span className="avatar"><Img src={img.face(s.profile.g, Math.min(titleOf(s.xp).stage, 6))} alt="" /></span>
+        <span className="avatar"><Face who={s.profile} xp={s.xp} /></span>
       </header>
       <div className="scroll gut">
         <AnimatePresence mode="wait">

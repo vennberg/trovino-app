@@ -4,6 +4,8 @@ import { RARITY_PT, nameOf, wineBySlug, wineryBySlug } from '../game/content.js'
 import { nextChest } from '../game/missions.js';
 import { actions, getState, useGame } from '../game/store.js';
 import { src as mascotSrc } from '../mascots/cast.js';
+import { ESPECIAIS, certo, padraoDe, valida } from '../avatar/catalogo.js';
+import { usePersona } from '../avatar/persona.jsx';
 import Crate, { CRATE } from '../ui/Crate.jsx';
 import { I } from '../ui/icons.jsx';
 import { BOUNCE, Confetti, EASE, buzz, sfx } from '../ui/kit.jsx';
@@ -47,6 +49,20 @@ const Spark = ({ x, y, s = 1, d = 0 }) => (
 );
 const SPARKS = [['18%', '30%', 1, 0], ['78%', '26%', 0.7, 0.6], ['84%', '52%', 1.2, 1.1], ['12%', '58%', 0.6, 0.3], ['70%', '68%', 0.9, 1.5], ['30%', '72%', 0.5, 0.9]];
 const HOST = { common: 'rolha', rare: 'uva', epic: 'taca', legendary: 'barril' };
+
+/* peça do guarda-roupa que veio no baú, já vestida no avatar da pessoa */
+function Ganhou({ peca, profile, onProvar }) {
+  const [quem] = useState(() => ({ g: profile.g, avatar: certo({ ...(valida(profile.avatar) || padraoDe(profile.g)), [peca.k]: peca.v }) }));
+  const src = usePersona(quem, 1, 'rosto');
+  const o = ESPECIAIS.find(x => x.v === peca.v);
+  return (
+    <motion.div className="av-ganhou" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 0.45, ease: EASE }}>
+      <img className="rosto" src={src} alt="" />
+      <span className="grow"><b>Chapéu novo!</b><small>{o.l}, para o seu avatar</small></span>
+      <button className="btn" onClick={onProvar}>Vestir</button>
+    </motion.div>
+  );
+}
 
 /* Abrir baú em tela cheia: raridade no topo, toque para abrir, tampa abre e a carta sai.
    params.src: { kind: 'quest'|'month'|'stash', id?, tier?, title? }; sem src, abre o próximo da fila. */
@@ -118,7 +134,8 @@ export default function Chest({ nav, src: given }) {
             <motion.div initial={{ rotateY: 90, scale: 0.7, y: 40 }} animate={{ rotateY: 0, scale: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.8, ease: BOUNCE }} style={{ perspective: 900, width: '100%' }}>
               <WineCard slug={won.wine} big />
             </motion.div>
-            {w?.summary && <motion.p className="body c2-sum" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.4, ease: EASE }}>{w.summary}</motion.p>}
+            {won.peca && <Ganhou peca={won.peca} profile={s.profile} onProvar={e => { sfx('tap'); nav.replace('avatar', { provar: won.peca }, { kind: 'iris', event: e }); }} />}
+            {w?.summary && !won.peca && <motion.p className="body c2-sum" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.4, ease: EASE }}>{w.summary}</motion.p>}
             <small className="c2-count">{Object.keys(s.cards).length} {Object.keys(s.cards).length === 1 ? 'carta' : 'cartas'} na sua adega · {RARITY_PT[won.rarity]}</small>
           </motion.div>
         )}

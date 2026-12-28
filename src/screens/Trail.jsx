@@ -8,6 +8,7 @@ import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
 import { EASE, Img, Sheet, Tube, sfx, useToast } from '../ui/kit.jsx';
 
+import { usePersona } from '../avatar/persona.jsx';
 import { TabBar } from './Home.jsx';
 import GlobeAtlas, { GLOBE_TOTAL } from './GlobeAtlas.jsx';
 
@@ -28,7 +29,7 @@ export default function Trail({ nav }) {
   const visa = game.marks.find(m => m.kind === 'visa' && m.unit === unit.code);
   const earned = game.marks.filter(m => markEarned(s, m)).length;
   const waiting = chestsWaiting(s);
-  const heroStage = titleOf(s.xp).stage, heroG = heroStage === 6 ? s.profile.gala || s.profile.g : s.profile.g;
+  const hero = usePersona(s.profile, titleOf(s.xp).stage, 'inteiro');
 
   // nós da trilha: lições da unidade + baú + visto/prova
   const nodes = unit.lessons.map((l, i) => ({ k: 'lesson', l, i, done: lessonDone(s, l.id), open: lessonUnlocked(s, unit, i) }));
@@ -106,7 +107,7 @@ export default function Trail({ nav }) {
                   <motion.button key={n.l.id} className={'tnode' + (n.done ? ' done' : isNow ? ' now' : ' locked') + (boss ? ' boss' : '')} style={style} {...anim}
                     onClick={e => (n.open ? play(n.l, e) : toast({ icon: <I.lock size={18} />, text: 'Termine a lição anterior primeiro.' }))} aria-label={`${n.l.title}${n.done ? ', concluída' : isNow ? ', agora' : ', bloqueada'}`}>
                     <span className="tnode-tok">
-                      {isNow && <><i className="halo" /><span className="tnode-now">Agora</span><img className={'tnode-hero' + (OFF[i % OFF.length] < 0 ? ' right' : '')} src={img.char(heroG, heroStage)} alt="" draggable={false} /></>}
+                      {isNow && <><i className="halo" /><span className="tnode-now">Agora</span><img className={'tnode-hero' + (OFF[i % OFF.length] < 0 ? ' right' : '')} src={hero} alt="" draggable={false} /></>}
                       {n.done ? <I.checkc size={28} /> : isNow ? (boss ? <I.passport size={30} /> : <I.nav size={30} />) : <I.lock size={24} />}
                       {n.done && s.lessons[n.l.id]?.perfect && <span className="tnode-stars"><I.star size={12} /><I.star size={12} /><I.star size={12} /></span>}
                     </span>

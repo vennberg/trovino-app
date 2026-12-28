@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { game, img } from '../game/content.js';
+import { usePersona } from '../avatar/persona.jsx';
+import { game } from '../game/content.js';
 import { levelProgress, markEarned, titleOf } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
@@ -10,9 +11,9 @@ import { EASE, Tube } from '../ui/kit.jsx';
    (tela interna do iPhone Duo aberta, iPad). O personagem fica sempre em cena. */
 export default function HeroPanel() {
   const s = useGame();
+  const src = usePersona(s.profile || {}, titleOf(s.xp).stage, 'inteiro');
   if (!s.profile) return <aside className="hero-panel hero-empty" aria-hidden="true"><LogoV width={220} light /></aside>;
   const t = titleOf(s.xp), lv = levelProgress(s.xp), g = s.profile.g;
-  const who = t.stage === 6 ? s.profile.gala || g : g;
   const marks = game.marks.filter(m => markEarned(s, m)).length;
   return (
     <aside className="hero-panel">
@@ -21,7 +22,7 @@ export default function HeroPanel() {
         <LogoH height={30} light />
         <span className="chip amber"><I.seal /> Nív. {lv.level}</span>
       </div>
-      <motion.img key={who + t.stage} className="hero-char" src={img.char(who, t.stage)} alt="" draggable={false} initial={{ opacity: 0, y: 30, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: EASE }} />
+      <motion.img key={src || 'montando'} className="hero-char" src={src} alt="" draggable={false} initial={{ opacity: 0, y: 30, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: EASE }} />
       <div className="hero-card">
         <small>{t.title[g]} · título {t.stage} de 6</small>
         <b>{s.profile.name}</b>

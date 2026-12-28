@@ -36,7 +36,7 @@ export default function Passport({ nav }) {
         </header>
 
         <motion.div className="gut" style={{ marginTop: 14, perspective: 900 }} initial={{ opacity: 0, rotateX: 25, y: 20 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-          <PassportCard name={s.profile.name} g={t.stage === 6 ? s.profile.gala || g : g} stage={t.stage} title={`${titleName(s.xp, g)} · título ${t.stage} de 6`}>
+          <PassportCard name={s.profile.name} who={s.profile} stage={t.stage} title={`${titleName(s.xp, g)} · título ${t.stage} de 6`}>
             <div className="pcard-stats">
               <span><b className="num">{countries.filter(x => countryProgress(s, x.slug).complete).length} / {countries.length}</b><small>Países carimbados</small></span>
               <span><b className="num">{earned.filter(m => m.kind === 'visa').length} / {game.marks.filter(m => m.kind === 'visa').length}</b><small>Vistos regionais</small></span>
