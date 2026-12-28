@@ -15,7 +15,7 @@ import Profile from './Profile.jsx';
 import RubberDock from '../components/RubberDock.jsx';
 
 const TABS = [
-  { id: 'jornada', label: 'Jornada', icon: I.compass, C: Home },
+  { id: 'jornada', label: 'Jornada', icon: I.home, C: Home },
   { id: 'trilha', label: 'Trilha', icon: I.map, C: Trail },
   { id: 'rotulo', label: 'Rótulo', icon: I.camera, scan: true },
   { id: 'adega', label: 'Adega', icon: I.cellar, C: Cellar },
