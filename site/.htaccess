@@ -7,3 +7,10 @@ ErrorDocument 404 /404.html
   RewriteEngine On
   RewriteRule ^jogar(/.*)?$ / [R=302,L]
 </IfModule>
+# A página sempre confere com o servidor se há versão nova. Sem isto, o navegador reaproveita por conta própria
+# o HTML guardado, que ainda aponta para estilos e imagens antigos (esses ficam guardados por 7 dias).
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
