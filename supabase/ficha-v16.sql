@@ -51,6 +51,11 @@ select pg_temp.unir('dcc65432-dedb-456d-85ab-6b5dae521d43', '10291eca-a2e8-4688-
 select pg_temp.unir('c37302c9-8f8e-4c43-81b9-c54ed2140f83', '10291eca-a2e8-4688-93b9-a19059192f04');
 select pg_temp.unir('b051e905-922e-42c7-8f82-afc72b0720de', '10291eca-a2e8-4688-93b9-a19059192f04');
 
+-- a leitura chutou uvas e região (Vinhão é uva tinta, e Alentejo é a sede do produtor). Dados do site da Esporão:
+-- https://esporao.com/en/wine/bico-amarelo/2023
+update public.label_wines set grapes = array['Loureiro', 'Alvarinho', 'Avesso'], region = 'Vinho Verde', appellation = 'Vinho Verde DOC'
+ where id = '10291eca-a2e8-4688-93b9-a19059192f04' and region = 'Alentejo';
+
 -- Pêra-Manca: a ficha marcada como tinto tem foto do branco 2016, e a descrição dela fala de tinto. Fica a ficha do branco.
 select pg_temp.unir('d043ce2e-6804-41ec-9433-9672c0f0f2a9', '966ee2a9-b929-4a17-be80-8c898e618e26');
 

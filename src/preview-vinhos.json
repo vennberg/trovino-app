@@ -5,13 +5,13 @@
 "name": "Bico Amarelo",
 "wine_type": "branco",
 "grapes": [
-"Vinhão",
-"Arinto",
-"Trajadura"
+"Loureiro",
+"Alvarinho",
+"Avesso"
 ],
 "country": "Portugal",
-"region": "Alentejo",
-"appellation": "Vinho Verde",
+"region": "Vinho Verde",
+"appellation": "Vinho Verde DOC",
 "description": "Vinho branco português fresco e equilibrado, com características típicas dos vinhos verdes do país. Apresenta acidez viva e notas cítricas que o tornam ideal para momentos de descontração.",
 "pairings": [
 "Peixes grelhados",

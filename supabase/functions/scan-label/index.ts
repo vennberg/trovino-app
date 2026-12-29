@@ -96,6 +96,8 @@ Caso contrário:
 }
 Regras: use só o que está legível no rótulo para producer, name, vintage, appellation e alcohol; nesses campos, se não der para ler, use null.
 Para grapes, country, region e wine_type você pode inferir quando o rótulo deixa claro (ex.: a denominação define a uva).
+Só preencha grapes com uvas escritas no rótulo ou definidas pela denominação; se for palpite, deixe grapes vazio e use taste.grapes_guess. A cor da uva precisa bater com o vinho.
+region é onde o vinho é feito, não a sede do produtor: se a denominação do rótulo e o produtor apontarem para lugares diferentes, vale a denominação.
 Para drink_from e drink_to, estime pelo estilo, uva, região e linha do vinho. Seja conservador: a maioria dos vinhos, sobretudo os de entrada e do dia a dia, é para beber em 1 a 3 anos depois da safra; só linhas reserva e ícones de regiões de guarda passam de 8 anos.
 winery_fact: só escreva se você conhece de verdade este produtor (história, fundação, família, vinhedo, algo marcante). Na dúvida, use null e confiança 0. Nunca invente prêmios, notas, datas ou números.
 taste: é uma estimativa para este vinho específico, pelo estilo, uva, região e linha. Se não souber estimar, use o típico do estilo.
