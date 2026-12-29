@@ -182,7 +182,11 @@ async function findOrCreate(admin: any, fields: ReturnType<typeof fieldsOf>): Pr
     const { data: cands } = await admin.from("label_wines").select("*").or(parts.map((p) => `norm_key.ilike.%${p}%`).join(",")).limit(400);
     // deno-lint-ignore no-explicit-any
     const best = (cands ?? []).map((c: any) => ({ c, s: sameWine(c, fields) })).filter((x: any) => x.s > 0).sort((a: any, b: any) => b.s - a.s)[0];
-    if (best) { wine = await main(admin, best.c); fuzzy = best.s < 0.999; }
+    if (best) {
+      // a ficha pode ter sido unida a outra: a cor tem de bater também com a ficha final
+      const to = await main(admin, best.c);
+      if (to && !typeClash(to.wine_type, fields.wine_type)) { wine = to; fuzzy = best.s < 0.999; }
+    }
   }
   if (!wine) {
     const ins = await admin.from("label_wines").insert({ norm_key: key, ...fields, scans_count: 1 }).select("*").single();
