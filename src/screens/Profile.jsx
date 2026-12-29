@@ -15,7 +15,7 @@ import { storeAvailable, usePremium } from '../game/premium.js';
 import { EASE, Sheet, Tube, isMuted, setMuted, sfx, useToast } from '../ui/kit.jsx';
 import { TabBar } from './Home.jsx';
 import { useLegal } from './Legal.jsx';
-import { CONTACT_EMAIL, aiConsent, deleteAccount, forgetLocal, mailto, reminder, setAiConsent, setReminder, syncReminder } from '../game/compliance.js';
+import { CONTACT_EMAIL, aiConsent, barricaConsent, deleteAccount, forgetLocal, mailto, reminder, setAiConsent, setBarricaConsent, setReminder, syncReminder } from '../game/compliance.js';
 import { isNative, notifyRequest, openExternal } from '../game/native.js';
 
 const HOURS = [[9, 'Manhã · 9h'], [12, 'Almoço · 12h'], [19, 'Noite · 19h'], [21, 'Antes de dormir · 21h']];
@@ -30,6 +30,7 @@ export default function Profile({ nav }) {
   const [out, setOut] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [ai, setAi] = useState(aiConsent());
+  const [barrica, setBarrica] = useState(barricaConsent());
   const [rem, setRem] = useState(reminder());
   const [del, setDel] = useState(false);
   const [prov, setProv] = useState(null); // formas de entrar ligadas à conta
@@ -160,6 +161,9 @@ export default function Profile({ nav }) {
             )}
             <button className="pref" onClick={() => { const v = !ai; setAiConsent(v); setAi(v); sfx('tap'); }} role="switch" aria-checked={ai}>
               <I.scan size={22} /><span className="grow"><b>Leitura de rótulos por IA</b><span className="small muted">{ai ? 'Autorizada: a foto do rótulo vai para a Anthropic ler o texto' : 'Desligada: o app pede autorização antes de ler um rótulo'}</span></span><span className={'switch' + (ai ? ' on' : '')}><i /></span>
+            </button>
+            <button className="pref" onClick={() => { const v = !barrica; setBarricaConsent(v); setBarrica(v); sfx('tap'); }} role="switch" aria-checked={barrica}>
+              <I.sparkle size={22} /><span className="grow"><b>Conversar com o Barrica</b><span className="small muted">{barrica ? 'Autorizado: a foto do prato e as suas perguntas vão para a Anthropic responder' : 'Desligado: o app pede autorização antes da primeira pergunta'}</span></span><span className={'switch' + (barrica ? ' on' : '')}><i /></span>
             </button>
             {storeAvailable() && (
               <button className="pref linkish" onClick={e => { sfx('tap'); nav.push('premium', {}, { kind: 'iris', event: e }); }}>

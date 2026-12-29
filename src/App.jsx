@@ -16,6 +16,7 @@ import Guide from './screens/Guide.jsx';
 import Chest from './screens/Chest.jsx';
 import Missions from './screens/Missions.jsx';
 import Scan from './screens/Scan.jsx';
+import Dinner from './screens/Dinner.jsx';
 import Splash from './screens/Splash.jsx';
 import HeroPanel from './screens/HeroPanel.jsx';
 import Notebook from './screens/Notebook.jsx';
@@ -42,7 +43,7 @@ import { syncLeague } from './game/ranking.js';
 const sub = C => function Sub({ nav, ...p }) { return <><div className="paper pz-bg" /><C nav={{ ...nav, sub: true }} {...p} /></>; };
 const SUB = { caderno: sub(Notebook), passaporte: sub(Passport), progresso: sub(Progress), ranking: sub(Ranking) };
 
-const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, guia: Guide, chest: Chest, missoes: Missions, scan: Scan, offers: Offers, premium: Premium, avatar: Avatar, ...SUB, adega: sub(Cellar), perfil: sub(Profile) };
+const SCREENS = { main: Shell, country: Country, unit: Unit, lesson: Lesson, reward: Reward, reader: Reader, guia: Guide, chest: Chest, missoes: Missions, scan: Scan, jantar: Dinner, offers: Offers, premium: Premium, avatar: Avatar, ...SUB, adega: sub(Cellar), perfil: sub(Profile) };
 
 /* Variantes de transição entre telas.
    push/pop: profundidade (escala + desfoque), como se a câmera entrasse na cena.
@@ -140,7 +141,7 @@ function Navigator() {
         </motion.div>
       </AnimatePresence>
       {/* na Jornada os mascotes já estão nas cenas das portas (Home.jsx): sem mascote flutuante por cima */}
-      {top.name !== 'premium' && top.name !== 'avatar' && top.name !== 'guia' && !(top.name === 'main' && tab === 'jornada') && <Buddy screen={top.name} tab={tab} params={top.params} />}
+      {top.name !== 'premium' && top.name !== 'avatar' && top.name !== 'jantar' && top.name !== 'guia' && !(top.name === 'main' && tab === 'jornada') && <Buddy screen={top.name} tab={tab} params={top.params} />}
     </div>
   );
 }

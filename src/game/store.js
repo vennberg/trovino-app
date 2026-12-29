@@ -245,6 +245,18 @@ export const actions = {
     s.scans = (s.scans || []).map(x => (x.scan === scan ? { ...x, photo } : x));
     set(s);
   },
+  /** Nota dada a um vinho que não veio de uma leitura (aberto pelo match, pela adega…). Não dá XP de leitura. */
+  rateWine(entry, rating) {
+    const s = structuredClone(state);
+    s.scans = [{ ...entry, rating, manual: true, at: Date.now() }, ...(s.scans || []).filter(x => x.id !== entry.id || !x.manual)].slice(0, 200);
+    set(s);
+  },
+  /** "Não é este vinho": a leitura passa a apontar para o vinho corrigido. */
+  fixScan(scan, wine) {
+    const s = structuredClone(state);
+    s.scans = (s.scans || []).map(x => (x.scan === scan ? { ...x, ...wine } : x));
+    set(s);
+  },
   rateScan(scan, rating) {
     const s = structuredClone(state);
     s.scans = (s.scans || []).map(x => (x.scan === scan ? { ...x, rating } : x));

@@ -1,0 +1,410 @@
+[
+{
+"id": "10291eca-a2e8-4688-93b9-a19059192f04",
+"producer": "Esporão",
+"name": "Bico Amarelo",
+"wine_type": "branco",
+"grapes": [
+"Vinhão",
+"Arinto",
+"Trajadura"
+],
+"country": "Portugal",
+"region": "Alentejo",
+"appellation": "Vinho Verde",
+"description": "Vinho branco português fresco e equilibrado, com características típicas dos vinhos verdes do país. Apresenta acidez viva e notas cítricas que o tornam ideal para momentos de descontração.",
+"pairings": [
+"Peixes grelhados",
+"Frutos do mar",
+"Queijos brancos"
+],
+"status": "pending",
+"scans_count": 2,
+"rating_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/10291eca-a2e8-4688-93b9-a19059192f04.webp",
+"product": true,
+"rating_avg": 4.0,
+"taste": {
+"body": 2,
+"tannin": 1,
+"acidity": 4,
+"aromas": [
+"aroma_citrus",
+"aroma_green_apple",
+"aroma_peach",
+"aroma_tropical_fruit"
+],
+"serve": "8 a 10 °C",
+"grapes_guess": []
+}
+},
+{
+"id": "91c15ef2-4776-4cf2-b105-d84d4e7c2a63",
+"name": "Rio Sol Rosé Brut",
+"wine_type": "espumante",
+"country": "Brasil",
+"region": "Vale do São Francisco",
+"appellation": "Espumante Natural Rosé Brut",
+"description": "Espumante rosé brut brasileiro com um estilo refrescante e elegante, produzido com o método natural. Apresenta características delicadas e uma acidez equilibrada, sendo versátil para celebrações e momentos especiais.",
+"pairings": [
+"Frutos do mar e ostras",
+"Queijos brancos e leves",
+"Sobremesas frutadas"
+],
+"status": "pending",
+"scans_count": 2,
+"rating_count": 2,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/91c15ef2-4776-4cf2-b105-d84d4e7c2a63.png",
+"product": true,
+"rating_avg": 4.5,
+"taste": {
+"body": 2,
+"tannin": 1,
+"acidity": 4,
+"aromas": [
+"aroma_strawberry",
+"aroma_raspberry",
+"aroma_citrus",
+"aroma_rose"
+],
+"serve": "6 a 8 °C",
+"grapes_guess": [
+"Syrah",
+"Touriga Nacional"
+]
+}
+},
+{
+"id": "966ee2a9-b929-4a17-be80-8c898e618e26",
+"name": "Pera-Manca",
+"wine_type": "branco",
+"country": "Portugal",
+"region": "Évora",
+"appellation": "Évora DOC Alentejo",
+"description": "Vinho branco português da região do Alentejo, produzido com técnicas tradicionais que respeitam a herança vinícola da região. Apresenta características típicas dos brancos do sul de Portugal, com bom corpo e elegância.",
+"pairings": [
+"Peixes grelhados",
+"Frutos do mar",
+"Queijos brancos"
+],
+"status": "pending",
+"scans_count": 1,
+"rating_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/966ee2a9-b929-4a17-be80-8c898e618e26.webp",
+"product": true,
+"rating_avg": 5.0
+},
+{
+"id": "64ee8431-8057-4c9e-a536-5bcb0c7a8fae",
+"producer": "Almaunica",
+"name": "Parte 2 Chardonnay",
+"wine_type": "branco",
+"grapes": [
+"Chardonnay"
+],
+"country": "Portugal",
+"description": "Um branco seco e elegante feito com Chardonnay, uva clássica que confere complexidade e corpo ao vinho. Ideal para quem busca um branco refinado com boa estrutura e versatilidade à mesa.",
+"pairings": [
+"Peixes grelhados",
+"Frutos do mar",
+"Queijos brancos"
+],
+"status": "pending",
+"scans_count": 3,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/64ee8431-8057-4c9e-a536-5bcb0c7a8fae.jpg",
+"product": true
+},
+{
+"id": "72d0f989-2e07-42ad-9ea1-03a07c7277c8",
+"producer": "Casal Garcia",
+"name": "Vinho Verde",
+"wine_type": "branco",
+"grapes": [
+"Avesso",
+"Loureiro",
+"Trajadura"
+],
+"country": "Portugal",
+"region": "Minho",
+"appellation": "Denominação de Origem Controlada Vinho Verde",
+"description": "Um vinho branco fresco e leve, ligeiramente gaseificado, típico da região do Minho em Portugal. Oferece notas cítricas e florais com boa acidez, ideal para beber gelado em dias quentes.",
+"pairings": [
+"Peixes grelhados",
+"Frutos do mar",
+"Saladas"
+],
+"status": "pending",
+"scans_count": 2,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/72d0f989-2e07-42ad-9ea1-03a07c7277c8.webp",
+"product": true
+},
+{
+"id": "617f1e93-f426-4f2e-8bbe-246922ca2876",
+"producer": "Undurraga",
+"name": "U Red Blend",
+"wine_type": "tinto",
+"country": "Chile",
+"alcohol": 13.5,
+"description": "Um vinho tinto de blend que combina diferentes variedades em perfeito equilíbrio, oferecendo um perfil versátil e agradável ao paladar. Apresenta corpo médio com taninos macios, ideal para quem busca um tinto acessível e fácil de beber.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Massas com molho vermelho",
+"Queijos maduros"
+],
+"status": "pending",
+"scans_count": 1,
+"rating_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/617f1e93-f426-4f2e-8bbe-246922ca2876.png",
+"product": true,
+"rating_avg": 5.0
+},
+{
+"id": "d115033c-fae7-4a4e-8609-5ec4616303f4",
+"producer": "Almáunica",
+"name": "Super Premium Quatro Castas",
+"wine_type": "tinto",
+"grapes": [
+"Merlot",
+"Syrah",
+"Malbec",
+"Cabernet Sauvignon"
+],
+"country": "Brasil",
+"region": "Vale dos Vinhedos",
+"description": "Tinto encorpado de blend clássico que combina as melhores características de quatro castas tradicionais, resultando em um vinho complexo e equilibrado. Com Merlot como base, ganha estrutura da Syrah e elegância dos Cabernets, sendo ideal para acompanhar carnes vermelhas e pratos mais robustos.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Massas com molhos à base de tomate",
+"Queijos envelhecidos"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/d115033c-fae7-4a4e-8609-5ec4616303f4.webp",
+"product": true
+},
+{
+"id": "6b4c041b-6710-43bb-babd-b0a0434f8a7e",
+"producer": "Almaúnica",
+"name": "Nature Rosé",
+"wine_type": "espumante",
+"country": "Brasil",
+"region": "Santa Catarina",
+"appellation": "Método Tradicional",
+"alcohol": 12,
+"description": "Espumante rosado feito pelo método tradicional, que oferece elegância e refinamento em cada taça. Apresenta características frescas e delicadas, ideal para momentos de celebração e descontração.",
+"pairings": [
+"Frutos do mar e ostras",
+"Aperitivos e queijos leves",
+"Sobremesas frutadas"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/6b4c041b-6710-43bb-babd-b0a0434f8a7e.png",
+"product": true
+},
+{
+"id": "ce0ce637-a074-4c77-b972-29cc483c2ce5",
+"producer": "Casella Wines",
+"name": "Pink Moscato",
+"wine_type": "espumante",
+"grapes": [
+"Moscato"
+],
+"country": "Austrália",
+"description": "Um espumante rosé leve e refrescante com notas frutadas e um toque de gengibre que o torna vibrante e elegante. Ideal para momentos descontraídos, oferece uma experiência fresca e alegre no paladar.",
+"pairings": [
+"Sobremesas à base de frutas vermelhas",
+"Queijos suaves",
+"Aperitivo gelado"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/ce0ce637-a074-4c77-b972-29cc483c2ce5.jpg",
+"product": true
+},
+{
+"id": "186fd3d0-93cf-4012-ac33-865954938251",
+"producer": "D.V. Catena",
+"name": "Cabernet-Malbec",
+"wine_type": "tinto",
+"grapes": [
+"Cabernet Sauvignon",
+"Malbec"
+],
+"country": "Argentina",
+"region": "Mendoza",
+"description": "Um tinto elegante que combina a estrutura do Cabernet Sauvignon com a maciez característica do Malbec argentino. Oferece um equilíbrio agradável entre corpo e acidez, ideal para beber com prazer nos próximos anos.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Queijos curados",
+"Massas com molho encorpado"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/186fd3d0-93cf-4012-ac33-865954938251.png",
+"product": true
+},
+{
+"id": "f2e6a927-ce24-4234-a180-0b0fbb205721",
+"producer": "Castello Finoto",
+"name": "Brunello di Montalcino",
+"wine_type": "tinto",
+"grapes": [
+"Brunello (Sangiovese Grosso)"
+],
+"country": "Itália",
+"region": "Montalcino",
+"appellation": "Brunello di Montalcino DOCG",
+"description": "Um tinto italiano clássico, estruturado e elegante, produzido exclusivamente com Brunello na região de Montalcino na Toscana. Oferece taninos firmes, acidez viva e notas de frutas vermelhas maduras com complexidade terrosa e especiada.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Massas com molhos à base de carne",
+"Queijos duros envelhecidos"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/f2e6a927-ce24-4234-a180-0b0fbb205721.png",
+"product": true
+},
+{
+"id": "63e85b3a-771e-435b-9178-c5c332e4413b",
+"producer": "Premier Rendez-Vous",
+"name": "Pinot Noir Belle Cuvée",
+"wine_type": "tinto",
+"grapes": [
+"Pinot Noir"
+],
+"country": "França",
+"description": "Um Pinot Noir francês de entrada, leve e elegante, com aromas frutados e estrutura macia. Ideal para beber jovem, oferecendo uma experiência acessível e agradável ao paladar.",
+"pairings": [
+"Peixes grelhados",
+"Aves",
+"Queijos leves"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/63e85b3a-771e-435b-9178-c5c332e4413b.png",
+"product": true
+},
+{
+"id": "6db5a5e2-4ce7-42ce-b0dc-a7ffc904cf43",
+"producer": "Valleclós",
+"name": "Botticelli",
+"wine_type": "tinto",
+"grapes": [
+"Cabernet Sauvignon"
+],
+"country": "Brasil",
+"region": "Vale do São Francisco",
+"description": "Tinto encorpado de Cabernet Sauvignon produzido no Vale do São Francisco, região tropical brasileira conhecida por seus vinhos intensos. Apresenta características de um vinho clássico dessa uva, com estrutura e taninos firmes para acompanhamento de carnes.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Pratos com molhos encorpados",
+"Queijos envelhecidos"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/6db5a5e2-4ce7-42ce-b0dc-a7ffc904cf43.webp",
+"product": true
+},
+{
+"id": "1c111dbb-7e62-42be-ad5c-b72e2802c8ed",
+"producer": "Real Companhia Velha",
+"name": "Porca de Murça",
+"wine_type": "tinto",
+"country": "Portugal",
+"region": "Douro",
+"appellation": "DOC Douro",
+"alcohol": 13,
+"description": "Tinto português do Vale do Douro com personalidade acessível e frutal, ideal para quem busca um vinho pronto para beber sem complicações. Apresenta boa estrutura e maciez, com aromas que remetem a frutos vermelhos e especiarias leves.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Pratos tradicionais portugueses",
+"Queijos curados"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/1c111dbb-7e62-42be-ad5c-b72e2802c8ed.webp",
+"product": true,
+"taste": {
+"body": 3,
+"tannin": 3,
+"acidity": 3,
+"aromas": [
+"aroma_blackberry",
+"aroma_cherry",
+"aroma_violet",
+"aroma_black_pepper"
+],
+"serve": "16 a 18 °C",
+"grapes_guess": [
+"Touriga Franca",
+"Tinta Roriz"
+]
+}
+},
+{
+"id": "2c458555-0a17-4614-9ac0-d0630a98d0ea",
+"name": "Zapata Malbec Argentino",
+"wine_type": "tinto",
+"grapes": [
+"Malbec"
+],
+"country": "Argentina",
+"region": "Mendoza",
+"description": "Vinho tinto argentino elaborado com Malbec, uva característica da região de Mendoza. Apresenta estrutura e corpo típicos desta variedade, com aromas e sabores intensos.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Churrasco",
+"Queijos envelhecidos"
+],
+"status": "pending",
+"scans_count": 1,
+"rating_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/2c458555-0a17-4614-9ac0-d0630a98d0ea.png",
+"product": true,
+"rating_avg": 4.0
+},
+{
+"id": "eb0ffc0d-1333-4705-bc2d-bc4c1de6e1be",
+"producer": "Contraviento",
+"name": "Cabernet Sauvignon",
+"wine_type": "tinto",
+"grapes": [
+"Cabernet Sauvignon"
+],
+"country": "Argentina",
+"description": "Tinto argentino de corpo médio a encorpado, típico da Cabernet Sauvignon com notas de frutos negros e estrutura equilibrada. Vinho versátil e acessível, ideal para o dia a dia ou acompanhando refeições variadas.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Massas com molho vermelho",
+"Queijos curados"
+],
+"status": "pending",
+"scans_count": 1,
+"rating_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/eb0ffc0d-1333-4705-bc2d-bc4c1de6e1be.webp",
+"product": true,
+"rating_avg": 4.0
+},
+{
+"id": "c905f77d-5919-4899-9f48-e24610ff3795",
+"producer": "Siegel",
+"name": "Reserva Especial",
+"wine_type": "tinto",
+"grapes": [
+"Cabernet Sauvignon"
+],
+"country": "Chile",
+"description": "Um tinto chileno de Cabernet Sauvignon com propósito gastronômico e estrutura marcante. Oferece bom potencial de envelhecimento para um vinho de linha reserva, com taninos presentes e corpo equilibrado.",
+"pairings": [
+"Carnes vermelhas grelhadas",
+"Queijos envelhecidos",
+"Massas com molho encorpado"
+],
+"status": "pending",
+"scans_count": 1,
+"photo": "https://yhdrhezjhuvpgdxettyv.supabase.co/storage/v1/object/public/wine-photos/products/c905f77d-5919-4899-9f48-e24610ff3795.jpg",
+"product": true
+}
+]

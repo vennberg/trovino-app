@@ -2,9 +2,12 @@
 // POST { action: "scan", image: "<base64 jpeg>", mime?: "image/jpeg" }  → lê o rótulo, acha ou cria o vinho no catálogo
 // POST { action: "batch", image: "<base64 jpeg>" }                        → várias garrafas numa foto: lista de vinhos com quantidade (para a adega)
 // POST { action: "rate", scan_id, rating, note? }                        → grava a nota daquela leitura
+// POST { action: "rate_wine", wine_id, rating }                         → nota num vinho aberto sem leitura (precisa de conta)
+// POST { action: "fix", scan_id, producer, name }                       → "não é este vinho": aponta a leitura para o vinho certo
 // A chave do modelo de visão fica só aqui no servidor (segredo ANTHROPIC_API_KEY).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { keyOf, norm, sameWine, stems, typeClash } from "./match.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -54,6 +57,12 @@ Regras:
 - drink_from/drink_to: seja conservador; a maioria dos vinhos é para beber em 1 a 3 anos depois da safra.
 - photo_quality "ruim" quando rótulos estão pequenos demais, borrados, escuros ou virados; "regular" quando parte das garrafas ficou difícil de ler.`;
 
+// os aromas que o app sabe desenhar (public/img/aromas)
+const AROMAS = ("apple bell_pepper black_cherry black_pepper blackberry caramel cassis cherry chocolate cinnamon citrus coconut coffee dried_fig eucalyptus fennel " +
+  "grass green_apple green_pepper honey jasmine leather mint orange_blossom papaya passion_fruit peach plum quince raspberry red_berries rose smoke sour_cherry " +
+  "strawberry tobacco tropical_fruit vanilla violet white_fruit").split(" ");
+const DOUBT = 0.65; // abaixo disso o app pergunta "é este vinho?"
+
 const PROMPT = `Você é um leitor de rótulos de vinho. Olhe a foto e responda APENAS com um objeto JSON, sem texto em volta.
 Se a foto não mostrar um rótulo de vinho legível, responda {"is_wine": false, "reason": "<motivo curto em português>"}.
 Caso contrário:
@@ -74,33 +83,32 @@ Caso contrário:
   "style": "tinto_leve" | "tinto_encorpado" | "branco" | "rose" | "espumante" | "fortificado",
   "drink_from": anos depois da safra em que o vinho começa a ficar bom de beber (número inteiro, 0 se já sai pronto),
   "drink_to": anos depois da safra até quando ele ainda está bom (número inteiro),
+  "taste": {
+    "body": 1 a 5 (1 bem leve, 5 bem encorpado),
+    "tannin": 1 a 5 (1 quase nada, 5 seca muito a boca; branco e espumante: 1),
+    "acidity": 1 a 5 (1 bem suave, 5 bem fresco),
+    "aromas": ["3 a 5 aromas típicos, só desta lista: AROMA_LIST"],
+    "serve": "temperatura de serviço no formato 8 a 10 °C",
+    "grapes_guess": ["só se grapes ficar vazio: até 3 uvas prováveis para este vinho; senão lista vazia"]
+  },
   "winery_fact": "1 curiosidade verdadeira e curta (até 30 palavras) sobre este produtor, em português do Brasil, ou null",
   "winery_fact_confidence": número de 0 a 1 sobre a certeza de que a curiosidade é verdadeira e é deste produtor
 }
 Regras: use só o que está legível no rótulo para producer, name, vintage, appellation e alcohol; nesses campos, se não der para ler, use null.
 Para grapes, country, region e wine_type você pode inferir quando o rótulo deixa claro (ex.: a denominação define a uva).
 Para drink_from e drink_to, estime pelo estilo, uva, região e linha do vinho. Seja conservador: a maioria dos vinhos, sobretudo os de entrada e do dia a dia, é para beber em 1 a 3 anos depois da safra; só linhas reserva e ícones de regiões de guarda passam de 8 anos.
-winery_fact: só escreva se você conhece de verdade este produtor (história, fundação, família, vinhedo, algo marcante). Na dúvida, use null e confiança 0. Nunca invente prêmios, notas, datas ou números.`;
+winery_fact: só escreva se você conhece de verdade este produtor (história, fundação, família, vinhedo, algo marcante). Na dúvida, use null e confiança 0. Nunca invente prêmios, notas, datas ou números.
+taste: é uma estimativa para este vinho específico, pelo estilo, uva, região e linha. Se não souber estimar, use o típico do estilo.
+confidence: seja honesto. Rótulo cortado, borrado, manuscrito ou com letra difícil fica abaixo de 0.65.`.replace("AROMA_LIST", AROMAS.join(", "));
 
 const STYLES = ["tinto_leve", "tinto_encorpado", "branco", "rose", "espumante", "fortificado"];
 // anos depois da safra: inteiro entre 0 e 40, ou null
 const yrs = (v: unknown) => { const n = Math.round(Number(v)); return v != null && Number.isFinite(n) && n >= 0 && n <= 40 ? n : null; };
-const norm = (s: string | null | undefined) =>
-  (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const keyOf = (producer: string | null, name: string) => `${norm(producer)}|${norm(name)}`;
-// semelhança simples por conjunto de palavras (0..1)
-const sim = (a: string, b: string) => {
-  const A = new Set(norm(a).split(" ").filter(Boolean)), B = new Set(norm(b).split(" ").filter(Boolean));
-  if (!A.size || !B.size) return 0;
-  let hit = 0;
-  A.forEach((w) => { if (B.has(w)) hit++; });
-  return hit / Math.max(A.size, B.size);
-};
 const publicWine = (w: Record<string, unknown>) => ({
   id: w.id, producer: w.producer, name: w.name, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region,
   appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status,
   scans_count: w.scans_count, rating_count: w.rating_count,
-  style: w.style, drink_from: w.drink_from, drink_to: w.drink_to,
+  style: w.style, taste: w.taste ?? null, drink_from: w.drink_from, drink_to: w.drink_to,
   // a curiosidade da vinícola só vai ao app com confiança alta (o app ainda não mostra: fatia 3)
   winery_fact: Number(w.winery_fact_confidence) >= 0.8 ? w.winery_fact : null,
   rating_avg: Number(w.rating_count) > 0 ? Math.round((Number(w.rating_sum) / Number(w.rating_count)) * 10) / 10 : null,
@@ -127,20 +135,52 @@ function fieldsOf(x: Record<string, any>) {
   if (fields.drink_from != null && fields.drink_to != null && fields.drink_to < fields.drink_from) fields.drink_to = fields.drink_from;
   return fields;
 }
+// sabor estimado: só números de 1 a 5 e aromas que o app conhece; null se o modelo não trouxe o essencial
+// deno-lint-ignore no-explicit-any
+function tasteOf(t: any) {
+  const n = (v: unknown) => { const x = Number(v); return v != null && Number.isFinite(x) && x >= 1 && x <= 5 ? Math.round(x * 2) / 2 : null; };
+  const body = n(t?.body), acidity = n(t?.acidity);
+  if (body == null || acidity == null) return null;
+  const list = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+  const serve = String(t.serve ?? "").match(/^(\d{1,2}) a (\d{1,2}) ?°? ?C$/i);
+  return {
+    body, acidity, tannin: n(t.tannin), aromas: [...new Set(list(t.aromas).filter((a) => AROMAS.includes(a)).map((a) => `aroma_${a}`))].slice(0, 5),
+    serve: serve ? `${serve[1]} a ${serve[2]} °C` : null, grapes_guess: list(t.grapes_guess).map((g) => g.slice(0, 40)).filter(Boolean).slice(0, 3),
+  };
+}
 const vintageOf = (v: unknown) => (Number.isInteger(Number(v)) && Number(v) > 1900 && Number(v) < 2100 ? Number(v) : null);
 
-// 1) mesma chave; 2) mesmo produtor com nome parecido; 3) cria como pendente. Completa campos vazios do catálogo.
+// segue o ponteiro das fichas unidas (label_wines.merged_into)
 // deno-lint-ignore no-explicit-any
-async function findOrCreate(admin: any, fields: ReturnType<typeof fieldsOf>): Promise<{ wine: Record<string, any> | null; isNew: boolean; error?: string }> {
+async function main(admin: any, w: Record<string, any> | null) {
+  for (let i = 0; w?.merged_into && i < 3; i++) {
+    const { data } = await admin.from("label_wines").select("*").eq("id", w.merged_into).maybeSingle();
+    if (!data) break;
+    w = data;
+  }
+  return w;
+}
+
+// 1) mesma chave; 2) o mesmo vinho escrito de outro jeito (match.ts); 3) cria como pendente. Completa campos vazios do catálogo.
+// fuzzy = achou pelo passo 2, com alguma diferença: o app confirma com a pessoa.
+// deno-lint-ignore no-explicit-any
+async function findOrCreate(admin: any, fields: ReturnType<typeof fieldsOf>): Promise<{ wine: Record<string, any> | null; isNew: boolean; fuzzy?: boolean; error?: string }> {
   const { producer, name } = fields;
-  const key = keyOf(producer, name);
-  let wine: Record<string, any> | null = null, isNew = false;
+  let key = keyOf(producer, name);
+  let wine: Record<string, any> | null = null, isNew = false, fuzzy = false;
   const exact = await admin.from("label_wines").select("*").eq("norm_key", key).maybeSingle();
-  wine = exact.data;
-  if (!wine && producer) {
-    const { data: cands } = await admin.from("label_wines").select("*").ilike("producer", producer).limit(60);
-    const best = (cands ?? []).map((c) => ({ c, s: sim(c.name, name) })).sort((a, b) => b.s - a.s)[0];
-    if (best && best.s >= 0.75) wine = best.c;
+  wine = await main(admin, exact.data);
+  // mesmo nome em outra cor (ex.: Pêra-Manca tinto e branco) é outro vinho: ganha chave própria
+  if (wine && typeClash(wine.wine_type, fields.wine_type)) {
+    key = `${key}|${norm(fields.wine_type)}`;
+    wine = await main(admin, (await admin.from("label_wines").select("*").eq("norm_key", key).maybeSingle()).data);
+  }
+  const parts = stems(fields);
+  if (!wine && parts.length) {
+    const { data: cands } = await admin.from("label_wines").select("*").or(parts.map((p) => `norm_key.ilike.%${p}%`).join(",")).limit(400);
+    // deno-lint-ignore no-explicit-any
+    const best = (cands ?? []).map((c: any) => ({ c, s: sameWine(c, fields) })).filter((x: any) => x.s > 0).sort((a: any, b: any) => b.s - a.s)[0];
+    if (best) { wine = await main(admin, best.c); fuzzy = best.s < 0.999; }
   }
   if (!wine) {
     const ins = await admin.from("label_wines").insert({ norm_key: key, ...fields, scans_count: 1 }).select("*").single();
@@ -159,8 +199,27 @@ async function findOrCreate(admin: any, fields: ReturnType<typeof fieldsOf>): Pr
     const up = await admin.from("label_wines").update(patch).eq("id", wine!.id).select("*").single();
     if (up.data) wine = up.data;
   }
-  return { wine, isNew };
+  return { wine, isNew, fuzzy };
 }
+// grava o sabor estimado à parte: se a coluna ainda não existir (ficha-v16.sql), a leitura segue normal
+// deno-lint-ignore no-explicit-any
+async function keepTaste(admin: any, wine: Record<string, any>, taste: ReturnType<typeof tasteOf>) {
+  if (!taste || wine.taste) return;
+  wine.taste = taste;
+  const { error } = await admin.from("label_wines").update({ taste }).eq("id", wine.id);
+  if (error) console.error("taste", error.message);
+}
+// nota de uma leitura: atualiza a leitura e a média do vinho
+// deno-lint-ignore no-explicit-any
+async function applyRating(admin: any, scan: Record<string, any>, rating: number, note: string | null) {
+  await admin.from("label_scans").update({ rating, note }).eq("id", scan.id);
+  const { data: w } = await admin.from("label_wines").select("*").eq("id", scan.wine_id).single();
+  const sum = Number(w.rating_sum) - Number(scan.rating ?? 0) + rating;
+  const count = Number(w.rating_count) + (scan.rating == null ? 1 : 0);
+  const { data: w2 } = await admin.from("label_wines").update({ rating_sum: sum, rating_count: count, updated_at: new Date().toISOString() }).eq("id", w.id).select("*").single();
+  return publicWine(w2);
+}
+const UUID = /^[0-9a-f-]{36}$/i;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -186,12 +245,58 @@ Deno.serve(async (req: Request) => {
     if (!scan) return json({ error: "Leitura não encontrada." }, 404);
     if (scan.user_id && scan.user_id !== userId) return json({ error: "Esta leitura é de outra conta." }, 403);
     const note = typeof body.note === "string" ? body.note.slice(0, 500) : null;
-    await admin.from("label_scans").update({ rating, note }).eq("id", scanId);
-    const { data: w } = await admin.from("label_wines").select("*").eq("id", scan.wine_id).single();
-    const sum = Number(w.rating_sum) - Number(scan.rating ?? 0) + rating;
-    const count = Number(w.rating_count) + (scan.rating == null ? 1 : 0);
-    const { data: w2 } = await admin.from("label_wines").update({ rating_sum: sum, rating_count: count, updated_at: new Date().toISOString() }).eq("id", w.id).select("*").single();
-    return json({ ok: true, wine: publicWine(w2) });
+    return json({ ok: true, wine: await applyRating(admin, scan, rating, note) });
+  }
+
+  // ---------- nota num vinho aberto sem leitura ----------
+  if (body.action === "rate_wine") {
+    const rating = Number(body.rating), id = String(body.wine_id ?? "");
+    if (!userId) return json({ error: "Entre com uma conta para dar nota." }, 401);
+    if (!UUID.test(id) || !(rating >= 0.5 && rating <= 5)) return json({ error: "Nota inválida." }, 400);
+    const wine = await main(admin, (await admin.from("label_wines").select("*").eq("id", id).maybeSingle()).data);
+    if (!wine) return json({ error: "Vinho não encontrado." }, 404);
+    // uma nota por pessoa e vinho: reaproveita a última leitura dela
+    const { data: last } = await admin.from("label_scans").select("id, wine_id, rating, note").eq("user_id", userId).eq("wine_id", wine.id).order("created_at", { ascending: false }).limit(1);
+    let scan = last?.[0];
+    if (!scan) {
+      const ins = await admin.from("label_scans").insert({ wine_id: wine.id, user_id: userId, extracted: { manual: true } }).select("id, wine_id, rating, note").single();
+      if (ins.error) { console.error("rate_wine", ins.error.message); return json({ error: "Não consegui guardar a nota." }, 500); }
+      scan = ins.data;
+    }
+    return json({ ok: true, scan_id: scan.id, wine: await applyRating(admin, scan, rating, scan.note ?? null) });
+  }
+
+  // ---------- "não é este vinho" ----------
+  if (body.action === "fix") {
+    const scanId = String(body.scan_id ?? ""), name = String(body.name ?? "").trim(), producer = String(body.producer ?? "").trim();
+    if (!UUID.test(scanId) || norm(name).length < 2) return json({ error: "Escreva o nome do vinho." }, 400);
+    const { data: scan } = await admin.from("label_scans").select("*").eq("id", scanId).maybeSingle();
+    if (!scan) return json({ error: "Leitura não encontrada." }, 404);
+    if (scan.user_id && scan.user_id !== userId) return json({ error: "Esta leitura é de outra conta." }, 403);
+    const x = scan.extracted ?? {};
+    // o resto do rótulo (tipo, uva, região) veio da foto e continua valendo; a curiosidade é de outro produtor e sai
+    const fields = fieldsOf({ ...x, producer: producer || null, name, winery_fact: null });
+    const { wine, isNew, error } = await findOrCreate(admin, fields);
+    if (error || !wine) return json({ error: error ?? "Não consegui corrigir." }, 500);
+    await keepTaste(admin, wine, tasteOf(x.taste));
+    const { data: old } = await admin.from("label_wines").select("*").eq("id", scan.wine_id).maybeSingle();
+    if (old && old.id !== wine.id) {
+      const r = scan.rating == null ? 0 : Number(scan.rating), n = scan.rating == null ? 0 : 1;
+      await admin.from("label_scans").update({ wine_id: wine.id }).eq("id", scan.id);
+      // a foto desta leitura e a nota mudam de ficha junto
+      const mine = scan.photo_path && old.photo_path === scan.photo_path;
+      await admin.from("label_wines").update({
+        scans_count: Math.max(0, Number(old.scans_count) - 1), rating_sum: Math.max(0, Number(old.rating_sum) - r), rating_count: Math.max(0, Number(old.rating_count) - n),
+        ...(mine ? { photo_path: null } : {}),
+      }).eq("id", old.id);
+      const up = await admin.from("label_wines").update({
+        rating_sum: Number(wine.rating_sum) + r, rating_count: Number(wine.rating_count) + n, ...(scan.photo_path && !wine.photo_path ? { photo_path: scan.photo_path } : {}),
+      }).eq("id", wine.id).select("*").single();
+      return json({ ok: true, is_new: isNew, wine: publicWine(up.data ?? wine) });
+    }
+    // já era este vinho: desfaz a contagem que o findOrCreate somou
+    if (old) await admin.from("label_wines").update({ scans_count: Number(old.scans_count) - 1 }).eq("id", old.id);
+    return json({ ok: true, is_new: false, wine: publicWine(wine) });
   }
 
   // ---------- leitura (um rótulo) ou lote (várias garrafas numa foto) ----------
@@ -208,7 +313,7 @@ Deno.serve(async (req: Request) => {
     method: "POST",
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model, max_tokens: batch ? 4000 : 900,
+      model, max_tokens: batch ? 4000 : 1500,
       messages: [{ role: "user", content: [
         { type: "image", source: { type: "base64", media_type: mime, data: image } },
         { type: "text", text: batch ? BATCH_PROMPT : PROMPT },
@@ -256,9 +361,12 @@ Deno.serve(async (req: Request) => {
 
   if (!x.is_wine || !x.name) return json({ found: false, reason: x.reason || "Não parece um rótulo de vinho legível." });
   const fields = fieldsOf(x);
-  const { wine, isNew, error } = await findOrCreate(admin, fields);
+  const { wine, isNew, fuzzy, error } = await findOrCreate(admin, fields);
   if (error) return json({ error }, 500);
+  await keepTaste(admin, wine!, tasteOf(x.taste));
   const vintage = vintageOf(x.vintage);
   const scan = await admin.from("label_scans").insert({ wine_id: wine!.id, user_id: userId, vintage, confidence: Number(x.confidence) || null, extracted: x }).select("id").single();
-  return json({ found: true, is_new: isNew, scan_id: scan.data?.id ?? null, vintage, confidence: Number(x.confidence) || null, wine: publicWine(wine!) });
+  return json({ found: true, is_new: isNew, scan_id: scan.data?.id ?? null, vintage, confidence: Number(x.confidence) || null,
+    // na dúvida o app pergunta "é este vinho?" e mostra o que foi lido
+    doubt: !!fuzzy || (Number(x.confidence) || 0) < DOUBT, read: { producer: fields.producer, name: fields.name }, wine: publicWine(wine!) });
 });

@@ -7,7 +7,7 @@ import { addComment, blockAuthor, cachedComments, loadComments, removeComment, r
 import { aiConsent, setAiConsent } from '../game/compliance.js';
 import { useLegal } from './Legal.jsx';
 import QuoteDeck from '../components/QuoteDeck';
-import { learnFor, prepareImage, rateScan, scanAvailable, scanLabel } from '../game/scan.js';
+import { learnFor, prepareImage, rateScan, rateWine, scanAvailable, scanLabel } from '../game/scan.js';
 import { actions, useGame } from '../game/store.js';
 import { premiumActive, scansLeft, storeAvailable, usePremium } from '../game/premium.js';
 import { share as nativeShare } from '../game/native.js';
@@ -16,6 +16,8 @@ import { amazonSearch, knownProductPhoto, matchesFor, offersFor, productPhoto, t
 import { usePersona } from '../avatar/persona.jsx';
 import { I } from '../ui/icons.jsx';
 import { BarricaFacts, InCellar, KeepSheet } from './CellarKit.jsx';
+import { AskBarrica, ConfirmWine, DinnerDoor, ForYou, Taste } from './FichaKit.jsx';
+import { currentUser } from '../game/auth.js';
 import { BOUNCE, Confetti, EASE, Sheet, buzz, sfx, useToast } from '../ui/kit.jsx';
 import { cutoutUrl } from '../game/cutout.js';
 
@@ -51,10 +53,13 @@ export function Stars({ value = 0, onChange, size = 34 }) {
 }
 
 /* Ficha do vinho: usada no resultado da leitura e ao reabrir um rótulo do histórico. */
-function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo, at }) {
+function WineSheet({ nav, wine, vintage, scanId: readId, isNew, xp, initialRating, photo, at, doubt, read, onFixed }) {
   const s = useGame();
+  // vinho aberto pelo match, pelo jantar ou pela lista de desejos: reaproveita a leitura (e a nota) que a pessoa já tem
+  const mine = (s.scans || []).find(x => (readId ? x.scan === readId : x.id && x.id === (wine.wine_id || wine.id)));
+  const scanId = readId || mine?.scan || null;
   const toast = useToast();
-  const [rating, setRating] = useState(initialRating || 0);
+  const [rating, setRating] = useState(initialRating || mine?.rating || 0);
   const [saving, setSaving] = useState(false);
   const learn = learnFor(s, wine);
   const key = wineKey(wine);
@@ -77,7 +82,7 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
   const [keep, setKeep] = useState(false);
   const fav = !!s.favs?.[key];
   const toggleFav = () => {
-    const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, style: wine.style, drink_from: wine.drink_from, drink_to: wine.drink_to, vintage, rating, at, photo: s.scans?.find(x => x.scan === scanId)?.photo || null });
+    const on = actions.toggleFav({ id: key, scan: scanId, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, style: wine.style, taste: wine.taste, drink_from: wine.drink_from, drink_to: wine.drink_to, vintage, rating, at, photo: s.scans?.find(x => x.scan === scanId)?.photo || null });
     sfx(on ? 'unlock' : 'tap'); buzz(on ? [10, 30, 20] : 8);
     toast({ kicker: 'Lista de desejos', text: on ? 'Guardado para comprar depois. Está em Rótulos > Lista de desejos.' : 'Removido da sua lista de desejos.' });
   };
@@ -99,9 +104,16 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
     if (saving) return;
     const prev = rating;
     setRating(n); sfx('star', n - 1); buzz(10);
-    if (!scanId) return;
     setSaving(true);
-    try { await rateScan(scanId, n); actions.rateScan(scanId, n); }
+    try {
+      if (scanId) { await rateScan(scanId, n); actions.rateScan(scanId, n); }
+      else {
+        // sem leitura: a nota cria um registro próprio (com conta, também no servidor)
+        const id = wine.wine_id || wine.id;
+        const r = /^[0-9a-f-]{36}$/i.test(id || '') && currentUser() ? await rateWine(id, n) : null;
+        actions.rateWine({ id: id || key, scan: r?.scan_id || null, name: wine.name, producer: wine.producer, wine_type: wine.wine_type, grapes: wine.grapes, country: wine.country, region: wine.region, appellation: wine.appellation, alcohol: wine.alcohol, description: wine.description, pairings: wine.pairings, status: wine.status, style: wine.style, taste: wine.taste, drink_from: wine.drink_from, drink_to: wine.drink_to, vintage: vintage || null, photo: null }, n);
+      }
+    }
     catch (e) { setRating(prev); toast({ kicker: 'Nota não salva', text: e.message }); }
     setSaving(false);
   };
@@ -145,6 +157,8 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
       </div>
       {at && <p className="wdate"><I.calendar size={15} /> Escaneado em {fmtLong(at)}</p>}
 
+      {readId && onFixed && <ConfirmWine key={wine.id} wine={wine} scanId={readId} doubt={doubt} read={read} onFixed={onFixed} />}
+
       {key && (
         <div className="cl-acts">
           <motion.button type="button" className="btn" onClick={() => { sfx('tap'); setKeep(true); }} whileTap={{ scale: 0.96 }}><I.add /> Guardar na adega</motion.button>
@@ -157,6 +171,9 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
         <span><b>{rating ? 'Sua nota' : 'O que você achou?'}</b>{!wine.rating_count && <small>Seja a primeira nota deste vinho no Trovino.</small>}</span>
         <Stars value={rating} onChange={rate} size={28} />
       </div>
+
+      <ForYou wine={wine} scans={s.scans} />
+      <Taste wine={wine} />
 
       {wine.description && <section className="wsh-sec"><h2 className="wsh-h">Sobre o vinho</h2><p className="body wsh-desc">{wine.description}</p></section>}
       {wine.pairings?.length > 0 && (
@@ -172,7 +189,10 @@ function WineSheet({ nav, wine, vintage, scanId, isNew, xp, initialRating, photo
         </section>
       )}
 
+      <DinnerDoor onClick={() => nav.push('jantar', { wine: { ...wine, vintage } }, { kind: 'push' })} />
+
       <BarricaFacts wine={wine} learn={learn} />
+      <AskBarrica wine={wine} vintage={vintage} />
 
       {(offers.length > 0 || amazonSearch(wine)) && (
         <motion.button className="wsh-cta" whileTap={{ scale: 0.97 }} onClick={() => { sfx('tap'); buzz(8); document.getElementById('wbuy')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
@@ -448,7 +468,7 @@ function Learn({ nav, s, learn }) {
 }
 
 /* Câmera em tela cheia: vídeo ao vivo quando o aparelho deixa; senão, o mesmo visual abrindo a câmera do sistema. */
-function Cam({ phase, photo, msg, found, count, onShot, onGallery, onHistory, onClose, onOpen, onRetry }) {
+function Cam({ phase, photo, msg, found, count, onShot, onGallery, onHistory, onClose, onOpen, onRetry, onDish }) {
   const video = useRef(null);
   const [live, setLive] = useState(false);
   const [torch, setTorch] = useState(null); // null = sem lanterna
@@ -511,6 +531,7 @@ function Cam({ phase, photo, msg, found, count, onShot, onGallery, onHistory, on
           </motion.button>
         )}
       </AnimatePresence>
+      {phase === 'idle' && <button className="cam-dish" onClick={onDish}><I.restaurant size={20} /> Escolher vinho pelo prato</button>}
       {(phase === 'miss' || phase === 'error') && <button className="cam-retry" onClick={onRetry}><I.refresh size={18} /> Tentar de novo</button>}
       <div className="cam-ctrl">
         <span><button className="cam-side" onClick={onGallery} disabled={busy} aria-label="Escolher da galeria"><I.image /></button><small>Galeria</small></span>
@@ -527,7 +548,7 @@ export default function Scan({ nav, open }) {
   const gallery = useRef(null);
   const [phase, setPhase] = useState(open ? 'result' : 'idle'); // idle | reading | result | miss | error
   const [photo, setPhoto] = useState(open?.photo || null);
-  const [res, setRes] = useState(open ? { wine: open, vintage: open.vintage, scan_id: open.scan, rating: open.rating, at: open.at } : null);
+  const [res, setRes] = useState(open ? { wine: open, vintage: open.vintage, scan_id: open.scan, rating: open.rating, at: open.at, doubt: open.doubt, read: open.read } : null);
   const [tab, setTab] = useState('all');
   const [msg, setMsg] = useState('');
   const [boom, setBoom] = useState(0);
@@ -545,7 +566,7 @@ export default function Scan({ nav, open }) {
       if (!r?.found) { setMsg(r?.reason || 'Não achei um rótulo de vinho nessa foto.'); setPhase('miss'); sfx('no'); return; }
       const w = r.wine;
       const thumb = await thumbOf(im.preview).catch(() => null);
-      const got = actions.addScan({ id: w.id, scan: r.scan_id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status, style: w.style, drink_from: w.drink_from, drink_to: w.drink_to, vintage: r.vintage, rating: null, photo: thumb });
+      const got = actions.addScan({ id: w.id, scan: r.scan_id, name: w.name, producer: w.producer, wine_type: w.wine_type, grapes: w.grapes, country: w.country, region: w.region, appellation: w.appellation, alcohol: w.alcohol, description: w.description, pairings: w.pairings, status: w.status, style: w.style, taste: w.taste, drink_from: w.drink_from, drink_to: w.drink_to, vintage: r.vintage, rating: null, photo: thumb });
       // foto real: vai para o Storage em segundo plano; a lista passa a usar o link do servidor
       uploadScanPhoto(r.scan_id, im.base64).then(p => { if (p?.url) actions.setScanPhoto(r.scan_id, p.url); });
       setRes({ ...r, xp: got.xp, at: Date.now() });
@@ -579,7 +600,7 @@ export default function Scan({ nav, open }) {
       <Confetti fire={boom} />
       {camPhase && (
         <Cam phase={phase} photo={photo} msg={msg} found={res} count={scans.length} onShot={f => pick(true, f)} onGallery={() => pick(false)}
-          onHistory={() => { sfx('tap'); reset(); setPhase('list'); }} onClose={() => nav.pop()} onOpen={() => { sfx('tap'); setPhase('result'); }} onRetry={reset} />
+          onHistory={() => { sfx('tap'); reset(); setPhase('list'); }} onClose={() => nav.pop()} onOpen={() => { sfx('tap'); setPhase('result'); }} onRetry={reset} onDish={() => nav.push('jantar', {}, { kind: 'push' })} />
       )}
       <header className="appbar centered">
         <button className="iconbtn" onClick={() => (open ? nav.pop() : reset())} aria-label={open ? 'Fechar' : 'Voltar para a câmera'}>{open ? <I.close /> : <I.back />}</button>
@@ -626,7 +647,8 @@ export default function Scan({ nav, open }) {
 
           {phase === 'result' && res && (
             <div key="result">
-              <WineSheet nav={nav} wine={res.wine} vintage={res.vintage} scanId={res.scan_id} isNew={res.is_new} xp={res.xp} initialRating={res.rating} photo={photo} at={res.at} />
+              <WineSheet nav={nav} wine={res.wine} vintage={res.vintage} scanId={res.scan_id} isNew={res.is_new} xp={res.xp} initialRating={res.rating} photo={photo} at={res.at} doubt={res.doubt} read={res.read}
+                onFixed={open && !open.doubt ? null : w => { actions.fixScan(res.scan_id, w); setRes(x => ({ ...x, wine: w, doubt: false, read: null, is_new: false })); }} />
               {!open && <button className="btn tonal" style={{ marginTop: 14 }} onClick={reset}><I.camera /> Ler outro rótulo</button>}
             </div>
           )}

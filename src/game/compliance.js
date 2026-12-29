@@ -29,6 +29,10 @@ export const setAge = v => ls.set(AGE, v);
 const AI = 'trovino3-ai-consent';
 export const aiConsent = () => ls.get(AI) === '1';
 export const setAiConsent = on => (on ? ls.set(AI, '1') : ls.del(AI));
+/* ---- consentimento do Barrica: foto do prato e perguntas escritas (é outro uso, então tem pedido próprio) ---- */
+const AI_BARRICA = 'trovino3-ai-barrica';
+export const barricaConsent = () => ls.get(AI_BARRICA) === '1';
+export const setBarricaConsent = on => (on ? ls.set(AI_BARRICA, '1') : ls.del(AI_BARRICA));
 
 /* ---- lembrete diário da sequência ---- */
 const REM = 'trovino3-reminder';
@@ -56,6 +60,6 @@ export async function deleteAccount() {
 
 /** Apaga as preferências locais ligadas à pessoa (mantém só a confirmação de idade). */
 export function forgetLocal() {
-  [AI, REM, 'trovino3-mute'].forEach(ls.del);
+  [AI, AI_BARRICA, REM, 'trovino3-mute'].forEach(ls.del);
   notifyCancel();
 }

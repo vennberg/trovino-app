@@ -196,11 +196,14 @@ export async function matchesFor(wine, max = 8) {
     const q = v => `"${String(v).replace(/["\\,()]/g, ' ')}"`;
     const ors = [wine.country && `country.eq.${q(wine.country)}`, wine.wine_type && `wine_type.eq.${q(wine.wine_type)}`].filter(Boolean);
     if (!ors.length) return [];
-    const { data, error } = await sb.from('label_wines').select(W_COLS).or(ors.join(',')).order('scans_count', { ascending: false }).limit(150);
+    const ask = cols => sb.from('label_wines').select(cols).or(ors.join(',')).order('scans_count', { ascending: false }).limit(150);
+    // taste e merged_into vêm do ficha-v16.sql; se ainda não foi rodado, segue sem eles
+    let { data, error } = await ask(W_COLS + ', style, taste, merged_into');
+    if (error) ({ data, error } = await ask(W_COLS));
     if (error) { console.warn('Trovino: match indisponível', error.message); return []; }
     list = data || [];
   }
-  list = list.filter(w => String(w.id) !== key && norm(`${w.producer} ${w.name}`) !== norm(`${wine.producer} ${wine.name}`));
+  list = list.filter(w => !w.merged_into && String(w.id) !== key && norm(`${w.producer} ${w.name}`) !== norm(`${wine.producer} ${wine.name}`));
   const base = { ...wine, price: wine.price ?? await cheapest(wine) };
   const withPrice = await Promise.all(list.map(async w => ({
     ...w,

@@ -76,7 +76,7 @@ export const lessonNeedsPremium = lessonId => {
 export const countryNeedsPremium = slug => slug && slug !== SCHOOL && !premiumActive();
 /** leituras de rótulo que restam: 3 no total no plano grátis; no Premium, o teto justo do mês */
 export const scansLeft = s => {
-  const all = s.scans || [];
+  const all = (s.scans || []).filter(x => !x.manual); // nota sem leitura não gasta leitura
   if (premiumActive()) {
     if (status.admin || !storeAvailable()) return Infinity;
     const d = new Date(), from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
