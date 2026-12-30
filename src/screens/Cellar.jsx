@@ -37,7 +37,7 @@ export default function Cellar({ nav }) {
   return (
     <>
       <div className="paper" />
-      <TabBar nav={nav} kicker="Expedição Trovino" title="Adega" />
+      <TabBar nav={nav} kicker="Expedição Trovino" title="Adega" from="adega" />
       <div className="scroll pad-dock">
         <header className="gut t-reveal" style={{ paddingTop: 14, display: 'grid', gap: 4 }}>
           <span className="eyebrow row" style={{ gap: 6 }}><i className="dotmark gold" /> Reserva pessoal do enófilo</span>

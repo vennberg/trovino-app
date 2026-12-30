@@ -1,5 +1,6 @@
 // Guia ilustrado do Caderno: cena com os mascotes em cima e, embaixo, blocos curtos que se leem e se tocam.
 import { AnimatePresence, motion } from 'motion/react';
+import { BarricaBtn } from './Barrica.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { GUIAS, GRUPOS, guiaById } from '../data/guias.js';
 import { img, nameOf } from '../game/content.js';
@@ -117,7 +118,7 @@ export default function Guide({ nav, id }) {
   return (
     <>
       <div className="paper" />
-      <header className="appbar clear float"><button className="iconbtn on-map" onClick={() => nav.pop()} aria-label="Voltar"><I.back /></button></header>
+      <header className="appbar clear float"><button className="iconbtn on-map" onClick={() => nav.pop()} aria-label="Voltar"><I.back /></button><BarricaBtn nav={nav} from="estudo" /></header>
       <div className="scroll guia">
         <div className="g-capa" style={{ background: g.cor }}>
           <motion.img src={img.guia(g.id)} alt="" draggable={false} initial={{ scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 0.8, ease: EASE }} />

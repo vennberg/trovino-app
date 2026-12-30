@@ -53,7 +53,7 @@ export default function Notebook({ nav }) {
   return (
     <>
       <div className="paper" />
-      <TabBar nav={nav} kicker="Expedição Trovino" title="Caderno" />
+      <TabBar nav={nav} kicker="Expedição Trovino" title="Caderno" from="estudo" />
       <div className="scroll pad-dock">
         <header className="gut t-reveal" style={{ paddingTop: 14, display: 'grid', gap: 4 }}>
           <span className="eyebrow row" style={{ gap: 6 }}><I.scroll size={16} /> Tomo de estudos</span>

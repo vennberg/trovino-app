@@ -9,15 +9,17 @@ import { EASE, Img, sfx } from '../ui/kit.jsx';
 import { Face } from '../avatar/persona.jsx';
 import { GUIAS } from '../data/guias.js';
 import { chestsWaiting } from '../game/missions.js';
+import { BarricaBtn } from './Barrica.jsx';
 
 /* barra de topo das telas internas: voltar (ou marca), título, nível, baú e avatar */
-export function TabBar({ nav, kicker, title }) {
+export function TabBar({ nav, kicker, title, from }) {
   const s = useGame();
   const waiting = chestsWaiting(s);
   return (
     <header className="appbar">
       {nav.sub ? <button className="iconbtn back" onClick={() => nav.pop()} aria-label="Voltar"><I.back /></button> : <span className="appmark"><Mark size={34} /></span>}
       <div className="ttl"><small>{kicker}</small><b>{title}</b></div>
+      <BarricaBtn nav={nav} from={from} />
       <button className="iconbtn" onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }} aria-label={waiting ? `${waiting} baús para abrir` : 'Missões e baús'}>
         <I.chest size={22} />
         {waiting > 0 && <i className="ping" />}
@@ -41,6 +43,7 @@ export function Greeting({ nav, line }) {
         <b className="ell">Olá, {s.profile.name || 'viajante'}</b>
         <span><I.sparkle size={14} fill /> {line || `Nível ${lv} · ${titleName(s.xp, s.profile.g)}`}</span>
       </div>
+      <BarricaBtn nav={nav} />
       <button className="pz-round" onClick={e => { sfx('tap'); nav.push('missoes', {}, { kind: 'iris', event: e }); }} aria-label={waiting ? `${waiting} baús para abrir` : 'Missões e baús'}>
         <I.chest size={22} />{waiting > 0 && <i className="pz-dot" />}
       </button>
@@ -114,12 +117,13 @@ export default function Home({ nav }) {
     <div className="hm-page">
       <header className="hm-top">
         <button className="pz-face" onClick={() => nav.home('perfil')} aria-label="Abrir perfil"><Face who={s.profile} xp={s.xp} /></button>
+        <BarricaBtn nav={nav} />
         <span className="grow" />
         {waiting > 0 && <button className="hm-chip chest" onClick={open('missoes')} aria-label={`${waiting} ${waiting === 1 ? 'baú' : 'baús'} para abrir`}><I.chest size={21} />{waiting}</button>}
         <button className="hm-chip" onClick={open('progresso')} aria-label={`Taça cheia: ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}. Ver progresso`}><I.wine size={21} fill={streak > 0} />{streak}</button>
         <button className="hm-chip" onClick={open('progresso')} aria-label={`Meta de hoje: ${got} de ${goal.xp} XP. Ver progresso`}>
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" /><circle className="v" cx="11" cy="11" r="8.5" pathLength="1" strokeDasharray={`${pct} 1`} style={pct ? null : { opacity: 0 }} /></svg>
-          {pct >= 1 ? 'Meta feita' : `${got}/${goal.xp}`}
+          {pct >= 1 ? 'Feita' : `${got}/${goal.xp}`}
         </button>
       </header>
       <motion.div className="hm-doors" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
