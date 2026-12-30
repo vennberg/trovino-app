@@ -41,7 +41,7 @@
 .hm-chip circle { fill: none; stroke: #DDEFE9; stroke-width: 4; }
 .hm-chip circle.v { stroke: var(--pz-teal); stroke-linecap: round; transition: stroke-dasharray 600ms var(--ease, ease); }
 
-.hm-doors { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1.45fr) minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hm-doors { will-change: transform; isolation: isolate; flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1.45fr) minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hm-page .hm-door { position: relative; overflow: hidden; border-radius: 30px; padding: 0; transition: background-color 600ms, transform 140ms; }
 .hm-door:active { transform: scale(0.98); }
 .hm-door.big { grid-column: 1 / -1; }

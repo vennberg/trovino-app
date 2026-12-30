@@ -11,7 +11,7 @@ import { ChatForm, ChatLog, useBarricaChat } from './FichaKit.jsx';
 /** Botão do Barrica no topo. from: de onde a pessoa veio, para as perguntas sugeridas combinarem com a tela. */
 export const BarricaBtn = ({ nav, from }) => (
   <button type="button" className="bq-btn" aria-label="Pergunte ao Barrica" onClick={e => { sfx('tap'); buzz(8); nav.push('barrica', { from }, { kind: 'iris', event: e }); }}>
-    <span><img src="img/mascots/barril-robo.webp" alt="" draggable={false} /></span><i aria-hidden="true">?</i>
+    <img src="img/mascots/barril-robo-rosto.webp" alt="" draggable={false} /><i aria-hidden="true">?</i>
   </button>
 );
 

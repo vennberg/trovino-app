@@ -477,7 +477,8 @@ button.wsheet-photo { appearance: none; border: 0; padding: 0; cursor: zoom-in; 
 .chest2 .btn.tonal { background: rgba(255, 255, 255, 0.6); }
 
 /* ===== Rubber Dock: pílula elástica + barra que vira cartão (src/components/RubberDock.jsx) ===== */
-.pz-dock.rdock { display: block; padding: 0; overflow: hidden; will-change: height; touch-action: pan-y; }
+/* camada própria e fixa: sem ela, o iPhone deixava de pintar o fundo da barra enquanto uma cena da Jornada trocava (só os ícones ficavam) */
+.pz-dock.rdock { display: block; padding: 0; overflow: hidden; transform: translate3d(0, 0, 0); will-change: transform; touch-action: pan-y; }
 .rdock-row { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; touch-action: none; cursor: grab; }
 .rdock-row.dragging { cursor: grabbing; }
 .rdock-icons { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; }

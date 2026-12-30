@@ -43,7 +43,7 @@ export default function RubberDock({ tabs, active, onSelect, onScan, badge, shor
     const h = Math.max(s.H.x, ROW);
     const op = clamp((h - ROW) / PANEL, 0, 1);
     dock.style.height = h + 'px';
-    dock.style.transform = s.nudge.x ? `translate3d(${s.nudge.x}px,0,0)` : '';
+    dock.style.transform = `translate3d(${s.nudge.x}px,0,0)`;   // sempre 3D: ver .rdock em pastel.css
     dock.style.borderRadius = Math.min(h / 2, 35 - 7 * op) + 'px';
     let l = s.L.x, r = s.R.x; if (r < l) [l, r] = [r, l];
     const iw = Math.max(r - l, 24);
