@@ -7,7 +7,7 @@
 // A chave do modelo de visão fica só aqui no servidor (segredo ANTHROPIC_API_KEY).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { keyOf, norm, sameWine, stems, typeClash } from "./match.ts";
+import { bareName, keyOf, norm, sameWine, stems, typeClash } from "./match.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -97,6 +97,7 @@ Caso contrário:
 Regras: use só o que está legível no rótulo para producer, name, vintage, appellation e alcohol; nesses campos, se não der para ler, use null.
 Para grapes, country, region e wine_type você pode inferir quando o rótulo deixa claro (ex.: a denominação define a uva).
 Só preencha grapes com uvas escritas no rótulo ou definidas pela denominação; se for palpite, deixe grapes vazio e use taste.grapes_guess. A cor da uva precisa bater com o vinho.
+A marca em maior destaque no rótulo (ex.: Rio Sol) sempre entra: em name, ou em producer quando for o próprio produtor. Empresa em letra miúda (engarrafador, importador) não é producer se houver uma marca em destaque.
 region é onde o vinho é feito, não a sede do produtor: se a denominação do rótulo e o produtor apontarem para lugares diferentes, vale a denominação.
 Para drink_from e drink_to, estime pelo estilo, uva, região e linha do vinho. Seja conservador: a maioria dos vinhos, sobretudo os de entrada e do dia a dia, é para beber em 1 a 3 anos depois da safra; só linhas reserva e ícones de regiões de guarda passam de 8 anos.
 winery_fact: só escreva se você conhece de verdade este produtor (história, fundação, família, vinhedo, algo marcante). Na dúvida, use null e confiança 0. Nunca invente prêmios, notas, datas ou números.
@@ -374,5 +375,5 @@ Deno.serve(async (req: Request) => {
   const scan = await admin.from("label_scans").insert({ wine_id: wine!.id, user_id: userId, vintage, confidence: Number(x.confidence) || null, extracted: x }).select("id").single();
   return json({ found: true, is_new: isNew, scan_id: scan.data?.id ?? null, vintage, confidence: Number(x.confidence) || null,
     // na dúvida o app pergunta "é este vinho?" e mostra o que foi lido
-    doubt: !!fuzzy || (Number(x.confidence) || 0) < DOUBT, read: { producer: fields.producer, name: fields.name }, wine: publicWine(wine!) });
+    doubt: !!fuzzy || (isNew && bareName(fields)) || (Number(x.confidence) || 0) < DOUBT, read: { producer: fields.producer, name: fields.name }, wine: publicWine(wine!) });
 });
