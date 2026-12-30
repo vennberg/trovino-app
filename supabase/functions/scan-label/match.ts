@@ -52,12 +52,18 @@ export const typeClash = (a?: string | null, b?: string | null) => !!a && !!b &&
 export function sameWine(a: Label, b: Label): number {
   if (typeClash(a.wine_type, b.wine_type)) return 0;
   const pa = words(a.producer, [STOP, HOUSE]), pb = words(b.producer, [STOP, HOUSE]);
+  const strict = (w: string[]) => w.filter(GENERIC).sort().join(" ");
+  // só um lado sabe o produtor: a marca pode ter ido para o campo do produtor ("Rio Sol" + "Brut Rosé") ou para o nome ("Rio Sol Brut Rosé")
+  if (!pa.length !== !pb.length) {
+    const fa = [...new Set([...pa, ...words(a.name, [STOP])])], fb = [...new Set([...pb, ...words(b.name, [STOP])])];
+    const s = pair(fa, fb) / Math.max(fa.length, fb.length);
+    if (s >= 0.9 && strict(fa) === strict(fb) && fa.filter((t) => !GENERIC(t)).length >= 2) return s * 0.95;
+  }
   // o produtor às vezes vem repetido no nome: tira dos dois, sem deixar o nome vazio
   const houses = [...pa, ...pb];
   const strip = (n: string) => { const w = words(n, [STOP]); const x = w.filter((t) => !houses.some((h) => near(t, h) > 0)); return x.length ? x : w; };
   const na = strip(a.name), nb = strip(b.name);
   if (!na.length || !nb.length) return 0;
-  const strict = (w: string[]) => w.filter(GENERIC).sort().join(" ");
   if (strict(na) !== strict(nb)) return 0;
   const n = pair(na, nb) / Math.max(na.length, nb.length);
   if (n < 0.75) return 0;
@@ -75,7 +81,7 @@ export const bareName = (l: Label) => words(l.name, [STOP]).every(GENERIC);
 
 /** Começo das palavras próprias, para buscar candidatos no banco sem baixar o catálogo todo. */
 export function stems(l: Label) {
-  const w = [...words(l.producer, [STOP, HOUSE]), ...words(l.name, [STOP])].filter((t) => !GENERIC(t) && t.length >= 4);
-  // o erro de leitura costuma estar numa letra só: usa o começo e o fim da palavra
-  return [...new Set(w.flatMap((t) => [t.slice(0, 4), t.slice(-4)]))].slice(0, 16);
+  const w = [...words(l.producer, [STOP, HOUSE]), ...words(l.name, [STOP])].filter((t) => !GENERIC(t));
+  // o erro de leitura costuma estar numa letra só: usa o começo e o fim da palavra (as curtas, como em "Rio Sol", vão inteiras)
+  return [...new Set(w.flatMap((t) => (t.length <= 4 ? [t] : [t.slice(0, 4), t.slice(-4)])))].slice(0, 16);
 }
