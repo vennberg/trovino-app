@@ -55,10 +55,10 @@
 @keyframes fkwait { to { transform: translateY(-5px); background: #6C61DA; } }
 .fk-ideas { display: flex; flex-wrap: wrap; gap: 8px; } .fk-ideas:empty { display: none; }
 .fk-ideas button { appearance: none; border: 0; cursor: pointer; min-height: 44px; padding: 8px 14px; border-radius: 22px; background: #fff; color: #3E3780; font: 700 14px/1.2 var(--label); text-align: left; }
-.fk-ask form { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
-.fk-ask form input { height: 48px; min-width: 0; padding: 0 16px; border: 0; border-radius: 24px; background: #fff; font: 500 16px var(--body); color: var(--ink); }
-.fk-ask form button { appearance: none; border: 0; cursor: pointer; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; }
-.fk-ask form button:disabled { background: #BDB8EE; }
+.fk-form-ask { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; }
+.fk-form-ask input { height: 48px; min-width: 0; padding: 0 16px; border: 0; border-radius: 24px; background: #fff; font: 500 16px var(--body); color: var(--ink); }
+.fk-form-ask button { appearance: none; border: 0; cursor: pointer; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; }
+.fk-form-ask button:disabled { background: #BDB8EE; }
 
 .dn-in, .dn-out, .dn-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .dn-say { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: end; }
@@ -106,3 +106,28 @@
 .dn-quick img, .fk-plates img, .dn-bot img, .dn-wines span img { mix-blend-mode: multiply; }
 /* na ficha aberta o mascote solto cobria as barras e os textos; quem fala ali é o Barrica */
 :has(.wsheet) > .buddy { display: none; }
+
+/* Barrica no topo das telas e a conversa em tela cheia */
+.bq-btn, .hm-page .bq-btn { appearance: none; position: relative; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: transform 140ms; }
+.bq-btn:active { transform: scale(.92); }
+/* a antena e o topo do barril saem do círculo; embaixo, o círculo corta */
+.bq-btn > span, .pz-hello .bq-btn > span { display: block; width: 100%; height: 100%; margin: 0; border-radius: 50%; background: #FFD98A; clip-path: inset(-14px 0 0 0 round 0 0 50% 50% / 0 0 23px 23px); }
+.bq-btn img { display: block; width: 122%; max-width: none; margin: -6px 0 0 -10%; }
+.bq-btn i { position: absolute; right: -7px; top: -5px; width: 19px; height: 19px; border-radius: 50% 50% 50% 5px; background: #6C61DA; color: #fff; box-shadow: 0 0 0 2px var(--surface); display: grid; place-items: center; font: 800 12.5px/1 var(--head); }
+.pz-hello .bq-btn { width: 52px; height: 52px; }
+.appbar.clear .bq-btn { margin-left: auto; }
+.bq { display: flex; flex-direction: column; }
+.bq-body { flex: 1; min-height: 0; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 8px; padding-bottom: 20px; }
+.bq .fk-ideas button { background: #E4E1FD; }
+.bq-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bq-doors button { appearance: none; border: 0; cursor: pointer; min-height: 112px; display: grid; align-content: space-between; justify-items: start; gap: 8px; padding: 14px 16px; border-radius: 24px; background: #FFE3C7; color: var(--ink); text-align: left; }
+.bq-doors button + button { background: #DDEFE9; }
+.bq-doors img { width: 58px; height: 46px; object-fit: contain; mix-blend-mode: multiply; } .bq-doors b { font: 800 16px/1.15 var(--head); }
+.bq-login { display: grid; gap: 14px; padding: 18px; border-radius: 26px; background: #fff; } .bq-login p { margin: 0; font-size: 16px; line-height: 1.45; }
+.bq-foot { flex: none; padding: 10px var(--gut) calc(var(--safe-b) + 10px); }
+.bq.kb .bq-foot { padding-bottom: 8px; } .bq.kb .bq-foot .muted { display: none; }
+.bq-foot input { box-shadow: inset 0 0 0 1.5px var(--outline-2); } .bq-foot .muted { margin: 8px 0 0; text-align: center; }
+/* telas estreitas: o nome da tela vem antes do atalho do perfil, que já está na barra de baixo */
+@media (max-width: 360px) { .bq-btn ~ .avatar { display: none; } .bq .appbar .ttl b { font-size: 19px; } }
+@media (max-width: 400px) { .hm-top:has(.chest) { gap: 6px; } .hm-top:has(.chest) .hm-chip { padding: 0 10px 0 8px; gap: 4px; font-size: 15px; } }
+@media (max-width: 340px) { .hm-top:has(.chest) .hm-chip:nth-last-child(2) { display: none; } } /* com baú para abrir, a taça cheia fica só no Progresso */

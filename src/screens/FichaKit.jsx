@@ -11,7 +11,7 @@ import { BOUNCE, EASE, Img, Sheet, buzz, sfx, useToast } from '../ui/kit.jsx';
 import { useLegal } from './Legal.jsx';
 import '../styles/ficha.css';
 
-const FACE = { think: 'img/mascots/barril-think.webp', hello: 'img/mascots/barril-hello.webp', jump: 'img/mascots/barril-jump.webp' };
+const FACE = { think: 'img/mascots/barril-think.webp', hello: 'img/mascots/barril-hello.webp', jump: 'img/mascots/barril-jump.webp', robo: 'img/mascots/barril-robo.webp' };
 
 /** Pedido de autorização do Barrica (foto do prato e perguntas). Chama onOk depois do "Concordo". */
 export function useBarricaConsent() {
@@ -147,42 +147,63 @@ export const DinnerDoor = ({ onClick }) => (
   </motion.button>
 );
 
-/** Pergunte ao Barrica: conversa curta sobre este vinho. Nada fica guardado. */
-export function AskBarrica({ wine, vintage }) {
-  const [text, setText] = useState('');
-  const [log, setLog] = useState([]); // { q, a, err }
+/** Conversa com o Barrica: pedido de autorização, envio e respostas. Nada fica guardado. */
+export function useBarricaChat({ wine = null, start = [] } = {}) {
+  const [log, setLog] = useState(start); // { q, a, err }
   const [busy, setBusy] = useState(false);
   const [guard, consent] = useBarricaConsent();
-  const end = useRef(null);
-  useEffect(() => { setLog([]); setText(''); }, [wine.id, wine.name]);
-  useEffect(() => { if (log.length) end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [log]);
-  const send = q => guard(async () => {
+  const talk = useRef(0); // conversa atual: a resposta de uma conversa já trocada é descartada
+  const reset = () => { talk.current++; setLog([]); setBusy(false); };
+  const send = (q, onSent) => {
     q = q.trim();
     if (q.length < 3 || busy) return;
-    setBusy(true); setText(''); sfx('tap');
-    const past = log.filter(x => x.a).map(({ q, a }) => ({ q, a }));
-    setLog(l => [...l, { q }]);
-    const put = v => setLog(l => l.map((x, i) => (i === l.length - 1 ? { ...x, ...v } : x)));
-    try { const r = await askBarrica(q, { ...wine, vintage }, past); put({ a: r.answer }); sfx('unlock'); }
-    catch (e) { put({ err: e.message }); sfx('no'); }
-    setBusy(false);
-  });
+    guard(async () => {
+      const id = talk.current;
+      setBusy(true); onSent?.(); sfx('tap');
+      const past = log.filter(x => x.a).map(({ q, a }) => ({ q, a }));
+      setLog(l => [...l, { q }]);
+      const put = v => id === talk.current && setLog(l => l.map((x, i) => (i === l.length - 1 ? { ...x, ...v } : x)));
+      try { const r = await askBarrica(q, wine, past); put({ a: r.answer }); sfx('unlock'); }
+      catch (e) { put({ err: e.message }); sfx('no'); }
+      if (id === talk.current) setBusy(false);
+    });
+  };
+  return { log, busy, send, reset, consent };
+}
+
+export function ChatLog({ log }) {
+  const end = useRef(null);
+  useEffect(() => { if (log.length) end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [log]);
+  return (
+    <div className="fk-log" aria-live="polite">
+      {log.map((l, i) => (
+        <div key={i}><p className="q">{l.q}</p>{l.a ? <p className="a">{l.a}</p> : l.err ? <p className="a err">{l.err}</p> : <p className="a wait" aria-label="Barrica está pensando"><i /><i /><i /></p>}</div>
+      ))}
+      <span ref={end} />
+    </div>
+  );
+}
+
+export const ChatForm = ({ text, setText, busy, onSend, label }) => (
+  <form className="fk-form-ask" onSubmit={e => { e.preventDefault(); onSend(text); }}>
+    <input value={text} onChange={e => setText(e.target.value.slice(0, 300))} placeholder="Escreva sua pergunta" aria-label={label} enterKeyHint="send" />
+    <button type="submit" disabled={busy || text.trim().length < 3} aria-label="Enviar pergunta"><I.up /></button>
+  </form>
+);
+
+/** Pergunte ao Barrica: conversa curta sobre este vinho. */
+export function AskBarrica({ wine, vintage }) {
+  const [text, setText] = useState('');
+  const { log, busy, send, reset, consent } = useBarricaChat({ wine: { ...wine, vintage } });
+  useEffect(() => { reset(); setText(''); }, [wine.id, wine.name]); // eslint-disable-line react-hooks/exhaustive-deps
   const ideas = ['Preciso decantar?', 'Quanto tempo dura depois de aberto?', 'Que taça eu uso?'].filter(i => !log.some(l => l.q === i));
   return (
     <section className="fk-ask">
-      <div className="fk-ask-top"><img src={FACE.hello} alt="" /><div><h2 className="wsh-h">Pergunte ao Barrica</h2><p>Sobre este vinho, sem vergonha de perguntar.</p></div></div>
+      <div className="fk-ask-top"><img src={FACE.robo} alt="" /><div><h2 className="wsh-h">Pergunte ao Barrica</h2><p>Sobre este vinho, sem vergonha de perguntar.</p></div></div>
       {!canAsk() ? <p className="small muted">Entre com uma conta para conversar com o Barrica.</p> : <>
-        <div className="fk-log" aria-live="polite">
-          {log.map((l, i) => (
-            <div key={i}><p className="q">{l.q}</p>{l.a ? <p className="a">{l.a}</p> : l.err ? <p className="a err">{l.err}</p> : <p className="a wait" aria-label="Barrica está pensando"><i /><i /><i /></p>}</div>
-          ))}
-          <span ref={end} />
-        </div>
+        <ChatLog log={log} />
         <div className="fk-ideas">{ideas.map(i => <button key={i} type="button" disabled={busy} onClick={() => send(i)}>{i}</button>)}</div>
-        <form onSubmit={e => { e.preventDefault(); send(text); }}>
-          <input value={text} onChange={e => setText(e.target.value.slice(0, 300))} placeholder="Escreva sua pergunta" aria-label="Sua pergunta sobre este vinho" enterKeyHint="send" />
-          <button type="submit" disabled={busy || text.trim().length < 3} aria-label="Enviar pergunta"><I.up /></button>
-        </form>
+        <ChatForm text={text} setText={setText} busy={busy} onSend={q => send(q, () => setText(''))} label="Sua pergunta sobre este vinho" />
         <p className="small muted">Resposta feita por IA. Pode conter erros.</p>
       </>}
       {consent}

@@ -43,7 +43,7 @@ export default function Trail({ nav }) {
   return (
     <>
       <div className="paper" />
-      <TabBar nav={nav} kicker={`${FLAG[unit.country]} ${co.name}`} title="Trilha" />
+      <TabBar nav={nav} kicker={`${FLAG[unit.country]} ${co.name}`} title="Trilha" from="estudo" />
       <div className="scroll pad-dock">
         <section className="gut" style={{ paddingTop: 12 }}>
           <div className="row" style={{ justifyContent: 'space-between' }}>
