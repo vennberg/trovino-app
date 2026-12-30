@@ -70,6 +70,9 @@ export function sameWine(a: Label, b: Label): number {
   return na.filter((t) => !GENERIC(t)).length >= 2 ? n * 0.95 : 0;
 }
 
+/** O nome só tem uva, estilo ou "reserva" ("Brut Rosé", "Malbec"): pode ter faltado a marca. */
+export const bareName = (l: Label) => words(l.name, [STOP]).every(GENERIC);
+
 /** Começo das palavras próprias, para buscar candidatos no banco sem baixar o catálogo todo. */
 export function stems(l: Label) {
   const w = [...words(l.producer, [STOP, HOUSE]), ...words(l.name, [STOP])].filter((t) => !GENERIC(t) && t.length >= 4);
