@@ -1,42 +1,51 @@
-"""Converte os clipes (mp4, primeiro quadro = último) das portas da Jornada em WebP animado.
-Uso: python3 scripts/cenas.py <pasta com provar.mp4, cor.mp4...>
-A ilustração de origem é a do guia de mesmo nome ou um <id>.png ao lado do clipe.
-Gera public/img/cenas/<id>.webp (laço, 12 qps) e <id>-0.webp (primeiro quadro, parado),
-e mostra a cor média da borda de cada cena, para o campo bg em src/screens/Home.jsx."""
-import subprocess, sys
-from multiprocessing import Pool
+"""Converte as ilustrações paradas da Jornada em WebP e acerta as cores dos cartões.
+Uso: python3 scripts/cenas.py <pasta com aprender-1.png ... caderno-5.png>
+Gera public/img/cenas/<porta>-<jogo>.webp e grava em src/screens/Home.jsx (SETS) a cor do fundo de cada cena."""
+import re, sys
 from pathlib import Path
 from PIL import Image
 
 SRC = Path(sys.argv[1])
-IMG = Path(__file__).resolve().parent.parent / 'public/img'
-OUT = IMG / 'cenas'
-BIG = {'provar', 'cor', 'churrasco', 'fermentacao', 'estrutura'}  # porta grande
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'public/img/cenas'
+SIZE = {'aprender': (1200, 900), 'adega': (800, 600), 'rotulo': (800, 600), 'caderno': (400, 300)}
 
 
-def wall(im):
-    """Cor do fundo: canto superior esquerdo da cena."""
-    return im.crop((0, 0, im.width // 12, im.height // 2)).resize((1, 1), Image.BOX).getpixel((0, 0))
+def mean(im, box):
+    w, h = im.size
+    return im.crop([round(v * n) for v, n in zip(box, (w, h, w, h))]).resize((1, 1), Image.BOX).getpixel((0, 0))
 
 
-def convert(mp4):
-    w, h = (720, 540) if mp4.stem in BIG else (560, 420)
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', mp4, '-vf', f'fps=12,scale={w}:{h}:flags=lanczos,hqdn3d=3:3:8:8',
-                          '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE, check=True).stdout
-    n = w * h * 3
-    frames = [Image.frombytes('RGB', (w, h), raw[i:i + n]) for i in range(0, len(raw) - n + 1, n)][:-1]
-    art = mp4.with_suffix('.png') if mp4.with_suffix('.png').exists() else IMG / f'guias/{mp4.stem}.webp'
-    # o clipe sai um pouco mais escuro que a ilustração original: devolve a cor dela
-    gain = [a / b for a, b in zip(wall(Image.open(art).convert('RGB')), wall(frames[0]))]
-    lut = [min(255, round(v * g)) for g in gain for v in range(256)]
-    frames = [f.point(lut) for f in frames]
-    out = OUT / f'{mp4.stem}.webp'
-    frames[0].save(out, save_all=True, append_images=frames[1:], duration=83, loop=0, quality=52, method=4)
-    frames[0].save(OUT / f'{mp4.stem}-0.webp', quality=78, method=6)
-    return f'{mp4.stem}: #%02X%02X%02X  {out.stat().st_size // 1024} KB' % wall(frames[0])
+def wall(im, porta):
+    """Cor do fundo na faixa em que a cena se funde com o cartão: no alto e, na porta grande, também à esquerda;
+    no Caderno, que é uma linha, à direita."""
+    if porta == 'caderno':
+        return mean(im, (.9, .1, 1, .9))
+    top = mean(im, (0, 0, 1, .1))
+    return tuple((a + b) // 2 for a, b in zip(top, mean(im, (0, .1, .1, .9)))) if porta == 'aprender' else top
 
 
-if __name__ == '__main__':
-    OUT.mkdir(parents=True, exist_ok=True)
-    with Pool() as p:
-        print('\n'.join(p.map(convert, sorted(SRC.glob('*.mp4')))))
+def clean(im):
+    """Clareia por igual até o fundo ficar no tom pastel do app."""
+    r, v, b = mean(im, (0, 0, 1, .1))
+    g = min(1.08, max(1, 214 / (.3 * r + .59 * v + .11 * b)))
+    return im.point(lambda c: min(255, round(c * g)))
+
+
+OUT.mkdir(parents=True, exist_ok=True)
+rows, total = [], 0
+for k in range(1, 6):
+    cores = []
+    for porta, size in SIZE.items():
+        im = Image.open(SRC / f'{porta}-{k}.png').convert('RGB')
+        if porta == 'caderno':  # miniatura: fecha o quadro no mascote
+            im = im.crop([round(v * n) for v, n in zip((.07, .09, .93, .95), im.size * 2)])
+        im = clean(im.resize(size, Image.LANCZOS))
+        out = OUT / f'{porta}-{k}.webp'
+        im.save(out, quality=80, method=6)
+        total += out.stat().st_size
+        cores.append(f"{porta}: '{'#%02X%02X%02X' % wall(im, porta)}'")
+    rows.append('  { ' + ', '.join(cores) + ' }')
+home = ROOT / 'src/screens/Home.jsx'
+home.write_text(re.sub(r'const SETS = \[.*?\n\];', lambda _: 'const SETS = [\n' + ',\n'.join(rows) + '\n];', home.read_text(), flags=re.S))
+print('\n'.join(rows), f'\n{total // 1024} KB no total')

@@ -1,11 +1,11 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
-import { SCHOOL, countryBySlug, img } from '../game/content.js';
+import { motion } from 'motion/react';
+import { useSyncExternalStore } from 'react';
+import { SCHOOL, countryBySlug } from '../game/content.js';
 import { daysBetween, goalOf, levelProgress, nextLesson, streakNow, titleName, today, xpToday } from '../game/rules.js';
 import { useGame } from '../game/store.js';
 import { I } from '../ui/icons.jsx';
 import { Mark } from '../ui/brand.jsx';
-import { EASE, Img, sfx } from '../ui/kit.jsx';
+import { EASE, sfx } from '../ui/kit.jsx';
 import { Face } from '../avatar/persona.jsx';
 import { GUIAS } from '../data/guias.js';
 import { chestsWaiting } from '../game/missions.js';
@@ -51,48 +51,33 @@ export function Greeting({ nav, line }) {
   );
 }
 
-/* As três portas da Jornada. Cada uma alterna cenas animadas (public/img/cenas, WebP em laço, feitas por scripts/cenas.py);
-   o primeiro quadro (-0) serve de espera e de versão sem movimento.
-   bg: cor da borda da cena, para o cartão continuar o cenário. x: foco horizontal do corte. */
-const SCENES = {
-  aprender: [
-    { id: 'provar', bg: '#FBD5B7' }, { id: 'cor', bg: '#C4E4CD' }, { id: 'churrasco', bg: '#F5D1B3' },
-    { id: 'fermentacao', bg: '#F3C9D0' }, { id: 'estrutura', bg: '#EFC9CF' }
-  ],
-  adega: [{ id: 'gestor-estoque', bg: '#FAE7C4', x: 50 }, { id: 'gestor-contas', bg: '#F4CDB0', x: 50 }, { id: 'gestor-entrega', bg: '#A8B1E6', x: 50 }, { id: 'gestor-reuniao', bg: '#BDE3D1', x: 50 }],
-  rotulo: [{ id: 'rotulo', bg: '#FADAA5', x: 50 }, { id: 'uvas', bg: '#C6E6D7', x: 42 }, { id: 'defeitos', bg: '#D4C9E9', x: 50 }, { id: 'abrir', bg: '#FDEBCA', x: 48 }]
-};
-const ORDER = Object.keys(SCENES);
-const STILL = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TURN = 5000; // uma porta troca de cena por vez; cada cena fica 3 voltas (15 s)
-let turn = Math.floor(Math.random() * 20) * ORDER.length; // segue de onde parou ao voltar para a aba
-
-function useTurn() {
-  const [n, setN] = useState(turn);
-  useEffect(() => {
-    if (STILL) return;
-    const t = setInterval(() => { if (!document.hidden) setN(turn += 1); }, TURN);
-    return () => clearInterval(t);
-  }, []);
-  return n;
+/* As ilustrações da Jornada são paradas (public/img/cenas, feitas por scripts/cenas.py) e vêm em 5 jogos:
+   a cada entrada no app aparece o jogo seguinte, e ele não muda enquanto a tela está aberta.
+   Cada jogo combina as cores dos quatro cartões; bg é a cor do fundo da cena, para o cartão continuar o cenário. */
+const SETS = [
+  { aprender: '#FFCFA4', adega: '#BCE4D1', rotulo: '#D8CDFF', caderno: '#FEE1A6' },
+  { aprender: '#BAE6CB', adega: '#F9D79A', rotulo: '#FBC6C9', caderno: '#C6EAFF' },
+  { aprender: '#FBCBD3', adega: '#B4E0FC', rotulo: '#F5DAA4', caderno: '#BDECD1' },
+  { aprender: '#DBCCFF', adega: '#FFC8A1', rotulo: '#BEE4CD', caderno: '#FECAD1' },
+  { aprender: '#F6D697', adega: '#DAC1FA', rotulo: '#B8DEFD', caderno: '#FFDAB2' }
+];
+const VISIT = 'trovino.cenas';
+let visit = 0;
+const watchers = new Set();
+function nextVisit() {
+  try { visit = ((Number(localStorage.getItem(VISIT)) || 0) + 1) % SETS.length; localStorage.setItem(VISIT, visit); } catch { visit = (visit + 1) % SETS.length; }
+  watchers.forEach(f => f());
 }
+nextVisit(); // abriu o app
+// saiu do app: já deixa o próximo jogo pronto, para a volta não mostrar a troca
+document.addEventListener('visibilitychange', () => { if (document.hidden) nextVisit(); });
+const useVisit = () => useSyncExternalStore(f => { watchers.add(f); return () => watchers.delete(f); }, () => visit);
+const scene = (name, k) => `img/cenas/${name}-${k + 1}.webp`;
 
-const still = id => `img/cenas/${id}-0.webp`;
-const clip = id => (STILL ? still(id) : `img/cenas/${id}.webp`);
-
-function Door({ name, n, className = '', label, onClick, children }) {
-  const list = SCENES[name], k = ORDER.indexOf(name);
-  const at = Math.floor((n + ORDER.length - 1 - k) / ORDER.length);
-  const sc = list[at % list.length], after = list[(at + 1) % list.length];
-  // a próxima cena baixa antes da troca
-  useEffect(() => { const i = new Image(); i.src = clip(after.id); }, [after.id]);
+function Door({ name, k, className = '', label, onClick, children }) {
   return (
-    <button className={`hm-door ${className}`} style={{ background: sc.bg }} onClick={onClick} aria-label={label}>
-      <AnimatePresence initial={false}>
-        <motion.span key={sc.id} className="hm-scene" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-          <span style={{ '--x': `-${sc.x ?? 41}%`, backgroundImage: `url(${still(sc.id)})` }}><img src={clip(sc.id)} alt="" draggable={false} /></span>
-        </motion.span>
-      </AnimatePresence>
+    <button className={`hm-door ${className}`} style={{ background: SETS[k][name] }} onClick={onClick} aria-label={label}>
+      <span className="hm-scene" aria-hidden="true"><img src={scene(name, k)} alt="" draggable={false} /></span>
       {children}
     </button>
   );
@@ -103,7 +88,7 @@ function Door({ name, n, className = '', label, onClick, children }) {
    (tudo que a Escola ensina), com o guia ilustrado do dia a um toque. */
 export default function Home({ nav }) {
   const s = useGame();
-  const n = useTurn();
+  const k = useVisit();
   const next = nextLesson(s);
   const streak = streakNow(s), waiting = chestsWaiting(s);
   const goal = goalOf(s), got = xpToday(s), pct = Math.min(1, got / goal.xp);
@@ -127,20 +112,20 @@ export default function Home({ nav }) {
         </button>
       </header>
       <motion.div className="hm-doors" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
-        <Door name="aprender" n={n} className="big" onClick={play} label={next ? `${s.stats.total ? 'Continuar' : 'Começar'}: ${next.lesson.title}. ${kicker}` : 'Ver a trilha'}>
+        <Door name="aprender" k={k} className="big" onClick={play} label={next ? `${s.stats.total ? 'Continuar' : 'Começar'}: ${next.lesson.title}. ${kicker}` : 'Ver a trilha'}>
           <span className="hm-txt"><small>{kicker}</small><b>{next ? next.lesson.title : 'Rever a trilha'}</b></span>
           <span className="hm-play"><I.play size={24} />{next ? (s.stats.total ? 'Continuar' : 'Começar') : 'Abrir'}</span>
         </Door>
-        <Door name="adega" n={n} onClick={() => { sfx('tap'); nav.setTab('adega'); }} label="Abrir a Gestão de Adega">
+        <Door name="adega" k={k} className="duo" onClick={() => { sfx('tap'); nav.setTab('adega'); }} label="Abrir a Gestão de Adega">
           <span className="hm-txt"><b>Gestão de Adega</b><small>{bottles ? `${bottles} ${bottles === 1 ? 'garrafa' : 'garrafas'}` : 'Guarde seus vinhos'}</small></span>
         </Door>
-        <Door name="rotulo" n={n} onClick={open('scan')} label="Ler um rótulo com a câmera">
+        <Door name="rotulo" k={k} onClick={open('scan')} label="Ler um rótulo com a câmera">
           <span className="hm-txt"><b>Rótulo</b><small>Descubra um vinho</small></span>
         </Door>
       </motion.div>
-      <div className="hm-book" style={{ background: tip.cor }}>
+      <div className="hm-book" style={{ background: SETS[k].caderno }}>
         <button className="hm-book-go" onClick={open('caderno')} aria-label="Abrir o Caderno da Escola: guias, uvas e regiões">
-          <Img src={img.guia(tip.id, true)} alt="" />
+          <img src={scene('caderno', k)} alt="" draggable={false} />
           <span className="grow"><b>Caderno da Escola</b><small>Hoje: {tip.title}</small></span>
         </button>
         <button className="hm-read" onClick={e => { sfx('tap'); nav.push('guia', { id: tip.id }, { kind: 'iris', event: e }); }} aria-label={`Ler o guia do dia: ${tip.title}`}>Ler</button>
