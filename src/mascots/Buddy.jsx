@@ -151,7 +151,7 @@ export default function Buddy({ screen, tab, params = {} }) {
       </AnimatePresence>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={id} initial={{ y: 60, opacity: 0, rotate: 12 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ y: 60, opacity: 0, rotate: -12 }} transition={{ type: 'spring', stiffness: 420, damping: 20 }}>
-          <Mascot id={id} mood={mood} beat={beat} size={size} onClick={poke} style={{ transition: 'width 260ms, height 260ms' }} />
+          <Mascot id={id} mood={mood} beat={beat} size={size} onClick={poke} rive={inLesson} style={{ transition: 'width 260ms, height 260ms' }} />
         </motion.div>
       </AnimatePresence>
     </div>
