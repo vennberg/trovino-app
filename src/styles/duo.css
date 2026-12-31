@@ -42,14 +42,18 @@
 .hm-chip circle.v { stroke: var(--pz-teal); stroke-linecap: round; transition: stroke-dasharray 600ms var(--ease, ease); }
 
 .hm-doors { will-change: transform; isolation: isolate; flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1.45fr) minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); gap: 12px; }
-.hm-page .hm-door { position: relative; overflow: hidden; border-radius: 30px; padding: 0; transition: background-color 600ms, transform 140ms; }
+.hm-page .hm-door { position: relative; overflow: hidden; border-radius: 30px; padding: 0; transition: transform 140ms; }
 .hm-door:active { transform: scale(0.98); }
 .hm-door.big { grid-column: 1 / -1; }
 .hm-scene { position: absolute; left: 0; right: 0; bottom: 0; top: 46px; }
-.hm-scene > span { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 4 / 3; transform: translateX(var(--x, -50%)); background-size: 100% 100%;
+.hm-scene img { display: block; max-width: none; position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 4 / 3; transform: translateX(-50%);
   -webkit-mask: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in;
   mask: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
-.hm-scene img { display: block; width: 100%; height: 100%; }
+/* na lição, o terço esquerdo da cena é só fundo: a emenda com o cartão se desfaz ao longo dele */
+.hm-door.big .hm-scene img { -webkit-mask-image: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 32%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 24%), linear-gradient(90deg, transparent, #000 32%, #000 91%, transparent); }
+/* na Adega são dois mascotes lado a lado: em porta estreita a cena diminui, para não cortar nenhum */
+.hm-door.duo .hm-scene { container-type: size; }
+.hm-door.duo .hm-scene img { height: min(100cqh, 80cqw); }
 .hm-txt { position: absolute; z-index: 1; left: 18px; right: 14px; top: 16px; display: grid; gap: 3px; }
 .hm-txt b { font: 800 19.5px/1.1 var(--head); letter-spacing: -0.03em; }
 @media (max-width: 380px) { .hm-door:not(.big) .hm-txt b { font-size: 17px; } }
@@ -80,7 +84,7 @@
   .hm-door.big .hm-txt small { white-space: nowrap; }
   .hm-door.big .hm-txt b { font-size: 27px; }
   .hm-door.big .hm-scene { top: 8%; }
-  .hm-door.big .hm-scene > span { left: auto; right: -3%; transform: none; }
+  .hm-door.big .hm-scene img { left: auto; right: 0; transform: none; }
   .hm-door:not(.big) .hm-txt { top: 13px; }
   .hm-door:not(.big) .hm-txt small { display: none; }
   .hm-door:not(.big) .hm-scene { top: 22px; }
