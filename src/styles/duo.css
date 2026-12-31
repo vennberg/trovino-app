@@ -84,7 +84,7 @@
   .hm-door.big .hm-txt small { white-space: nowrap; }
   .hm-door.big .hm-txt b { font-size: 27px; }
   .hm-door.big .hm-scene { top: 8%; }
-  .hm-door.big .hm-scene img { left: auto; right: -3%; transform: none; }
+  .hm-door.big .hm-scene img { left: auto; right: 0; transform: none; }
   .hm-door:not(.big) .hm-txt { top: 13px; }
   .hm-door:not(.big) .hm-txt small { display: none; }
   .hm-door:not(.big) .hm-scene { top: 22px; }
